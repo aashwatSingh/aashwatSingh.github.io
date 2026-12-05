@@ -1,0 +1,192 @@
+diff --git a/src/Exceptionless.Web/ClientApp/src/lib/features/events/components/table/event-date-cell.svelte b/src/Exceptionless.Web/ClientApp/src/lib/features/events/components/table/event-date-cell.svelte
+new file mode 100644
+index 00000000..c1a2194b
+--- /dev/null
++++ b/src/Exceptionless.Web/ClientApp/src/lib/features/events/components/table/event-date-cell.svelte
+@@ -0,0 +1,64 @@
++<script lang="ts" module>
++    /** Events newer than this show a relative time ("5 minutes ago"); older ones show the date and time. */
++    export const RELATIVE_TIME_WINDOW_MS = 30 * 60 * 1_000;
++
++    const CLOCK_INTERVAL_MS = 30 * 1_000;
++
++    export function formatEventDate(date: Date, now: number): string {
++        const sameYear = date.getFullYear() === new Date(now).getFullYear();
++        return date.toLocaleString(undefined, {
++            day: 'numeric',
++            hour: 'numeric',
++            minute: '2-digit',
++            month: 'short',
++            second: '2-digit',
++            year: sameYear ? undefined : 'numeric'
++        });
++    }
++
++    export function isWithinRelativeWindow(date: Date, now: number): boolean {
++        const age = now - date.getTime();
++        return age >= 0 && age < RELATIVE_TIME_WINDOW_MS;
++    }
++</script>
++
++<script lang="ts">
++    import TimeAgo from '#comp/formatters/time-ago.svelte';
++
++    interface Props {
++        value: Date | string | undefined;
++    }
++
++    let { value }: Props = $props();
++
++    const date = $derived(value ? new Date(value) : undefined);
++    const isValid = $derived(date !== undefined && !Number.isNaN(date.getTime()));
++
++    let now = $state(Date.now());
++    const isRecent = $derived(isValid && isWithinRelativeWindow(date!, now));
++
++    // Only recent rows need a clock: they switch to an absolute date once they age out of the window.
++    $effect(() => {
++        if (!isRecent) {
++            return;
++        }
++
++        const interval = setInterval(() => (now = Date.now()), CLOCK_INTERVAL_MS);
++        return () => clearInterval(interval);
++    });
++
++    const title = $derived(
++        isValid
++            ? date!.toLocaleString(undefined, {
++                  dateStyle: 'medium',
++                  timeStyle: 'long'
++              })
++            : undefined
++    );
++</script>
++
++{#if isRecent}
++    <TimeAgo {value} />
++{:else if isValid}
++    <time datetime={date!.toISOString()} {title}>{formatEventDate(date!, now)}</time>
++{/if}
+diff --git a/src/Exceptionless.Web/ClientApp/src/lib/features/events/components/table/event-date-cell.svelte.test.ts b/src/Exceptionless.Web/ClientApp/src/lib/features/events/components/table/event-date-cell.svelte.test.ts
+new file mode 100644
+index 00000000..8320d2a1
+--- /dev/null
++++ b/src/Exceptionless.Web/ClientApp/src/lib/features/events/components/table/event-date-cell.svelte.test.ts
+@@ -0,0 +1,95 @@
++import { cleanup, render } from '@testing-library/svelte';
++import { afterEach, describe, expect, it, vi } from 'vitest';
++
++import EventDateCell, { formatEventDate, isWithinRelativeWindow, RELATIVE_TIME_WINDOW_MS } from './event-date-cell.svelte';
++
++const NOW = new Date(2026, 7, 11, 12, 0, 0);
++const MINUTE = 60 * 1_000;
++
++describe('EventDateCell', () => {
++    afterEach(() => {
++        cleanup();
++        vi.useRealTimers();
++    });
++
++    it.each([
++        { age: 0, expected: true, name: 'just now' },
++        { age: 29 * MINUTE, expected: true, name: '29 minutes old' },
++        { age: RELATIVE_TIME_WINDOW_MS, expected: false, name: 'exactly 30 minutes old' },
++        { age: 3 * 24 * 60 * MINUTE, expected: false, name: 'three days old' },
++        { age: -5 * MINUTE, expected: false, name: 'in the future (client clock skew)' }
++    ])('uses a relative time only inside the window: $name', ({ age, expected }) => {
++        // Arrange
++        const date = new Date(NOW.getTime() - age);
++
++        // Act
++        const result = isWithinRelativeWindow(date, NOW.getTime());
++
++        // Assert
++        expect(result).toBe(expected);
++    });
++
++    it('omits the year for this year and includes it for earlier years', () => {
++        // Arrange
++        const thisYear = new Date(2026, 0, 2, 1, 5, 9);
++        const lastYear = new Date(2025, 11, 31, 23, 59, 59);
++
++        // Act
++        const thisYearText = formatEventDate(thisYear, NOW.getTime());
++        const lastYearText = formatEventDate(lastYear, NOW.getTime());
++
++        // Assert
++        expect(thisYearText).not.toContain('2026');
++        expect(lastYearText).toContain('2025');
++    });
++
++    it('shows a relative time for a recent event', () => {
++        // Arrange
++        vi.useFakeTimers();
++        vi.setSystemTime(NOW);
++
++        // Act
++        const { container } = render(EventDateCell, { value: new Date(NOW.getTime() - 5 * MINUTE).toISOString() });
++
++        // Assert
++        expect(container.querySelector('time')?.textContent).toContain('5 minutes ago');
++    });
++
++    it('shows the date and time, with the full timestamp as its title, for an older event', () => {
++        // Arrange
++        vi.useFakeTimers();
++        vi.setSystemTime(NOW);
++        const value = new Date(2026, 7, 10, 1, 2, 3);
++
++        // Act
++        const { container } = render(EventDateCell, { value: value.toISOString() });
++
++        // Assert
++        const time = container.querySelector('time');
++        expect(time?.textContent).toBe(formatEventDate(value, NOW.getTime()));
++        expect(time?.getAttribute('datetime')).toBe(value.toISOString());
++        expect(time?.title).toBe(value.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'long' }));
++    });
++
++    it('switches from a relative time to the date once the event ages out of the window', async () => {
++        // Arrange
++        vi.useFakeTimers();
++        vi.setSystemTime(NOW);
++        const value = new Date(NOW.getTime() - 29 * MINUTE);
++        const { container } = render(EventDateCell, { value: value.toISOString() });
++
++        // Act
++        await vi.advanceTimersByTimeAsync(2 * MINUTE);
++
++        // Assert
++        expect(container.querySelector('time')?.textContent).toBe(formatEventDate(value, Date.now()));
++    });
++
++    it.each([undefined, 'not a date'])('renders nothing for a missing or invalid date: %s', (value) => {
++        // Act
++        const { container } = render(EventDateCell, { value });
++
++        // Assert
++        expect(container.querySelector('time')).toBeNull();
++    });
++});
+diff --git a/src/Exceptionless.Web/ClientApp/src/lib/features/events/components/table/options.svelte.ts b/src/Exceptionless.Web/ClientApp/src/lib/features/events/components/table/options.svelte.ts
+index d75d231e..6f90b181 100644
+--- a/src/Exceptionless.Web/ClientApp/src/lib/features/events/components/table/options.svelte.ts
++++ b/src/Exceptionless.Web/ClientApp/src/lib/features/events/components/table/options.svelte.ts
+@@ -12,6 +12,7 @@ import type { EventSummaryModel, StackSummaryModel, SummaryModel, SummaryTemplat
+ 
+ import LogLevel from '../log-level.svelte';
+ import Summary from '../summary/summary.svelte';
++import EventDateCell from './event-date-cell.svelte';
+ import EventEnvironmentCell from './event-environment-cell.svelte';
+ import EventTagsSummaryCell from './event-tags-summary-cell.svelte';
+ import EventsUserIdentitySummaryCell from './events-user-identity-summary-cell.svelte';
+@@ -138,7 +139,7 @@ export function getColumns<TSummaryModel extends SummaryModel<SummaryTemplateKey
+             {
+                 accessorKey: nameof<EventSummaryModel<SummaryTemplateKeys>>('date'),
+                 cell: (prop) =>
+-                    renderComponent(TimeAgo, {
++                    renderComponent(EventDateCell, {
+                         value: prop.getValue<string>()
+                     }),
+                 header: 'Date',
