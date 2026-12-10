@@ -20,6 +20,41 @@ outranks a 2% homework due tomorrow, and each row says why.
 Setup, the scoring, the motion and the code: `hq/README.md`. Run its tests with `node --test hq/tests/*.test.mjs`, and the
 browser test (Playwright, mock Canvas) with `node hq/tests/browser-smoke.mjs`.
 
+## Outreach (`/outreach/`)
+
+Local recruiter discovery and precision cold outreach, built from the agent blueprint. An agent with web search finds
+companies near you and the named recruiters or hiring managers there; the page and the agent hold every draft to the
+same **6-point verification rubric** before you send anything, and the log keeps the Day 4 follow-ups and the 30-day
+rule.
+
+- **Workspace:** the blueprint's four files as forms: your profile and target area (`user_profile.md`), a proof bank of
+  quantified results plus your full history (`resume_master.md`), your voice and real writing samples
+  (`voice_and_style.md`), and the outreach log (`outreach_log.md`). Copy any of them as Markdown, or paste them in.
+- **Targets:** each company with its contact, why now, the proof point that best answers their need, the email and the
+  Day 4 follow-up. **Write a first draft** builds one with the 4-part framework (subject, hook with a local anchor,
+  proof, one low-friction question), and the scorecard re-checks as you type. **Open in Mail** hands it to your own mail
+  app; nothing is ever sent for you. Mark it sent and the follow-up comes due 4 days later (Monday, if that's a weekend).
+- **The six checks** (`outreach/js/rubric.js`): every number, tool and employer must appear in your resume; a named
+  person with a recruiting or hiring title, a personal address or LinkedIn profile (no `careers@`), a source link and a
+  local city; first person, none of 72 banned phrases, your sign-off; 75–125 words in short paragraphs, a 3–6 word
+  subject, a follow-up under 50 words; the company, the role or news and your proof point all named; and an ending of
+  one short question. The full rules are in `outreach/agent/verification_rubric.md`.
+- **Agent:** **Export for agent** downloads one Markdown bundle: the agent's instructions (`outreach/agent/`: system
+  prompt, workflow and output format, rubric) and your four files. Paste it into Astra 6.2 or any agent with web search,
+  or attach it to a Claude Code session on this repo and run
+  `/recruiter-outreach Find 5 recruiters near me for <role>`. That skill (`.claude/skills/recruiter-outreach/`)
+  searches, drafts in your voice, runs `node scripts/outreach.mjs check` and rewrites until every draft passes, drops
+  anyone it can't verify, and never sends. Paste any agent's answer into **Check agent output** to verify it here
+  (its own scorecard doesn't count) and add the drafts to your log.
+- **Privacy:** your workspace, drafts and log live only in your browser (`localStorage`, key `outreach:v1`); the code
+  stays generic. This repo is public, so the bundle is never committed: `outreach/workspace/` is ignored by git for
+  local agent runs. Try it first with **⋯ → Load sample data** (a made-up student and companies).
+- **Command line:** `node scripts/outreach.mjs check <bundle-or-folder> <drafts.md>` prints the scorecard for every
+  target and exits 1 on any failure; `status`, `contacted` and `init` cover the rest.
+
+Run its tests with `node --test outreach/tests/*.test.mjs`, and the browser test (Playwright) with
+`node outreach/tests/browser-smoke.mjs`.
+
 ## Lock In (`/lockin/`)
 
 A daily standard you open every morning and close every night. It's built around one idea: watching and

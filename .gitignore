@@ -3,3 +3,6 @@ __pycache__/
 
 # Playwright MCP output (snapshots, screenshots)
 .playwright-mcp/
+
+# Outreach: your personal workspace files and agent runs stay on your machine (this repo is public)
+outreach/workspace/

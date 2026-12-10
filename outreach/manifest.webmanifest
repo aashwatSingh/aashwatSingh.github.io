@@ -1,0 +1,13 @@
+{
+  "name": "Outreach",
+  "short_name": "Outreach",
+  "description": "Find recruiters near you, draft cold emails that pass a 6-point check, and track the follow-ups.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f5f2",
+  "theme_color": "#c2410c",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

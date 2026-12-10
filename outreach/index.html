@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Outreach</title>
+  <meta name="description" content="Find recruiters near you, draft cold emails that pass a 6-point check, and track the follow-ups.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#c2410c">
+  <meta name="robots" content="noindex">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Outreach">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <h1>Outreach</h1>
+      </a>
+      <nav class="tabs" role="tablist" aria-label="Views">
+        <button type="button" class="tab" role="tab" data-tab="targets" aria-selected="true">Targets <span class="count" id="count-due" hidden></span></button>
+        <button type="button" class="tab" role="tab" data-tab="workspace" aria-selected="false">Workspace</button>
+        <button type="button" class="tab" role="tab" data-tab="agent" aria-selected="false">Agent</button>
+      </nav>
+      <div class="topbar-actions">
+        <details class="menu">
+          <summary class="icon-btn" aria-label="Menu" title="Data and backup">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+          </summary>
+          <div class="menu-panel">
+            <button type="button" data-act="sample">Load sample data</button>
+            <button type="button" data-act="export-json">Export data</button>
+            <button type="button" data-act="import-json">Import data</button>
+            <input type="file" id="import-input" accept="application/json,.json" hidden>
+            <hr>
+            <button type="button" data-act="download-log">Download outreach_log.md</button>
+            <button type="button" data-act="copy-all">Copy all drafts (Markdown)</button>
+            <hr>
+            <a class="menu-link" href="../hq/">Comet HQ ↗</a>
+            <a class="menu-link" href="../lockin/">Lock In ↗</a>
+            <hr>
+            <button type="button" data-act="erase" class="danger">Erase everything</button>
+          </div>
+        </details>
+      </div>
+    </div>
+  </header>
+
+  <div id="sample-banner" class="banner" hidden>
+    <div class="wrap">
+      <span>You’re looking at <strong>sample data</strong> for a made-up student. Clear it before entering your own.</span>
+      <button type="button" class="btn small" data-act="clear-sample">Clear sample data</button>
+    </div>
+  </div>
+  <div id="storage-warning" class="banner" hidden>
+    <div class="wrap">This browser is blocking storage, so nothing will be kept after you close the tab. Use <strong>⋯ → Export data</strong> to save it.</div>
+  </div>
+
+  <main class="wrap">
+    <section id="view-targets" role="tabpanel" aria-label="Targets"></section>
+    <section id="view-workspace" role="tabpanel" aria-label="Workspace" hidden></section>
+    <section id="view-agent" role="tabpanel" aria-label="Agent" hidden></section>
+    <p class="footer">Everything stays in this browser. Nothing is ever sent for you. Use <strong>⋯ → Export data</strong> to move it to another device.</p>
+  </main>
+
+  <dialog id="editor" aria-labelledby="editor-title">
+    <div class="dlg" id="editor-body"></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
