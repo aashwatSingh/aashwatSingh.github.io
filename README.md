@@ -93,3 +93,17 @@ built in the browser so it can be tried without a real apartment. Data stays in 
 
 Details, the demo tour and limits: `walkthru/README.md`. Design: `walkthru/docs/ARCHITECTURE.md`. Run its tests
 with `node --test 'walkthru/tests/*.test.mjs'`.
+
+## SHWAT ZPYTFXRE (`/shwat/`)
+
+The official site of SHWAT ZPYTFXRE, an underground hip-hop artist from Dallas–Fort Worth, designed as an
+encrypted digital archive. It has a WebGL hero, the discography as a corrupted file system with 30-second
+previews, a visuals gallery, a profile, a press kit with downloadable logos and a ZIP, a contact form and a
+hidden terminal (`override` corrupts the whole site for 45 seconds). Every fact comes from the official
+release and video pages. Anything unverified is a labelled placeholder in development and hidden in
+production.
+
+Unlike the other folders, this is a Next.js app: GitHub Pages doesn't serve it. Deploy it on Vercel with
+**Root Directory** `shwat`. Content, previews, the contact-form variables, the placeholder checklist and
+deployment are covered in `shwat/README.md`. Run `npm install && npm run dev` in `shwat/`. Tests:
+`npm test` (unit) and `npm run build && npm run test:e2e` (Playwright).
