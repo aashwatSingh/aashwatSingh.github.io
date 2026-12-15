@@ -11,7 +11,7 @@ import { VideoTile } from "@/components/visuals/VideoTile";
 import { artist, contacts } from "@/data/artist";
 import { pressPhotos } from "@/data/media";
 import { coverage } from "@/data/press";
-import { videos, videoKindLabel } from "@/data/videos";
+import { musicVideos, videos, videoKindLabel, visualizerVideos } from "@/data/videos";
 import { LOGO_FILES } from "@/lib/brand-svg";
 import { SHOW_PLACEHOLDERS, getRelease, latestRelease, liveContacts, releasesNewestFirst, visible } from "@/lib/content";
 import { formatDateDots, formatDateShort, formatDurationPadded } from "@/lib/format";
@@ -35,8 +35,9 @@ export default function PressPage() {
   const photos = visible(pressPhotos);
   const press = visible(coverage);
   const featured = [latestRelease, getRelease("armore-files-v2")!];
-  const moving = videos.filter((v) => v.kind !== "lyric");
+  const watchList = [...musicVideos, ...visualizerVideos].map((v) => v.id);
   const lyricCount = videos.filter((v) => v.kind === "lyric").length;
+  const shortCount = videos.filter((v) => v.kind === "short").length;
   const channels = SHOW_PLACEHOLDERS ? contacts : liveContacts;
 
   const sections = [
@@ -220,17 +221,28 @@ export default function PressPage() {
       <section id="videos" aria-labelledby="h-videos" className="shell mt-28 scroll-mt-24">
         <SectionLabel index="05" path="/PRESS/VIDEOS" />
         <h2 id="h-videos" className="mt-8 font-display text-[clamp(2rem,6vw,6rem)]">
-          MUSIC VIDEOS
+          VIDEOS
         </h2>
-        <div className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-          {moving.map((v) => (
-            <VideoTile key={v.id} video={v} list={moving.map((x) => x.id)} sizes="(min-width: 1024px) 33vw, 50vw" aspect={v.kind === "short" ? "aspect-video" : "aspect-video"} />
+        <h3 className="mono-label mt-10 mb-4 text-bone">
+          {musicVideos.length === 1 ? "MUSIC VIDEO" : "MUSIC VIDEOS"} <span className="text-ash">{String(musicVideos.length).padStart(2, "0")}</span>
+        </h3>
+        <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          {musicVideos.map((v) => (
+            <VideoTile key={v.id} video={v} list={watchList} sizes="(min-width: 640px) 66vw, 100vw" className="sm:col-span-2" titleClassName="text-2xl md:text-3xl" />
           ))}
         </div>
-        <p className="mono-label mt-6">
-          + {lyricCount} {videoKindLabel.lyric}S ·{" "}
-          <Link href="/visuals#lyric-files" className="text-bone underline decoration-1 underline-offset-4 hover:text-signal">
-            VIEW LYRIC FILES
+        <h3 className="mono-label mt-14 mb-4 text-bone">
+          VISUALIZERS <span className="text-ash">{String(visualizerVideos.length).padStart(2, "0")}</span>
+        </h3>
+        <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          {visualizerVideos.map((v) => (
+            <VideoTile key={v.id} video={v} list={watchList} sizes="(min-width: 1024px) 33vw, 50vw" />
+          ))}
+        </div>
+        <p className="mono-label mt-8">
+          + {lyricCount} {videoKindLabel.lyric}S{shortCount ? ` · ${shortCount} SHORT${shortCount === 1 ? "" : "S"}` : ""} ·{" "}
+          <Link href="/visuals" className="text-bone underline decoration-1 underline-offset-4 hover:text-signal">
+            VIEW ALL VISUALS
           </Link>
         </p>
       </section>

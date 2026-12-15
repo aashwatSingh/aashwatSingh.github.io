@@ -16,14 +16,16 @@ import { WattConsole } from "@/components/upcoming/WattConsole";
 import { VideoTile } from "@/components/visuals/VideoTile";
 import { artist } from "@/data/artist";
 import { UPCOMING_HREF, upcoming } from "@/data/upcoming";
-import { videos } from "@/data/videos";
-import { getVideo, latestRelease, releaseQueue, releasesNewestFirst } from "@/lib/content";
+import { musicVideos, videoKindLabel, visualizerVideos } from "@/data/videos";
+import { latestRelease, releaseQueue, releasesNewestFirst } from "@/lib/content";
 import { pad2 } from "@/lib/format";
 
 const latestQueue = releaseQueue(latestRelease);
-const feature = getVideo("XC4xewu9cOg")!;
-const visualizers = ["fZkgYSt-pAU", "tNDubrnWLtw"].map((id) => getVideo(id)!);
-const visualList = videos.filter((v) => v.kind !== "lyric").map((v) => v.id);
+/** The music video leads (CITY CLEAR.mp4); the visualizers sit under it as their own row. */
+const feature = musicVideos[0];
+const visualList = [...musicVideos, ...visualizerVideos].map((v) => v.id);
+/** Descending stagger for the visualizer row, newest (largest) first. */
+const VISUALIZER_SPANS = ["md:col-span-5", "md:col-span-4 md:mt-20", "md:col-span-3 md:mt-40"];
 const totalTracks = releasesNewestFirst.reduce((n, r) => n + r.tracks.length, 0);
 const firstYear = releasesNewestFirst.at(-1)!.date.slice(0, 4);
 const lastYear = releasesNewestFirst[0].date.slice(0, 4);
@@ -156,15 +158,25 @@ export default function Home() {
             ALL VISUALS <ArrowGlyph />
           </Link>
         </div>
-        <div className="mt-12 grid gap-x-6 gap-y-12 md:grid-cols-12">
-          <Reveal className="md:col-span-12">
+        <div className="mt-12">
+          <p className="mono-label mb-3">
+            {videoKindLabel.video} <span className="text-ash">{String(musicVideos.length).padStart(2, "0")}</span>
+          </p>
+          <Reveal>
             <VideoTile video={feature} list={visualList} sizes="100vw" aspect="aspect-[16/9] md:aspect-[21/9]" titleClassName="text-2xl md:text-4xl" />
           </Reveal>
-          {visualizers.map((v, i) => (
-            <Reveal key={v.id} className={i === 0 ? "md:col-span-7" : "md:col-span-4 md:col-start-9 md:mt-24"} delay={i * 0.08}>
-              <VideoTile video={v} list={visualList} sizes="(min-width: 768px) 50vw, 100vw" />
-            </Reveal>
-          ))}
+        </div>
+        <div className="mt-16 md:mt-20">
+          <p className="mono-label mb-3 border-t border-line pt-4">
+            {videoKindLabel.visualizer}S <span className="text-ash">{String(visualizerVideos.length).padStart(2, "0")}</span>
+          </p>
+          <div className="grid gap-x-6 gap-y-12 md:grid-cols-12">
+            {visualizerVideos.map((v, i) => (
+              <Reveal key={v.id} className={VISUALIZER_SPANS[i % VISUALIZER_SPANS.length]} delay={i * 0.08}>
+                <VideoTile video={v} list={visualList} sizes="(min-width: 768px) 42vw, 100vw" />
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
 

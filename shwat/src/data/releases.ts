@@ -177,7 +177,7 @@ export const releases: Release[] = [
     label: LABEL,
     distributor: DISTRIBUTOR,
     integrity: "RECOVERED",
-    summary: "The first 2026 single, with an official visualizer.",
+    summary: "The first 2026 single, with a visualizer.",
     links: {
       spotify: spotifyAlbum("4GcLHdEd99ARahrGWwaXKH"),
       apple: "https://music.apple.com/us/album/override-single/6807518156",
@@ -203,7 +203,7 @@ export const releases: Release[] = [
     label: LABEL,
     distributor: DISTRIBUTOR,
     integrity: "RECOVERED",
-    summary: "A July 2026 single, with an official visualizer.",
+    summary: "A July 2026 single, with a visualizer.",
     links: {
       spotify: spotifyAlbum("4HFJ2yRbZ74fdbICCiNfRT"),
       apple: "https://music.apple.com/us/album/nocturnal-single/6807518486",
@@ -229,7 +229,7 @@ export const releases: Release[] = [
     label: LABEL,
     distributor: DISTRIBUTOR,
     integrity: "RECOVERED",
-    summary: "An August 2026 single, with a video on the official channel.",
+    summary: "An August 2026 single, with a visualizer.",
     links: {
       spotify: spotifyAlbum("1GHOWWVWnNqCHzGzHr5Z3s"),
       apple: "https://music.apple.com/album/6807518285",

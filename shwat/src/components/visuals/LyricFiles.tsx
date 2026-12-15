@@ -30,7 +30,7 @@ export function LyricFiles({ items }: { items: (Video & { releaseTitle?: string 
             >
               <span className={clsx("mono-label", active === v.id && "text-signal")}>LF-{String(i + 1).padStart(2, "0")}</span>
               <span className="min-w-0">
-                <span className="block truncate font-wide text-[clamp(1.25rem,2.2vw,2rem)] leading-none font-black uppercase tracking-tight">{v.display}</span>
+                <span className="block truncate font-wide text-[clamp(1.25rem,2.2vw,2rem)] leading-none font-black tracking-tight">{v.display}</span>
                 <span className="mono-label mt-1 block truncate">
                   {v.releaseTitle ?? ""}
                   {v.credit ? ` · ${v.credit}` : ""}

@@ -5,7 +5,7 @@ import { Wordmark } from "@/components/brand/Wordmark";
 import { PrintButton } from "@/components/press/PrintButton";
 import { ArrowGlyph } from "@/components/ui/glyphs";
 import { artist } from "@/data/artist";
-import { videos } from "@/data/videos";
+import { musicVideos, videoKindLabel, visualizerVideos } from "@/data/videos";
 import { upcoming } from "@/data/upcoming";
 import { latestRelease, liveContacts, liveSocials, releasesNewestFirst } from "@/lib/content";
 import { formatDateShort } from "@/lib/format";
@@ -75,11 +75,11 @@ export default function OneSheet() {
             <div>
               <h2 className="mono-label mb-2 text-bone print:text-black">VISUALS</h2>
               <ul className="space-y-1 text-chrome print:text-black/70">
-                {videos
-                  .filter((v) => v.kind === "video" || v.kind === "visualizer")
-                  .map((v) => (
-                    <li key={v.id}>{v.title.replace(/^SHWAT ZPYTFXRE - /, "")}</li>
-                  ))}
+                {[...musicVideos, ...visualizerVideos].map((v) => (
+                  <li key={v.id}>
+                    {v.display} <span className="text-ash print:text-black/50">· {videoKindLabel[v.kind].toLowerCase()}</span>
+                  </li>
+                ))}
               </ul>
             </div>
             <div>

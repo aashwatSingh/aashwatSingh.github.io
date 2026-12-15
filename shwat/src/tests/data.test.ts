@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { releases } from "@/data/releases";
-import { videos } from "@/data/videos";
+import { musicVideos, videos, visualizerVideos } from "@/data/videos";
 import { socials, contacts, artist } from "@/data/artist";
 import { coverage } from "@/data/press";
 import { pressPhotos, promoPhotos, behindTheScenes } from "@/data/media";
@@ -81,6 +81,12 @@ describe("videos", () => {
       if (v.still) expect(exists(v.still), v.still).toBe(true);
       if (v.release) expect(getRelease(v.release), v.release).toBeDefined();
     }
+  });
+
+  it("only call an upload a music video when its title ends in .mp4 (the artist's rule)", () => {
+    for (const v of videos) expect(v.kind === "video", v.title).toBe(/\.mp4$/i.test(v.title));
+    expect(musicVideos.map((v) => v.title)).toEqual(["CITY CLEAR.mp4"]);
+    expect(visualizerVideos.map((v) => v.display)).toEqual(["THE STORM", "NOCTURNAL", "OVERRIDE"]);
   });
 });
 
