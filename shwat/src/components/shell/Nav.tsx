@@ -68,7 +68,7 @@ export function Nav() {
         </p>
 
         <nav aria-label="Primary" className="hidden md:block">
-          <ul className="flex items-center gap-6 lg:gap-8">
+          <ul className="flex items-center gap-5 lg:gap-8">
             {nav.map((item) => {
               const active = isActive(pathname, item.href);
               return (
@@ -76,9 +76,17 @@ export function Nav() {
                   <Link
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    className={clsx("group mono-label flex items-baseline gap-1.5 transition-colors hover:text-bone", active && "text-bone")}
+                    className={clsx(
+                      "group mono-label flex items-baseline gap-1.5 whitespace-nowrap transition-colors hover:text-bone",
+                      active && "text-bone",
+                      "incoming" in item && !active && "nav-incoming",
+                    )}
                   >
-                    <span className={clsx("text-[0.5625rem]", active ? "text-signal" : "text-ash")}>{item.index}</span>
+                    {"incoming" in item ? (
+                      <span className="pulse-dot inline-block size-1.5 self-center bg-signal" aria-hidden="true" />
+                    ) : (
+                      <span className={clsx("hidden text-[0.5625rem] lg:inline", active ? "text-signal" : "text-ash")}>{item.index}</span>
+                    )}
                     <GlitchText>{item.label}</GlitchText>
                   </Link>
                 </li>
@@ -121,7 +129,7 @@ export function Nav() {
             <ul className="space-y-2">
               <li>
                 <Link href="/" onClick={() => setMenu(false)} className="group flex items-baseline gap-3" aria-current={pathname === "/" ? "page" : undefined}>
-                  <span className="mono-label text-signal">01</span>
+                  <span className="mono-label text-signal">00</span>
                   <span className="font-display text-[13vw] leading-[0.95]">HOME</span>
                 </Link>
               </li>
@@ -134,7 +142,7 @@ export function Nav() {
                     aria-current={isActive(pathname, item.href) ? "page" : undefined}
                   >
                     <span className="mono-label text-signal">{item.index}</span>
-                    <span className="font-display text-[13vw] leading-[0.95]">{item.label}</span>
+                    <span className={clsx("font-display text-[13vw] leading-[0.95]", "incoming" in item && "text-signal")}>{item.label}</span>
                   </Link>
                 </li>
               ))}

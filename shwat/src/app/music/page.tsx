@@ -3,12 +3,13 @@ import { ArchiveBrowser, type ArchiveRow } from "@/components/music/ArchiveBrows
 import { ScrambleText } from "@/components/fx/ScrambleText";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { artist } from "@/data/artist";
+import { UPCOMING_HREF, upcoming } from "@/data/upcoming";
 import { releaseYears, releasesNewestFirst } from "@/lib/content";
 import { fileAddress, formatDateDots, formatDurationPadded, pad2 } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "The Archive — Discography",
-  description: `Every release by ${artist.name}, from REVAMP (2024) through ARMORE FILES (V1), ARMORE FILES (V2) and the 2026 singles. Tracklists, previews and streaming links.`,
+  description: `Every release by ${artist.name}, from REVAMP (2024) through ARMORE FILES (V1), ARMORE FILES (V2) and the 2026 singles, with the next album, ${upcoming.title}, pinned on top. Tracklists, previews and streaming links.`,
   alternates: { canonical: "/music" },
 };
 
@@ -47,7 +48,7 @@ export default function MusicPage() {
       </h1>
       <p className="mono-label mt-6 flex flex-wrap justify-between gap-x-8 gap-y-1">
         <span className="text-bone">
-          {pad2(total)} FILES · {tracks} TRACKS
+          {pad2(total)} FILES · {tracks} TRACKS · <span className="text-signal">01 INCOMING</span>
         </span>
         <span>
           {releasesNewestFirst.at(-1)!.date.slice(0, 4)} — {releasesNewestFirst[0].date.slice(0, 4)}
@@ -55,7 +56,10 @@ export default function MusicPage() {
         <span>SELF-RELEASED VIA UNITEDMASTERS</span>
       </p>
       <div className="mt-12">
-        <ArchiveBrowser years={years} />
+        <ArchiveBrowser
+          years={years}
+          incoming={{ href: UPCOMING_HREF, index: pad2(total + 1), title: upcoming.title, fileName: upcoming.fileName }}
+        />
       </div>
     </div>
   );

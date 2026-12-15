@@ -1,6 +1,7 @@
 import { releases } from "@/data/releases";
 import { videos } from "@/data/videos";
 import { artist, socials } from "@/data/artist";
+import { UPCOMING_HREF, upcoming } from "@/data/upcoming";
 import { formatDateDots, formatDurationPadded } from "@/lib/format";
 
 /**
@@ -13,6 +14,7 @@ export type Effect =
   | { type: "navigate"; href: string }
   | { type: "watch"; video: string }
   | { type: "override" }
+  | { type: "kick" }
   | { type: "restore" }
   | { type: "clear" }
   | { type: "exit" };
@@ -29,6 +31,8 @@ export interface Result {
 
 export const COMMANDS: { name: string; usage: string; about: string }[] = [
   { name: "help", usage: "help", about: "list commands" },
+  { name: "808", usage: "808", about: "the next album — incoming" },
+  { name: "decrypt", usage: "decrypt <file>", about: "try to open an encrypted file" },
   { name: "play", usage: "play [title]", about: "preview a track (latest single by default)" },
   { name: "archive", usage: "archive", about: "list recovered files (alias: ls)" },
   { name: "open", usage: "open <release>", about: "open a release file" },
@@ -42,13 +46,21 @@ export const COMMANDS: { name: string; usage: string; about: string }[] = [
   { name: "exit", usage: "exit", about: "close the terminal" },
 ];
 
-const ALIASES: Record<string, string> = { ls: "archive", dir: "archive", cls: "clear", quit: "exit", q: "exit", "?": "help", man: "help" };
+const ALIASES: Record<string, string> = { "808watt": "808", "808_watt": "808", next: "808",  ls: "archive", dir: "archive", cls: "clear", quit: "exit", q: "exit", "?": "help", man: "help" };
 
 export const COMPLETIONS = [...COMMANDS.map((c) => c.name), "ls"];
 
 function norm(s: string): string {
   return s.toUpperCase().replace(/[^A-Z0-9]/g, "");
 }
+
+/** Does the query name the incoming album ("808", "808 watt", "808_WATT/")? */
+export function isUpcoming(query: string): boolean {
+  const q = norm(query);
+  return q.length > 0 && (norm(upcoming.title).startsWith(q) || norm(upcoming.fileName) === q) && q.startsWith("808");
+}
+
+const RELEASE_TEXT = upcoming.releaseDate ? upcoming.releaseDate.slice(0, 10).replaceAll("-", ".") : "[REDACTED]";
 
 /** Find a release by slug, title or file name, forgiving spacing and punctuation. */
 export function matchRelease(query: string) {
@@ -79,8 +91,8 @@ export function complete(input: string): string {
   const [cmd, ...rest] = parts;
   const partial = rest.join(" ");
   const pool =
-    cmd === "open"
-      ? releases.map((r) => r.slug)
+    cmd === "open" || cmd === "decrypt"
+      ? [upcoming.slug, ...(cmd === "open" ? releases.map((r) => r.slug) : [])]
       : cmd === "play"
         ? releases.flatMap((r) => r.tracks.map((t) => t.title.toLowerCase()))
         : cmd === "watch"
@@ -111,6 +123,7 @@ export function run(raw: string): Result {
       return {
         lines: [
           { text: "/ARCHIVE — RECOVERED FILES", tone: "accent" },
+          { text: `  ----.--.--  ${`${upcoming.fileName}/`.padEnd(18)} ?? TRK  ENCRYPTED`, tone: "error" },
           ...[...releases].reverse().map((r) => ({
             text: `  ${formatDateDots(r.date)}  ${r.fileName.padEnd(18)} ${String(r.tracks.length).padStart(2, "0")} TRK  ${r.integrity}`,
           })),
@@ -121,6 +134,9 @@ export function run(raw: string): Result {
 
     case "open": {
       if (!arg) return { lines: [{ text: "usage: open <release>   e.g. open the storm", tone: "error" }] };
+      if (isUpcoming(arg)) {
+        return { lines: [{ text: `opening ${upcoming.fileName}/ … contents encrypted`, tone: "dim" }], effect: { type: "navigate", href: UPCOMING_HREF } };
+      }
       const r = matchRelease(arg);
       if (!r) return { lines: [{ text: `open: ${arg}: no such file in /ARCHIVE`, tone: "error" }] };
       return { lines: [{ text: `opening ${r.fileName} …`, tone: "dim" }], effect: { type: "navigate", href: `/music/${r.slug}` } };
@@ -133,6 +149,9 @@ export function run(raw: string): Result {
           lines: [{ text: `» ${latest.tracks[0].title} — preview`, tone: "accent" }],
           effect: { type: "play", release: latest.slug, track: 0 },
         };
+      }
+      if (isUpcoming(arg)) {
+        return { lines: [{ text: `play: ${upcoming.fileName}: encrypted. no previews before release`, tone: "error" }] };
       }
       const hit = matchTrack(arg);
       if (hit) {
@@ -151,6 +170,36 @@ export function run(raw: string): Result {
       const v = q ? videos.find((x) => norm(x.display) === q) ?? videos.find((x) => norm(x.display).startsWith(q)) : videos[0];
       if (!v) return { lines: [{ text: `watch: ${arg}: no such video`, tone: "error" }] };
       return { lines: [{ text: `» ${v.title}`, tone: "accent" }], effect: { type: "watch", video: v.id } };
+    }
+
+    case "808":
+      return {
+        lines: [
+          { text: `${upcoming.fileName}/ — INCOMING`, tone: "accent" },
+          { text: `TYPE       ALBUM` },
+          { text: `ARTIST     ${artist.name}` },
+          { text: `RELEASE    ${RELEASE_TEXT}` },
+          { text: `TRACKLIST  ████████ ENCRYPTED` },
+          { text: `STATUS     ENCRYPTED · CHARGING` },
+          { text: `» 808 W pushed. open 808 for the transmission`, tone: "dim" },
+        ],
+        effect: { type: "kick" },
+      };
+
+    case "decrypt": {
+      if (!arg) return { lines: [{ text: `usage: decrypt <file>   e.g. decrypt ${upcoming.fileName}`, tone: "error" }] };
+      if (isUpcoming(arg)) {
+        return {
+          lines: [
+            { text: `decrypting ${upcoming.fileName}/ …`, tone: "dim" },
+            { text: "ACCESS DENIED — the key is released with the album", tone: "error" },
+            { text: "follow for the drop: socials", tone: "dim" },
+          ],
+        };
+      }
+      const r = matchRelease(arg);
+      if (r) return { lines: [{ text: `${r.fileName}: already decrypted. try 'open ${r.slug}'`, tone: "dim" }] };
+      return { lines: [{ text: `decrypt: ${arg}: no such file`, tone: "error" }] };
     }
 
     case "about":

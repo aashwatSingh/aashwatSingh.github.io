@@ -5,6 +5,7 @@
    mount and updated every frame inside useFrame, outside React's render. */
 
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
+import { BEAT, kickEnvelope } from "@/lib/kick";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useUI } from "@/lib/ui-store";
@@ -28,6 +29,7 @@ uniform vec2 uMouse;
 uniform float uTime;
 uniform float uOverride;
 uniform float uIntro;
+uniform float uBeat;
 varying vec2 vUv;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -89,7 +91,8 @@ void main() {
   col += light * 0.24 * smoke * smoothstep(1.0, 0.15, uv.y);
 
   // Light that follows the pointer.
-  col += light * 0.32 * exp(-md * md * 8.0);
+  // ...breathing on a slow 808 heartbeat (the next album, 808 WATT).
+  col += light * (0.32 + 0.16 * uBeat) * exp(-md * md * 8.0);
   col += vec3(1.0) * 0.05 * exp(-md * md * 45.0);
 
   // Vignette and a dark floor for the wordmark.
@@ -178,6 +181,7 @@ function Portrait({ src, focus, zoom, onReady }: { src: string; focus: [number, 
         uTime: { value: 0 },
         uOverride: { value: 0 },
         uIntro: { value: 0 },
+        uBeat: { value: 0 },
       },
     });
   }, [texture, focus, zoom]);
@@ -204,6 +208,9 @@ function Portrait({ src, focus, zoom, onReady }: { src: string; focus: [number, 
     u.uMouse.value.copy(mouse.current);
     u.uOverride.value += (override.current - u.uOverride.value) * Math.min(1, delta * 3);
     u.uIntro.value = Math.min(1, u.uIntro.value + delta / 1.4);
+    // Two kicks (on the beat and the "and" of two), then two beats of rest: a heartbeat at 140 BPM.
+    const bar = state.clock.elapsedTime % (BEAT * 4);
+    u.uBeat.value = kickEnvelope(bar) + 0.6 * kickEnvelope(bar - BEAT * 1.5);
   });
 
   return (

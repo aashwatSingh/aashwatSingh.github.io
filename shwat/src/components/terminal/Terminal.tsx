@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CloseGlyph } from "@/components/ui/glyphs";
 import { usePlayer } from "@/components/player/store";
 import { getRelease, releaseQueue } from "@/lib/content";
+import { playKick } from "@/lib/kick";
 import { useUI } from "@/lib/ui-store";
 import { complete, run, type Effect, type Line } from "./commands";
 
@@ -72,6 +73,9 @@ export function Terminal() {
         if (release) usePlayer.getState().play(releaseQueue(release), effect.track);
         break;
       }
+      case "kick":
+        playKick();
+        break;
       case "navigate":
         ui.closeTerminal();
         router.push(effect.href);

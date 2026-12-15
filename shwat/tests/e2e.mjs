@@ -31,7 +31,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DEV = process.argv.includes("--dev");
 const HEADED_UA =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36";
-const ROUTES = ["/", "/music", "/music/by-myself", "/music/armore-files-v1", "/visuals", "/about", "/press", "/press/one-sheet", "/contact"];
+const ROUTES = ["/", "/808-watt", "/music", "/music/by-myself", "/music/armore-files-v1", "/visuals", "/about", "/press", "/press/one-sheet", "/contact"];
 
 // ---------------------------------------------------------------------------------------------
 // Tiny runner
@@ -168,6 +168,7 @@ async function main() {
         ["/apple-icon", "image/png"],
         ["/opengraph-image", "image/png"],
         ["/music/the-storm/opengraph-image", "image/png"],
+        ["/808-watt/opengraph-image", "image/png"],
       ]) {
         const res = await fetch(base + p);
         assert(res.ok, `${p} returned ${res.status}`);
@@ -212,8 +213,20 @@ async function main() {
       await page.goto(base + "/");
       assert(await page.evaluate(() => document.documentElement.hasAttribute("data-boot")), "boot did not start");
       await page.locator(".boot").waitFor({ state: "visible" });
-      await page.keyboard.press("Escape");
-      await page.waitForFunction(() => !document.documentElement.hasAttribute("data-boot"), null, { timeout: 2000 });
+      // The skip button takes focus once the page has hydrated and the key handler is live. A slow
+      // hydration (dev server) can land after the intro has already ended on its own; then it must
+      // have released the page.
+      const live = await page.waitForFunction(
+        () => (document.activeElement?.closest(".boot") ? "focused" : !document.documentElement.hasAttribute("data-boot") ? "ended" : null),
+        null,
+        { timeout: 8000 },
+      );
+      const state = await live.jsonValue();
+      assert(DEV || state === "focused", "boot ended before the page hydrated");
+      if (state === "focused") {
+        await page.keyboard.press("Escape");
+        await page.waitForFunction(() => !document.documentElement.hasAttribute("data-boot"), null, { timeout: 2000 });
+      }
       await page.reload();
       assert(!(await page.evaluate(() => document.documentElement.hasAttribute("data-boot"))), "boot replayed in the same session");
       await ctx.close();
@@ -302,6 +315,69 @@ async function main() {
       assert((await log.innerText()).trim() === "", "clear left output");
       await input.press("Escape");
       await term.waitFor({ state: "hidden" });
+      await ctx.close();
+    });
+
+    // --- 808 WATT -----------------------------------------------------------------------------
+    await test("808 WATT: home and nav lead to the teaser; the scope runs and PUSH fires an 808", async () => {
+      const ctx = await browser.newContext(desktop);
+      const page = await ctx.newPage();
+      const errors = watchConsole(page);
+      // Count oscillators the page starts, to see the synthesised kick.
+      await page.addInitScript(() => {
+        window.__osc = 0;
+        const orig = AudioContext.prototype.createOscillator;
+        AudioContext.prototype.createOscillator = function () {
+          window.__osc += 1;
+          return orig.call(this);
+        };
+      });
+      await page.goto(base + "/", { waitUntil: "networkidle" });
+      const primary = page.getByRole("navigation", { name: "Primary" }).getByRole("link").first();
+      assert((await primary.getAttribute("href")) === "/808-watt", "808 WATT is not the first nav item");
+      assert(/NEXT: 808 WATT/.test(await page.locator("#hero-title + div").innerText()), "hero does not announce 808 WATT");
+      assert(!/LATEST TRANSMISSION/.test(await page.locator("main").innerText()), "home still leads with the latest release");
+      await primary.click();
+      await page.waitForURL("**/808-watt");
+      const h1 = await page.locator("#watt-title").innerText();
+      assert(/808/.test(h1) && /WATT/.test(h1), `h1: ${h1}`);
+      assert(/\[REDACTED\]/.test(await page.locator("main").innerText()), "release date is not redacted");
+      const readout = page.locator("main").getByText(/^\d{4} W$/).first();
+      await page.locator("main canvas").first().scrollIntoViewIfNeeded();
+      await page.waitForFunction(() => [...document.querySelectorAll("main span")].some((s) => /^0[1-9]\d{2} W$|^0\d[1-9]\d W$/.test(s.textContent ?? "")), null, { timeout: 3000 });
+      // Record the readout's peak inside the page: the surge only lasts a few frames.
+      await readout.evaluate((el) => {
+        window.__peak = 0;
+        new MutationObserver(() => {
+          window.__peak = Math.max(window.__peak, Number((el.textContent ?? "").replace(/\D/g, "")));
+        }).observe(el, { childList: true, characterData: true, subtree: true });
+      });
+      await page.getByRole("button", { name: /PUSH 808 W/ }).first().click();
+      await page.waitForFunction(() => window.__osc > 0, null, { timeout: 2000 });
+      const surged = await page.waitForFunction(() => window.__peak >= 700, null, { timeout: 3000 }).then(() => true, () => false);
+      assert(surged, `PUSH did not surge the meter (peak ${await page.evaluate(() => window.__peak)} W)`);
+      assert(errors.length === 0, `console errors:\n${errors.join("\n")}`);
+      await ctx.close();
+    });
+
+    await test("808 WATT: reduced motion draws the scope once; terminal knows the file", async () => {
+      const ctx = await browser.newContext({ ...desktop, reducedMotion: "reduce" });
+      const page = await ctx.newPage();
+      await page.goto(base + "/808-watt", { waitUntil: "networkidle" });
+      const readout = page.locator("main").getByText(/^\d{4} W$/).first();
+      const a = await readout.innerText();
+      await page.waitForTimeout(400);
+      assert(a === (await readout.innerText()) && a !== "0000 W", `readout animates under reduced motion (${a})`);
+      const term = page.locator('dialog[aria-label="Terminal"]');
+      await page.locator("body").press("`");
+      await term.waitFor({ state: "visible" });
+      const input = page.locator("#terminal-input");
+      await input.fill("decrypt 808_watt");
+      await input.press("Enter");
+      assert(/ACCESS DENIED/.test(await term.getByRole("log").innerText()), "decrypt did not refuse");
+      await input.fill("ls");
+      await input.press("Enter");
+      assert(/808_WATT\/.*ENCRYPTED/.test(await term.getByRole("log").innerText()), "ls does not list 808_WATT/");
       await ctx.close();
     });
 

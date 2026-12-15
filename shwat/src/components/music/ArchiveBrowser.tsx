@@ -10,6 +10,14 @@ import type { Integrity } from "@/data/types";
 import { useFinePointer, useReducedMotion, useStoredValue } from "@/lib/hooks";
 import { IntegrityTag } from "./IntegrityTag";
 
+/** The next, still-encrypted file, pinned above the archive. */
+export interface IncomingRow {
+  href: string;
+  index: string;
+  title: string;
+  fileName: string;
+}
+
 export interface ArchiveRow {
   slug: string;
   index: string;
@@ -32,7 +40,7 @@ const VIEW_KEY = "shwat:archive-view";
  * THE ARCHIVE as a file browser. Rows are links (Enter opens), arrow keys move between them,
  * the cover of the hovered or focused file floats beside the cursor on fine pointers.
  */
-export function ArchiveBrowser({ years }: { years: { year: string; rows: ArchiveRow[] }[] }) {
+export function ArchiveBrowser({ years, incoming }: { years: { year: string; rows: ArchiveRow[] }[]; incoming?: IncomingRow }) {
   const [stored, store] = useStoredValue(VIEW_KEY);
   const view: View = stored === "grid" ? "grid" : "list";
   const [active, setActive] = useState<string | null>(null);
@@ -121,6 +129,14 @@ export function ArchiveBrowser({ years }: { years: { year: string; rows: Archive
       <div className="grid gap-x-6 md:grid-cols-12">
         <nav aria-label="Years" className="hidden md:col-span-2 md:block">
           <ul className="sticky top-28 mt-8 space-y-2">
+            {incoming ? (
+              <li>
+                <a href="#incoming" className="mono-label group flex items-baseline gap-2 text-signal hover:text-bone">
+                  <span className="font-wide text-2xl font-black">/NEXT</span>
+                  <span>01</span>
+                </a>
+              </li>
+            ) : null}
             {years.map((y) => (
               <li key={y.year}>
                 <a href={`#y${y.year}`} className="mono-label group flex items-baseline gap-2 hover:text-bone">
@@ -141,6 +157,56 @@ export function ArchiveBrowser({ years }: { years: { year: string; rows: Archive
             if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setActive(null);
           }}
         >
+          {incoming ? (
+            <section id="incoming" aria-labelledby="yh-next" className="scroll-mt-28 pt-8">
+              <h2 id="yh-next" className="mono-label mb-3 flex items-center gap-3">
+                <span className="text-signal">/ARCHIVE/NEXT</span>
+                <span className="h-px flex-1 bg-line" aria-hidden="true" />
+                <span>01 INCOMING</span>
+              </h2>
+              {view === "list" ? (
+                <Link
+                  href={incoming.href}
+                  data-row
+                  data-cursor="INCOMING"
+                  onPointerEnter={() => setActive(null)}
+                  className="group grid grid-cols-[2.25rem_1fr_auto] items-center gap-x-4 gap-y-1 border-y border-line py-4 transition-colors duration-300 outline-offset-[-1px] hover:bg-signal/[0.05] lg:grid-cols-[2.5rem_1fr_6rem_5rem_5rem_8rem] lg:py-5 xl:grid-cols-[2.5rem_11rem_1fr_6rem_5rem_5rem_8rem]"
+                >
+                  <span className="mono-label row-span-2 self-start pt-1 text-signal lg:row-span-1 lg:self-center lg:pt-0">{incoming.index}</span>
+                  <span className="mono-label hidden truncate text-signal xl:block">{incoming.fileName}/</span>
+                  <span className="min-w-0 font-wide text-[clamp(1.5rem,3.2vw,3rem)] leading-[0.95] font-black uppercase tracking-tight">
+                    <GlitchText>{incoming.title}</GlitchText>
+                  </span>
+                  <span className="mono-label hidden lg:block">ALBUM</span>
+                  <span className="mono-label hidden lg:block">?? TRK</span>
+                  <span className="mono-label hidden lg:block">--:--</span>
+                  <span className="justify-self-end">
+                    <IntegrityTag value="ENCRYPTED" />
+                  </span>
+                  <span className="mono-label col-start-2 col-end-4 lg:hidden">
+                    {incoming.fileName}/ · ALBUM · ?? TRK · --:--
+                  </span>
+                </Link>
+              ) : (
+                <Link href={incoming.href} data-row data-cursor="INCOMING" className="group grid grid-cols-2 gap-x-4 md:grid-cols-3 md:gap-x-6">
+                  <span className="block">
+                    <span className="encrypted-tile relative flex aspect-square flex-col justify-between border border-line bg-carbon p-3" aria-hidden="true">
+                      <span className="mono-label text-signal">{incoming.fileName}/</span>
+                      <span className="font-display text-[31cqw] leading-[0.8] text-transparent [-webkit-text-stroke:1px_rgb(237_237_237/0.55)]">808</span>
+                    </span>
+                    <span className="mt-3 flex items-baseline justify-between gap-3 border-t border-line pt-2.5">
+                      <span className="mono-label truncate text-signal">{incoming.fileName}/</span>
+                      <IntegrityTag value="ENCRYPTED" />
+                    </span>
+                    <span className="mt-1 block font-wide text-xl leading-none font-black uppercase tracking-tight">
+                      <GlitchText>{incoming.title}</GlitchText>
+                    </span>
+                    <span className="mono-label mt-2 block">ALBUM · ?? TRK · [REDACTED]</span>
+                  </span>
+                </Link>
+              )}
+            </section>
+          ) : null}
           {years.map((y) => (
             <section key={y.year} id={`y${y.year}`} aria-labelledby={`yh${y.year}`} className="scroll-mt-28 pt-8">
               <h2 id={`yh${y.year}`} className="mono-label mb-3 flex items-center gap-3">

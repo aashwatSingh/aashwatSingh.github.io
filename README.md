@@ -97,7 +97,8 @@ with `node --test 'walkthru/tests/*.test.mjs'`.
 ## SHWAT ZPYTFXRE (`/shwat/`)
 
 The official site of SHWAT ZPYTFXRE, an underground hip-hop artist from Dallas–Fort Worth, designed as an
-encrypted digital archive. It has a WebGL hero, the discography as a corrupted file system with 30-second
+encrypted digital archive that leads with the next album, 808 WATT (`/808-watt`, an encrypted teaser with
+a playable 808). It has a WebGL hero, the discography as a corrupted file system with 30-second
 previews, a visuals gallery, a profile, a press kit with downloadable logos and a ZIP, a contact form and a
 hidden terminal (`override` corrupts the whole site for 45 seconds). Every fact comes from the official
 release and video pages. Anything unverified is a labelled placeholder in development and hidden in
