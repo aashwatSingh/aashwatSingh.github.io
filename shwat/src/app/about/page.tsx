@@ -10,6 +10,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { artist } from "@/data/artist";
 import { releases } from "@/data/releases";
+import { UPCOMING_HREF, upcoming } from "@/data/upcoming";
 import { videos } from "@/data/videos";
 import { SHOW_PLACEHOLDERS, getRelease, liveSocials, releaseQueue, releasesNewestFirst } from "@/lib/content";
 
@@ -57,6 +58,12 @@ export default function AboutPage() {
     ["CATALOGUE", `${releases.length} releases · ${tracks} tracks`],
     ["VISUALS", `${videos.length} uploads on YouTube`],
     ["DISTRIBUTION", "Independent · UnitedMasters"],
+    [
+      "NEXT",
+      <Link key="next" href={UPCOMING_HREF} className="text-signal underline decoration-1 underline-offset-4 hover:text-bone">
+        {upcoming.title} · album · incoming
+      </Link>,
+    ],
   ];
 
   return (

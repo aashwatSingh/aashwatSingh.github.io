@@ -546,6 +546,27 @@ dialog::backdrop {
   backdrop-filter: blur(6px);
 }
 
+/* ─────────────────────────────── 808 WATT ─────────────────────────────── */
+
+/* Power meter: the console sets --lvl (0–1) every frame; each segment knows its own --i. */
+.watt-seg {
+  opacity: clamp(0.13, calc((var(--lvl) - var(--i)) * 60), 1);
+}
+
+/* Locked cover: scanlines over a violet bloom. */
+.encrypted-tile {
+  container-type: inline-size;
+  background-image:
+    repeating-linear-gradient(0deg, rgb(237 237 237 / 0.035) 0 1px, transparent 1px 4px),
+    radial-gradient(120% 80% at 20% 100%, rgb(139 0 255 / 0.28), transparent 60%),
+    radial-gradient(60% 50% at 90% 10%, rgb(255 0 128 / 0.12), transparent 70%);
+}
+
+/* Nav emphasis for the incoming album. */
+.nav-incoming {
+  color: var(--color-signal);
+}
+
 /* Placeholder slots (development only) */
 .dev-placeholder {
   background-color: #0d0d10;

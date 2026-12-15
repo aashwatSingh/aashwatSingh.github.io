@@ -10,6 +10,7 @@ function resolveSiteUrl(): string {
 export const SITE_URL = resolveSiteUrl();
 
 export const nav = [
+  { href: "/808-watt", label: "808 WATT", index: "01", incoming: true },
   { href: "/music", label: "ARCHIVE", index: "02" },
   { href: "/visuals", label: "VISUALS", index: "03" },
   { href: "/about", label: "PROFILE", index: "04" },

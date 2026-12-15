@@ -6,6 +6,7 @@ import { PrintButton } from "@/components/press/PrintButton";
 import { ArrowGlyph } from "@/components/ui/glyphs";
 import { artist } from "@/data/artist";
 import { videos } from "@/data/videos";
+import { upcoming } from "@/data/upcoming";
 import { latestRelease, liveContacts, liveSocials, releasesNewestFirst } from "@/lib/content";
 import { formatDateShort } from "@/lib/format";
 import { SITE_URL } from "@/lib/site";
@@ -59,6 +60,13 @@ export default function OneSheet() {
             </ul>
           </div>
           <aside className="space-y-8 text-sm">
+            <div>
+              <h2 className="mono-label mb-2 text-signal print:text-black">NEXT</h2>
+              <p className="font-wide font-black uppercase">{upcoming.title}</p>
+              <p className="text-chrome print:text-black/70">
+                New album. Release date {upcoming.releaseDate ? upcoming.releaseDate.slice(0, 10) : "to be announced"}.
+              </p>
+            </div>
             <div>
               <h2 className="mono-label mb-2 text-bone print:text-black">LATEST</h2>
               <p className="font-wide font-black uppercase">{latestRelease.title}</p>

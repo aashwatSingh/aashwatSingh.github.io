@@ -29,14 +29,14 @@ const instrument = Instrument_Serif({
 });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
 
-const description = `${artist.oneLiner} Discography, previews, visuals, press kit and contact.`;
+const description = `${artist.oneLiner} Next album: 808 WATT, incoming. Discography, previews, visuals, press kit and contact.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: `${artist.name} — Official Site`, template: `%s — ${artist.name}` },
   description,
   applicationName: artist.name,
-  keywords: [artist.name, "ZPYTFXRE", "SHWAT", "Dallas hip-hop", "DFW rap", "underground rap", "ARMORE FILES", "THE STORM", "BY MYSELF"],
+  keywords: [artist.name, "ZPYTFXRE", "SHWAT", "808 WATT", "Dallas hip-hop", "DFW rap", "underground rap", "ARMORE FILES", "THE STORM", "BY MYSELF"],
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",

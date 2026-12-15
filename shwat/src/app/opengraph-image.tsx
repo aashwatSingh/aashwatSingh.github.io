@@ -1,8 +1,7 @@
 import { ImageResponse } from "next/og";
 import { artist } from "@/data/artist";
 import { logoSvg, svgDataUri } from "@/lib/brand-svg";
-import { latestRelease } from "@/lib/content";
-import { formatDateShort } from "@/lib/format";
+import { upcoming } from "@/data/upcoming";
 import { ogFonts, publicImage } from "@/lib/og";
 
 export const alt = `${artist.name} — official site. ${artist.location}.`;
@@ -31,9 +30,7 @@ export default function Image() {
         <img src={svgDataUri(mark.svg)} alt="" width={markWidth} height={markHeight} style={{ position: "absolute", left: 60, bottom: 110 }} />
         <div style={{ position: "absolute", left: 60, right: 60, bottom: 44, display: "flex", justifyContent: "space-between", color: "#EDEDED", fontSize: 20, letterSpacing: 3 }}>
           <span>HIP-HOP · UNDERGROUND RAP</span>
-          <span>
-            LATEST: {latestRelease.title} — {formatDateShort(latestRelease.date)}
-          </span>
+          <span style={{ color: "#FF0080" }}>{`NEXT: ${upcoming.title} // INCOMING`}</span>
         </div>
       </div>
     ),

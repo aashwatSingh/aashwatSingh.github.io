@@ -23,12 +23,13 @@ export const artist = {
     "SHWAT ZPYTFXRE is a hip-hop artist from Dallas–Fort Worth, Texas, whose records pair underground rap with the language of corrupted and recovered files.",
   bio: {
     short:
-      "SHWAT ZPYTFXRE is a hip-hop artist from the Dallas–Fort Worth area of Texas. The records pair underground rap with the language of machines: corrupted files, armored systems, overrides. Since the first single, REVAMP, in 2024, SHWAT ZPYTFXRE has released the two-volume ARMORE FILES project and a run of 2026 singles: OVERRIDE, NOCTURNAL, THE STORM and BY MYSELF.",
+      "SHWAT ZPYTFXRE is a hip-hop artist from the Dallas–Fort Worth area of Texas. The records pair underground rap with the language of machines: corrupted files, armored systems, overrides. Since the first single, REVAMP, in 2024, SHWAT ZPYTFXRE has released the two-volume ARMORE FILES project and a run of 2026 singles: OVERRIDE, NOCTURNAL, THE STORM and BY MYSELF. The next album, 808 WATT, is on the way.",
     long: [
       "SHWAT ZPYTFXRE makes rap that sounds recovered from a damaged drive. Working out of the Dallas–Fort Worth area, the artist builds songs where underground hip-hop meets technology and digital distortion, and that world of corrupted files, armored systems and late-night transmissions runs through the titles, the cover art and the visuals.",
       "The catalogue starts with REVAMP, a single released in September 2024. ARMORE FILES (V1) followed in March 2025: an eight-track project that moves from the opener ARISE through REVOLT with Lil Switch and two songs with Tnsisaiah, GOTTA KNOW and SUBURBAN DEMON, before it shuts down on a closing track called CORRUPT_FILE.",
       "ARMORE FILES (V2), released on October 31, 2025, answers that ending. RESTORED_FILE sits near its center, and read in sequence the two volumes form an arc from a corrupted file to a restored one. Around it, V2 widens the frame with 3 AM IN DALLAS, UFO with Aytad and PROMSIE with Dolla Tez. A standalone cut, AFV2 (NO INTRO), arrived a week later.",
       "2026 brought a single-by-single rhythm: OVERRIDE in June, NOCTURNAL in July, THE STORM in August and BY MYSELF in September, with official visualizers for OVERRIDE and NOCTURNAL and a video for THE STORM. The music is released independently through UnitedMasters and streams on Spotify, Apple Music, Audiomack and other major services.",
+      "Next up is 808 WATT, a new album. Its title is out; everything else stays under wraps until release.",
     ],
   },
   /** The CORRUPT_FILE → RESTORED_FILE concept, shown on the home and profile pages. */

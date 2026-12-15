@@ -3,6 +3,7 @@ import { Wordmark } from "@/components/brand/Wordmark";
 import { liveContacts, liveSocials, releasesNewestFirst } from "@/lib/content";
 import { nav } from "@/lib/site";
 import { artist } from "@/data/artist";
+import { UPCOMING_HREF, upcoming } from "@/data/upcoming";
 import { BootToggle } from "./BootToggle";
 import { TerminalButton } from "./TerminalButton";
 
@@ -14,7 +15,10 @@ export function Footer() {
     <footer className="no-print relative mt-32 border-t border-line pb-[calc(var(--dock-h)+1.5rem)]">
       <div className="shell grid grid-cols-2 gap-x-6 gap-y-10 py-14 md:grid-cols-12">
         <div className="col-span-2 md:col-span-4">
-          <p className="mono-label mb-4 text-bone">END OF ARCHIVE</p>
+          <Link href={UPCOMING_HREF} className="mono-label mb-4 flex items-center gap-2 text-signal hover:text-bone">
+            <span className="pulse-dot inline-block size-1.5 bg-signal" aria-hidden="true" />
+            {`NEXT FILE: ${upcoming.fileName}/ // ENCRYPTED`}
+          </Link>
           <p className="max-w-sm text-sm leading-relaxed text-chrome">{artist.oneLiner}</p>
         </div>
         <nav aria-label="Footer" className="md:col-span-2 md:col-start-6">
@@ -28,7 +32,7 @@ export function Footer() {
             {nav.map((n) => (
               <li key={n.href}>
                 <Link href={n.href} className="link-line text-bone">
-                  {n.label.charAt(0) + n.label.slice(1).toLowerCase()}
+                  {"incoming" in n ? n.label : n.label.charAt(0) + n.label.slice(1).toLowerCase()}
                 </Link>
               </li>
             ))}
@@ -81,7 +85,7 @@ export function Footer() {
         <p>
           © {firstYear}–{lastYear} {artist.name} · Independent · Distributed by UnitedMasters
         </p>
-        <p>{`${artist.locationShort} // ALL FILES RECOVERED`}</p>
+        <p>{`${artist.locationShort} // ${releasesNewestFirst.length} FILES RECOVERED · 1 INCOMING`}</p>
       </div>
     </footer>
   );

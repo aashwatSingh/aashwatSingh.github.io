@@ -6,6 +6,8 @@ import { releases } from "@/data/releases";
 
 export const BOOTED_KEY = "shwat:booted";
 const TOTAL_MS = 2600;
+/** When the CSS fallback in globals.css (.boot, `boot-out … 3.4s`) starts fading the overlay. */
+const FALLBACK_MS = 3400;
 
 const files = releases.length;
 const tracks = releases.reduce((n, r) => n + r.tracks.length, 0);
@@ -17,6 +19,7 @@ const LINES: [string, string][] = [
   ["LOCATING ARCHIVE", `${String(files).padStart(2, "0")} FILES / ${tracks} TRACKS`],
   ["CHECKING INTEGRITY", `${corrupt} CORRUPT / ${restored} RESTORED`],
   ["DECRYPTING", "DONE"],
+  ["INCOMING FILE", "808_WATT // ENCRYPTED"],
   ["SIGNAL", "DFW, TX // ONLINE"],
 ];
 
@@ -39,6 +42,13 @@ export function BootSequence() {
     } catch {
       /* storage blocked */
     }
+    // Timings count from page load, like the CSS animations. On a slow device hydration can land after
+    // the CSS fallback has already faded the overlay: then just release the page.
+    const elapsed = performance.now();
+    if (elapsed >= FALLBACK_MS) {
+      html.removeAttribute("data-boot");
+      return;
+    }
     skip.current?.focus({ preventScroll: true });
     let doneTimer = 0;
     const finish = () => {
@@ -47,7 +57,7 @@ export function BootSequence() {
       doneTimer = window.setTimeout(() => html.removeAttribute("data-boot"), 450);
       window.removeEventListener("keydown", finish);
     };
-    const runTimer = window.setTimeout(finish, TOTAL_MS);
+    const runTimer = window.setTimeout(finish, Math.max(0, TOTAL_MS - elapsed));
     window.addEventListener("keydown", finish);
     return () => {
       window.clearTimeout(runTimer);
