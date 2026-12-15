@@ -32,7 +32,7 @@ the press kit, the sitemap and the structured data follow.
 | `upcoming.ts` | The next album, 808 WATT: title and type, plus release date, pre-save link, cover and teaser video once announced. |
 | `artist.ts` | Name, location, short and long bio, the profile photo, social links and contact addresses. |
 | `releases.ts` | Every release: title (exactly as distributed), date, cover, UPC, ℗/©, platform links, tracks with ISRCs, features and credits. |
-| `videos.ts` | YouTube uploads: official video, visualizers, lyric videos, clips and the Short. |
+| `videos.ts` | YouTube uploads: the music video (CITY CLEAR.mp4; only titles ending in `.mp4` count as music videos), visualizers, lyric videos and the Short. |
 | `media.ts` | Press photos, promo photography and behind-the-scenes slots. |
 | `press.ts` | Press coverage. It is empty: only verified articles belong here. |
 

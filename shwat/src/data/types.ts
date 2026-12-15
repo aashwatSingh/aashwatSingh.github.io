@@ -71,7 +71,8 @@ export interface Release {
   videos?: string[];
 }
 
-export type VideoKind = "video" | "visualizer" | "lyric" | "clip" | "short";
+/** `video` means a music video: only uploads titled "….mp4" (CITY CLEAR.mp4). */
+export type VideoKind = "video" | "visualizer" | "lyric" | "short";
 
 export interface Video {
   id: string;

@@ -67,7 +67,7 @@ export function VideoViewer() {
                 {videoKindLabel[video.kind]} · {video.length}
                 {list.length > 1 ? ` · ${String(pos + 1).padStart(2, "0")}/${String(list.length).padStart(2, "0")}` : ""}
               </p>
-              <h2 className="truncate font-display text-xl md:text-3xl">{video.display}</h2>
+              <h2 className="truncate font-display text-xl normal-case md:text-3xl">{video.display}</h2>
             </div>
             <button
               type="button"

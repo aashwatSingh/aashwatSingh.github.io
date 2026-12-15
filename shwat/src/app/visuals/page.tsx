@@ -8,30 +8,31 @@ import { LyricFiles } from "@/components/visuals/LyricFiles";
 import { VideoTile } from "@/components/visuals/VideoTile";
 import { artist, socials } from "@/data/artist";
 import { behindTheScenes, promoPhotos } from "@/data/media";
-import { videos } from "@/data/videos";
+import { musicVideos, videos, visualizerVideos } from "@/data/videos";
 import { getRelease, visible } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Visuals",
-  description: `Videos, official visualizers, lyric videos and clips from ${artist.name}: THE STORM, NOCTURNAL, OVERRIDE and the ARMORE FILES (V1) lyric files.`,
+  description: `The CITY CLEAR.mp4 music video, visualizers for THE STORM, NOCTURNAL and OVERRIDE, and the ARMORE FILES (V1) lyric videos from ${artist.name}.`,
   alternates: { canonical: "/visuals" },
 };
 
 const youtube = socials.find((s) => s.id === "youtube")!;
 
+/** Staggered spans for the visualizer grid, repeating every three tiles. */
+const VISUALIZER_SPANS = ["md:col-span-7", "md:col-span-5 md:mt-40", "md:col-span-6 md:col-start-4"];
+
 export default function VisualsPage() {
-  const featured = videos.filter((v) => v.kind === "video");
-  const visualizers = videos.filter((v) => v.kind === "visualizer");
-  const clips = videos.filter((v) => v.kind === "clip" || v.kind === "short");
+  const shorts = videos.filter((v) => v.kind === "short");
   const lyric = videos.filter((v) => v.kind === "lyric").map((v) => ({ ...v, releaseTitle: v.release ? getRelease(v.release)?.title : undefined }));
-  const moving = [...featured, ...visualizers, ...clips].map((v) => v.id);
+  const moving = [...musicVideos, ...visualizerVideos, ...shorts].map((v) => v.id);
   const photos = visible(promoPhotos);
   const bts = visible(behindTheScenes);
 
   const sections = [
-    { id: "video", label: "VIDEO", count: featured.length },
-    { id: "visualizers", label: "VISUALIZERS", count: visualizers.length },
-    { id: "clips", label: "CLIPS", count: clips.length },
+    { id: "music-video", label: musicVideos.length === 1 ? "MUSIC VIDEO" : "MUSIC VIDEOS", count: musicVideos.length },
+    { id: "visualizers", label: "VISUALIZERS", count: visualizerVideos.length },
+    ...(shorts.length ? [{ id: "shorts", label: "SHORTS", count: shorts.length }] : []),
     { id: "lyric-files", label: "LYRIC FILES", count: lyric.length },
     ...(photos.length || bts.length ? [{ id: "photography", label: "PHOTOGRAPHY", count: photos.length + bts.length }] : []),
   ];
@@ -60,22 +61,32 @@ export default function VisualsPage() {
         </nav>
       </div>
 
-      <section id="video" aria-label="Video" className="mt-12 scroll-mt-24">
-        {featured.map((v) => (
-          <Reveal key={v.id} className="shell">
-            <VideoTile video={v} list={moving} sizes="100vw" eager aspect="aspect-[16/9] md:aspect-[2.35/1]" titleClassName="text-3xl md:text-5xl" />
-          </Reveal>
-        ))}
+      <section id="music-video" aria-labelledby="h-music-video" className="shell mt-12 scroll-mt-24">
+        <SectionLabel index="A" path="/VISUALS/MUSIC_VIDEO">
+          <span>{musicVideos.length === 1 ? "THE MUSIC VIDEO" : `${String(musicVideos.length).padStart(2, "0")} MUSIC VIDEOS`}</span>
+        </SectionLabel>
+        <h2 id="h-music-video" className="sr-only">
+          {musicVideos.length === 1 ? "Music video" : "Music videos"}
+        </h2>
+        <div className="mt-6 space-y-12">
+          {musicVideos.map((v) => (
+            <Reveal key={v.id}>
+              <VideoTile video={v} list={moving} sizes="100vw" eager aspect="aspect-[16/9] md:aspect-[2.35/1]" titleClassName="text-3xl md:text-5xl" />
+            </Reveal>
+          ))}
+        </div>
       </section>
 
       <section id="visualizers" aria-labelledby="h-visualizers" className="shell mt-28 scroll-mt-24">
-        <SectionLabel index="A" path="/VISUALS/VISUALIZERS" />
-        <h2 id="h-visualizers" className="sr-only">
-          Official visualizers
+        <SectionLabel index="B" path="/VISUALS/VISUALIZERS">
+          <span>{String(visualizerVideos.length).padStart(2, "0")} VISUALIZERS</span>
+        </SectionLabel>
+        <h2 id="h-visualizers" className="mt-8 font-display text-[clamp(2rem,7vw,7.5rem)]">
+          VISUALIZERS
         </h2>
         <div className="mt-10 grid gap-x-6 gap-y-12 md:grid-cols-12">
-          {visualizers.map((v, i) => (
-            <Reveal key={v.id} className={i % 2 === 0 ? "md:col-span-7" : "md:col-span-5 md:mt-40"} delay={i * 0.06}>
+          {visualizerVideos.map((v, i) => (
+            <Reveal key={v.id} className={VISUALIZER_SPANS[i % VISUALIZER_SPANS.length]} delay={(i % 3) * 0.06}>
               <Parallax distance={i % 2 === 0 ? 20 : 50}>
                 <VideoTile video={v} list={moving} sizes="(min-width: 768px) 58vw, 100vw" titleClassName="text-2xl md:text-3xl" />
               </Parallax>
@@ -84,28 +95,24 @@ export default function VisualsPage() {
         </div>
       </section>
 
-      <section id="clips" aria-labelledby="h-clips" className="shell mt-28 scroll-mt-24">
-        <SectionLabel index="B" path="/VISUALS/CLIPS" />
-        <h2 id="h-clips" className="sr-only">
-          Clips and shorts
-        </h2>
-        <div className="mt-10 grid items-end gap-x-6 gap-y-12 md:grid-cols-12">
-          {clips.map((v) => (
-            <Reveal key={v.id} className={v.kind === "short" ? "md:col-span-3 md:col-start-10" : "md:col-span-7"}>
-              <VideoTile
-                video={v}
-                list={moving}
-                aspect={v.kind === "short" ? "aspect-[9/16]" : "aspect-video"}
-                sizes={v.kind === "short" ? "(min-width: 768px) 25vw, 100vw" : "(min-width: 768px) 58vw, 100vw"}
-                titleClassName="text-2xl"
-              />
-            </Reveal>
-          ))}
-        </div>
-      </section>
+      {shorts.length ? (
+        <section id="shorts" aria-labelledby="h-shorts" className="shell mt-28 scroll-mt-24">
+          <SectionLabel index="C" path="/VISUALS/SHORTS" />
+          <h2 id="h-shorts" className="sr-only">
+            Shorts
+          </h2>
+          <div className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 md:grid-cols-12">
+            {shorts.map((v) => (
+              <Reveal key={v.id} className="md:col-span-3">
+                <VideoTile video={v} list={moving} aspect="aspect-[9/16]" sizes="(min-width: 768px) 25vw, (min-width: 640px) 50vw, 100vw" titleClassName="text-2xl" />
+              </Reveal>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <section id="lyric-files" aria-labelledby="h-lyric" className="shell mt-28 scroll-mt-24">
-        <SectionLabel index="C" path="/VISUALS/LYRIC_FILES">
+        <SectionLabel index={shorts.length ? "D" : "C"} path="/VISUALS/LYRIC_FILES">
           <span>{String(lyric.length).padStart(2, "0")} OFFICIAL LYRIC VIDEOS</span>
         </SectionLabel>
         <h2 id="h-lyric" className="mt-8 font-display text-[clamp(2rem,7vw,7.5rem)]">
@@ -118,7 +125,7 @@ export default function VisualsPage() {
 
       {photos.length || bts.length ? (
         <section id="photography" aria-labelledby="h-photo" className="shell mt-28 scroll-mt-24">
-          <SectionLabel index="D" path="/VISUALS/PHOTOGRAPHY" />
+          <SectionLabel index={shorts.length ? "E" : "D"} path="/VISUALS/PHOTOGRAPHY" />
           <h2 id="h-photo" className="mt-8 font-display text-[clamp(2rem,7vw,7.5rem)]">
             PHOTOGRAPHY
           </h2>

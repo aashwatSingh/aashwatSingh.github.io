@@ -48,7 +48,7 @@ export function VideoTile({
         </span>
       </span>
       <span className="mt-3 flex items-baseline justify-between gap-4">
-        <span className={clsx("min-w-0 font-wide text-lg font-black uppercase leading-none tracking-tight [overflow-wrap:anywhere]", titleClassName)}>{video.display}</span>
+        <span className={clsx("min-w-0 font-wide text-lg font-black leading-none tracking-tight [overflow-wrap:anywhere]", titleClassName)}>{video.display}</span>
         <span className="mono-label shrink-0">{video.length}</span>
       </span>
     </button>

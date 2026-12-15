@@ -381,6 +381,23 @@ async function main() {
       await ctx.close();
     });
 
+    await test("visuals: CITY CLEAR.mp4 is the only music video; visualizers are their own section", async () => {
+      const ctx = await browser.newContext({ ...desktop, reducedMotion: "reduce" });
+      const page = await ctx.newPage();
+      await page.goto(base + "/visuals", { waitUntil: "networkidle" });
+      const mv = await page.locator("#music-video").innerText();
+      assert(mv.includes("CITY CLEAR.mp4"), "music video section is missing CITY CLEAR.mp4 (with lowercase .mp4)");
+      for (const t of ["THE STORM", "NOCTURNAL", "OVERRIDE"]) assert(!mv.includes(t), `${t} is shown as a music video`);
+      const vis = await page.locator("#visualizers").innerText();
+      for (const t of ["THE STORM", "NOCTURNAL", "OVERRIDE"]) assert(vis.includes(t), `${t} missing from visualizers`);
+      assert(!vis.includes("CITY CLEAR"), "CITY CLEAR is listed as a visualizer");
+      await page.goto(base + "/press", { waitUntil: "networkidle" });
+      const press = await page.locator("#videos").innerText();
+      assert(!/MUSIC VIDEOS/.test(press), "press kit still calls every video a music video");
+      assert(/VISUALIZERS/.test(press), "press kit has no visualizers group");
+      await ctx.close();
+    });
+
     // --- Contact ------------------------------------------------------------------------------
     await test("contact form validates and submits (or is hidden until delivery is configured)", async () => {
       const ctx = await browser.newContext(desktop);
