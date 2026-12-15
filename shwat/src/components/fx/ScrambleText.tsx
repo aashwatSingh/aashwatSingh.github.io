@@ -84,7 +84,8 @@ export function ScrambleText({
       <span aria-hidden="true" className="invisible">
         {text}
       </span>
-      <span ref={ref} aria-hidden="true" className="absolute inset-0">
+      {/* Clipped sideways: wide noise glyphs (W, M) would otherwise stick out past the final word. */}
+      <span ref={ref} aria-hidden="true" className="absolute inset-0 overflow-x-clip">
         {text}
       </span>
     </span>
