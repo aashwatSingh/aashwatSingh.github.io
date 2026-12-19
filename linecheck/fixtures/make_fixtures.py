@@ -21,8 +21,10 @@ from pathlib import Path
 import pymupdf
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
+if str(HERE.parent) not in sys.path:  # run as a script: make the linecheck package importable
+    sys.path.insert(0, str(HERE.parent))
 from linecheck.carryover import capital_loss_carryover  # noqa: E402
+from linecheck.pages import format_amount  # noqa: E402
 
 W, H = 612, 792
 LEFT, LABEL_X, BOX_LEFT, RIGHT = 50, 80, 470, 560
@@ -30,14 +32,6 @@ FONT, BOLD = "helv", "hebo"
 FOOTER = "Synthetic test document for LineCheck. Simplified layout with real IRS line numbers; not an IRS form."
 
 STD_DEDUCTION = {(2022, "Single"): 12_950, (2023, "Single"): 13_850, (2023, "Married filing jointly"): 27_700}
-
-
-def fmt(value: int | None) -> str:
-    if value is None:
-        return ""
-    if value == 0:
-        return "-0-"
-    return f"({-value:,})" if value < 0 else f"{value:,}"
 
 
 def _right(page, text: str, x: float, y: float, size: float, font: str = FONT) -> None:
@@ -66,8 +60,8 @@ def draw_page(doc, *, title, subtitle, year, who, prepared, amended, rows, notes
         page.insert_text((LEFT, y), line, fontsize=8.5, fontname=BOLD)
         page.insert_text((LABEL_X, y), label, fontsize=8.5, fontname=FONT)
         page.draw_rect(pymupdf.Rect(BOX_LEFT, y - 11, RIGHT, y + 4), color=(0.55, 0.55, 0.55), width=0.5)
-        if fmt(amount):
-            _right(page, fmt(amount), RIGHT - 4, y, 8.5)
+        if amount is not None:  # None leaves the box blank
+            _right(page, format_amount(amount), RIGHT - 4, y, 8.5)
         page.draw_line((LEFT, y + 6), (BOX_LEFT - 6, y + 6), color=(0.85, 0.85, 0.85), width=0.4)
         y += 21
 

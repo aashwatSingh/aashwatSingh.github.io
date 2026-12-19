@@ -19,7 +19,7 @@ FIXTURES = ROOT / "fixtures"
 
 
 def load_questions(path: Path) -> list[Question]:
-    raw = json.loads(path.read_text())
+    raw = json.loads(path.read_text(encoding="utf-8"))
     return [
         Question(
             id=q["id"],
@@ -28,7 +28,7 @@ def load_questions(path: Path) -> list[Question]:
             year=q["year"],
             targets=tuple(Target(**t) for t in q["targets"]),
             combine=q["combine"],
-            invariant=q["invariant"],
+            invariant=q.get("invariant"),
             gold=q.get("gold"),
             explain=q.get("explain", ""),
         )
@@ -37,7 +37,7 @@ def load_questions(path: Path) -> list[Question]:
 
 
 def load_attempts(path: Path) -> dict[str, list[Attempt]]:
-    raw = json.loads(path.read_text())
+    raw = json.loads(path.read_text(encoding="utf-8"))
     return {
         qid: [
             Attempt(
@@ -79,16 +79,31 @@ class Result:
         return ("right" if self.right(a) else "wrong"), a.answer, i + 1
 
 
+def client_folder(fixtures: Path, client: str) -> Path:
+    """The client's folder, which has to sit inside fixtures/clients: "../" can't reach anything else."""
+    clients = (fixtures / "clients").resolve()
+    folder = (clients / client).resolve()
+    if folder == clients or not folder.is_relative_to(clients):
+        raise ValueError(f"client {client!r} isn't a folder inside {clients}")
+    return folder
+
+
 def run(fixtures: Path = FIXTURES) -> list[Result]:
     questions = load_questions(fixtures / "questions.json")
     attempts = load_attempts(fixtures / "attempts.json")
     folders: dict[str, list[Page]] = {}
     results = []
     for q in questions:
-        pages = folders.setdefault(q.client, load_folder(fixtures / "clients" / q.client))
+        if q.client not in folders:
+            folders[q.client] = load_folder(client_folder(fixtures, q.client))
+        pages = folders[q.client]
         tries = attempts[q.id]
         results.append(Result(q, pages, tries, [verify(q, a, pages) for a in tries]))
     return results
+
+
+def _ungrounded(verdict: Verdict) -> bool:
+    return any(c.name == "grounded" and not c.ok for c in verdict.checks)
 
 
 def summarize(results: list[Result]) -> dict[str, int]:
@@ -98,9 +113,9 @@ def summarize(results: list[Result]) -> dict[str, int]:
         "questions": len(results),
         "attempts": len(every),
         "k": max((len(r.attempts) for r in results), default=0),
-        # The model alone
-        "raw_pass_at_1": sum(r.right(r.attempts[0]) for r in results),
-        "raw_pass_hat_k": sum(all(r.right(a) for a in r.attempts) for r in results),
+        # The model alone. A question with no attempts counts as neither right first time nor right every time.
+        "raw_pass_at_1": sum(bool(r.attempts) and r.right(r.attempts[0]) for r in results),
+        "raw_pass_hat_k": sum(bool(r.attempts) and all(r.right(a) for a in r.attempts) for r in results),
         "raw_right": sum(r.right(a) for r, a, _ in every),
         "raw_wrong": sum(r.wrong(a) for r, a, _ in every),
         # Behind LineCheck, attempt by attempt
@@ -108,6 +123,7 @@ def summarize(results: list[Result]) -> dict[str, int]:
         "accepted_wrong": sum(v.accepted and r.wrong(a) for r, a, v in every),
         "rejected_wrong": sum(not v.accepted and r.wrong(a) for r, a, v in every),
         "rejected_right": sum(not v.accepted and r.right(a) for r, a, v in every),
+        "rejected_right_ungrounded": sum(not v.accepted and r.right(a) and _ungrounded(v) for r, a, v in every),
         # Behind LineCheck, retrying until an attempt passes
         "decided_right": decisions.count("right"),
         "decided_wrong": decisions.count("wrong"),

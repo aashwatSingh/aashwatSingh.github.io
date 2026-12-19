@@ -1,6 +1,7 @@
 """The checked-in PDFs match the generator, and every worksheet in them follows the IRS instructions."""
 
 import importlib.util
+from functools import cache
 
 import pytest
 
@@ -11,6 +12,7 @@ from linecheck.pages import load_folder
 CLIENTS = ["maya", "daniel", "priya"]
 
 
+@cache  # load the generator once, not once per parametrized run
 def _make_fixtures():
     spec = importlib.util.spec_from_file_location("make_fixtures", FIXTURES / "make_fixtures.py")
     mod = importlib.util.module_from_spec(spec)

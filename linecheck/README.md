@@ -45,11 +45,11 @@ Run these from this folder. They were tested on Python 3.13 with the versions pi
 
 | File | What it does |
 | --- | --- |
-| `linecheck/pages.py` | Reads each PDF page as words with bounding boxes. It finds the form, tax year, and amended/prepared date in the header band, and finds numbered lines by position: the line number in the left margin and the amount in the right column. It never trusts file names. |
+| `linecheck/pages.py` | Reads each PDF page as words with bounding boxes. It finds the form, tax year, and amended/prepared date in the header band, and finds numbered lines by position: the line number in the left margin and the amount in the right column. It never trusts file names, and it refuses a PDF that is unreadable, password-protected or too large rather than skip it. |
 | `linecheck/verify.py` | Takes a question, an attempt (an answer plus document/page/line/value citations), and the client's pages. It returns a verdict with one check per rule. |
 | `linecheck/carryover.py` | The IRS Capital Loss Carryover Worksheet (Schedule D instructions), lines 1 to 13. |
 | `linecheck/harness.py` | Scores the attempts as the model alone, and again behind LineCheck with retry-until-verified. |
-| `linecheck/report.py` | The static report, with each cited row outlined on a render of its page. |
+| `linecheck/report.py` | The static report, with each cited row outlined on a render of its page. Its CSS and JavaScript live in `linecheck/static/` and are inlined, so the page stays one file. |
 | `fixtures/` | Three invented clients, with five questions and five scripted attempts per question. |
 
 The checks are:
@@ -57,13 +57,14 @@ The checks are:
 1. **Grounded**: the answer cites at least one line.
 2. **Form**: the cited page's header names the form the question needs.
 3. **Tax year**: the header's year matches the question.
-4. **Current version**: no amended or later copy of that form and year is in the folder.
+4. **Current version**: no amended or later copy of that form and year is in the folder, and no two documents tie for newest.
 5. **Line**: the cited line is one the question needs, and its printed label says so.
 6. **Value**: the amount printed on that row equals the cited value.
-7. **Complete**: every needed line is cited.
+7. **Complete**: every needed line is cited, each exactly once.
 8. **Adds up**: the answer follows from the cited values.
 9. **Recomputed**: plain code re-derives the answer from the current source forms. For carryovers, that means running
-   the IRS worksheet on Schedule D lines 7, 15, 16 and 21 and Form 1040 lines 11 and 14.
+   the IRS worksheet on Schedule D lines 7, 15, 16 and 21 and Form 1040 lines 11 and 14, after checking that line 16 is
+   line 7 plus line 15 and that line 21 is the allowed part of that loss. A question with no invariant skips this check.
 
 The verifier never reads the correct answer. That is used only to score.
 
