@@ -15,7 +15,7 @@ from .pages import Page, format_amount
 from .verify import Attempt, Check, Verdict
 
 ASSETS = ROOT / "assets"
-SOURCE = "https://github.com/aashwatSingh/aashwatSingh.github.io/tree/main/linecheck"
+SOURCE = "https://github.com/aashwatSingh/aashwatSingh.github.io/tree/HEAD/linecheck"
 TAXBENCH = "https://www.rivet.tax/taxbench"
 
 CHECK_TITLES = {
