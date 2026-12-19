@@ -101,4 +101,7 @@ The page uses Newsreader and IBM Plex Mono, served from `assets/fonts/` under th
 alongside). The water behind it is a small WebGL shader. It holds still for anyone who has asked their system for
 reduced motion, and the page works the same without it.
 
+`assets/social/preview.jpg` is the 1200×630 image that shows when the page's link is shared in Slack, LinkedIn or a
+text message. It is a screenshot of the page's own background with the title set over it.
+
 Every client, number and document here is synthetic. Nothing here is tax advice.

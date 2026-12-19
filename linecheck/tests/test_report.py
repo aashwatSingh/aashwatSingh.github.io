@@ -18,3 +18,19 @@ def test_report_builds(tmp_path, monkeypatch):
         assert (ROOT / href).is_file(), href
     assert html.count('<article class="question"') == 5
     assert html.count('<li class="attempt') == 25
+
+
+def test_link_preview(tmp_path, monkeypatch):
+    monkeypatch.setattr(report, "ASSETS", tmp_path / "assets")
+    monkeypatch.setattr(report, "ROOT", tmp_path)
+    html = report.build().read_text()
+    meta = dict(re.findall(r'<meta (?:property|name)="((?:og|twitter):[^"]+)" content="([^"]*)"', html))
+    assert meta["og:url"] == report.PAGE_URL
+    assert meta["twitter:card"] == "summary_large_image"
+    assert meta["og:title"] and meta["og:description"]
+    image = meta["og:image"]
+    assert image.startswith(report.PAGE_URL)
+    preview = ROOT / image.removeprefix(report.PAGE_URL)
+    assert preview.is_file()
+    assert preview.read_bytes()[:3] == b"\xff\xd8\xff"  # JPEG, as og:image:type says
+    assert preview.stat().st_size < 300_000

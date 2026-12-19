@@ -17,6 +17,15 @@ from .verify import Attempt, Check, Verdict
 ASSETS = ROOT / "assets"
 SOURCE = "https://github.com/aashwatSingh/aashwatSingh.github.io/tree/HEAD/linecheck"
 TAXBENCH = "https://www.rivet.tax/taxbench"
+PAGE_URL = "https://aashwatsingh.github.io/linecheck/"
+PREVIEW = "assets/social/preview.jpg"
+TITLE = "LineCheck: make an AI’s tax numbers show their source"
+DESCRIPTION = ("A verifier that checks every number an AI pulls from a tax return against the page it cites, "
+               "before a preparer sees it.")
+ICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E"
+        "%3Crect width='32' height='32' rx='7' fill='%230d1012'/%3E"
+        "%3Cpath d='M9 16.5l4.5 4.5L23 11' fill='none' stroke='%2395e0e4' stroke-width='3' "
+        "stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
 
 CHECK_TITLES = {
     "grounded": "Grounded",
@@ -614,8 +623,21 @@ def build() -> Path:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0d1012">
-<title>LineCheck: make an AI's tax numbers show their source</title>
-<meta name="description" content="A verifier that checks every number an AI pulls from a tax return against the page it cites, before a preparer sees it.">
+<title>{e(TITLE)}</title>
+<meta name="description" content="{e(DESCRIPTION)}">
+<link rel="canonical" href="{PAGE_URL}">
+<link rel="icon" href="{ICON}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Aashwat Singh">
+<meta property="og:url" content="{PAGE_URL}">
+<meta property="og:title" content="{e(TITLE)}">
+<meta property="og:description" content="{e(DESCRIPTION)}">
+<meta property="og:image" content="{PAGE_URL}{PREVIEW}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="LineCheck: every number an AI pulls from a tax return, checked against the page it cites.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="assets/fonts/newsreader-roman.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin>
 <style>{CSS}</style>
