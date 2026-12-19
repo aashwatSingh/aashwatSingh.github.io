@@ -18,7 +18,7 @@ A deterministic check can catch it the same way every time.
 ## Run it
 
 ```bash
-pip install pymupdf pytest
+pip install -r requirements.txt
 ```
 
 ```bash
@@ -37,8 +37,9 @@ python -m linecheck.report
 python -m pytest -q
 ```
 
-Run these from this folder. `make_fixtures.py` redraws the synthetic PDFs, and `python -m linecheck` prints every
-verdict and the summary. `linecheck.report` rebuilds `index.html` and the page images in `assets/`.
+Run these from this folder. They were tested on Python 3.13 with the versions pinned in `requirements.txt`.
+`make_fixtures.py` redraws the synthetic PDFs, and `python -m linecheck` prints every verdict and the summary.
+`linecheck.report` rebuilds `index.html` and the page images in `assets/`.
 
 ## How it works
 
