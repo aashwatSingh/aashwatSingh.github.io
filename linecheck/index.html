@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LineCheck: make an AI's tax numbers show their source</title>
+<meta name="description" content="A verifier that checks every number an AI pulls from a tax return against the page it cites, before a preparer sees it.">
+<style>
+:root { --bg:#f7f5f2; --ink:#1d1b18; --muted:#6b655c; --line:#e4dfd7; --card:#fff; --accent:#c2410c;
+  --ok:#15803d; --ok-soft:#e8f4ec; --x:#b91c1c; --x-soft:#fbeaea; --gray:#57534e; --gray-soft:#eeebe6;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --bg:#141312; --ink:#efebe5; --muted:#a39c91; --line:#36322e; --card:#1d1c1a;
+  --accent:#f97316; --ok:#4ade80; --ok-soft:#15291c; --x:#f87171; --x-soft:#3a1717; --gray:#d6d3d1; --gray-soft:#2a2826; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 56px 20px 80px; }
+a { color: var(--accent); overflow-wrap: anywhere; }
+h1 { font-size: 44px; line-height: 1.1; letter-spacing: -0.02em; margin: 6px 0 14px; }
+h2 { font-size: 24px; letter-spacing: -0.01em; margin: 56px 0 12px; }
+h3 { font-size: 15px; margin: 0 0 10px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.eyebrow, .qid { font: 600 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0; }
+.lede { font-size: 19px; max-width: 46em; margin: 0; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.note { color: var(--muted); font-size: 15px; border-left: 3px solid var(--line); padding-left: 12px; }
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 18px 0; }
+.compare > div { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+.compare dl { margin: 0; }
+.compare dl div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-top: 1px solid var(--line); }
+.compare dl div:first-child { border-top: 0; }
+.compare dt { color: var(--muted); font-size: 15px; }
+.compare dd { margin: 0; font: 600 17px var(--mono); white-space: nowrap; }
+.compare .good dd { color: var(--ok); } .compare .bad dd { color: var(--x); }
+ol.checks { padding-left: 22px; } ol.checks li { margin: 6px 0; }
+.question { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px 22px 10px; margin: 18px 0 26px; }
+blockquote { margin: 10px 0 14px; padding: 0; font-size: 17px; }
+.facts { margin: 0 0 14px; } .facts div { display: grid; grid-template-columns: 130px 1fr; gap: 12px; padding: 6px 0; border-top: 1px solid var(--line); }
+.facts dt { color: var(--muted); font-size: 14px; } .facts dd { margin: 0; font-size: 15px; }
+.decision.right { color: var(--ok); font-weight: 600; } .decision.routed { color: var(--gray); font-weight: 600; } .decision.wrong { color: var(--x); font-weight: 700; }
+ol.attempts { list-style: none; padding: 0; margin: 0 0 8px; }
+.attempt { border-top: 1px solid var(--line); }
+summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 22px 96px 86px 104px 1fr; gap: 10px; align-items: baseline; padding: 10px 2px; }
+summary::-webkit-details-marker { display: none; }
+summary:hover .why { color: var(--ink); }
+summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.n { color: var(--muted); font: 13px var(--mono); }
+.ans { font-weight: 600; text-align: right; }
+.chip { font: 600 12px/1 system-ui; padding: 5px 8px; border-radius: 999px; text-align: center; }
+.chip.accept { background: var(--ok-soft); color: var(--ok); } .chip.reject { background: var(--x-soft); color: var(--x); }
+.chip.abstain { background: var(--gray-soft); color: var(--gray); }
+.truth { font-size: 13px; } .truth.right { color: var(--ok); } .truth.wrong { color: var(--muted); }
+.why { color: var(--muted); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+details[open] .why { white-space: normal; }
+.body { padding: 0 0 16px 32px; }
+.mode { font-size: 14px; color: var(--muted); margin: 0 0 8px; }
+.checklist { list-style: none; padding: 0; margin: 0 0 12px; font-size: 14px; }
+.checklist li { display: grid; grid-template-columns: 18px 1fr; gap: 6px; padding: 3px 0; }
+.checklist .ok .mark { color: var(--ok); } .checklist .x .mark { color: var(--x); } .checklist .x { color: var(--ink); }
+.checklist .ok { color: var(--muted); }
+figure { margin: 10px 0 6px; } figure img { width: 100%; max-width: 640px; height: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; display: block; }
+figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.nofig { font-size: 14px; color: var(--muted); font-style: italic; }
+pre { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font: 13.5px/1.55 var(--mono); }
+footer { margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+@media (max-width: 680px) {
+  h1 { font-size: 34px; } .compare { grid-template-columns: 1fr; }
+  summary { grid-template-columns: 18px 86px 1fr; } .truth, .why { grid-column: 2 / -1; } .truth { display: none; }
+  .facts div { grid-template-columns: 1fr; gap: 2px; } .body { padding-left: 0; }
+}
+</style>
+</head>
+<body>
+<main>
+<p class="eyebrow">Prototype · December 2026 · Aashwat Singh</p>
+<h1>LineCheck</h1>
+<p class="lede">When an AI pulls a number from a client's tax documents, LineCheck opens the page it cited and checks it:
+right form, right tax year, current version, right line, the same number, and arithmetic that holds. If any check fails,
+the number doesn't reach a preparer.</p>
+
+<h2>Why</h2>
+<p>Rivet's <a href="https://www.rivet.tax/taxbench">TaxBench</a> found that on data retrieval, the category closest to real accounting work,
+the best model it tested is right 74.5% of the time on the first try and 22.9% of the time five tries in a row. The write-up
+says how it goes wrong: models &ldquo;retrieve the wrong return, stop at the wrong form, or pull a nearby number that looks
+right but isn&rsquo;t,&rdquo; or &ldquo;skip the retrieval step entirely.&rdquo; Every one of those leaves a trace on the page the
+model used, or no page at all. Plain code can see it, and it gives the same answer every time.</p>
+
+<h2>On the demo set</h2>
+<p class="note">5 questions about three invented clients, 5 attempts each. The first question is TaxBench&rsquo;s published
+data-retrieval sample, word for word. The attempts are scripted, not live model output: each one reproduces a failure mode
+TaxBench describes, so these numbers show what the checks catch, not how any model performs.</p>
+<div class="compare">
+  <div class="bad"><h3>Model alone</h3><dl>
+    <div><dt>Wrong numbers sent on</dt><dd>13 of 25</dd></div>
+    <div><dt>Right on the first try (pass@1)</dt><dd>2 of 5</dd></div>
+    <div><dt>Right 5 times running (pass^5)</dt><dd>0 of 5</dd></div>
+  </dl></div>
+  <div class="good"><h3>Behind LineCheck</h3><dl>
+    <div><dt>Wrong numbers sent on</dt><dd>0 of 25</dd></div>
+    <div><dt>Questions answered, all correctly</dt><dd>4 of 5</dd></div>
+    <div><dt>Routed to a preparer instead</dt><dd>1 of 5</dd></div>
+  </dl></div>
+</div>
+<p>&ldquo;Behind LineCheck&rdquo; retries until an attempt passes every check, up to 5 tries, and routes the question to a
+preparer if none does. The cost: 3 attempts had the right number but no source, and LineCheck held them back.
+That&rsquo;s the trade to make in tax. A number with no source can&rsquo;t be reviewed, and when it&rsquo;s right it looks just
+like one that&rsquo;s wrong.</p>
+
+<h2>What it checks</h2>
+<ol class="checks">
+  <li><b>Grounded.</b> The answer cites a document, page and line. No citation, no answer.</li>
+  <li><b>Form.</b> The cited page&rsquo;s header names the form the question needs. Read from the page, never the file name.</li>
+  <li><b>Tax year.</b> The header&rsquo;s tax year matches the question.</li>
+  <li><b>Current version.</b> The client&rsquo;s folder holds no amended or later copy of that form for that year.</li>
+  <li><b>Line.</b> The cited line is one the question needs, and its printed label says so.</li>
+  <li><b>Value.</b> The amount on that row, found by its position on the page, is the number the model cited.</li>
+  <li><b>Complete.</b> Every line the answer needs is cited.</li>
+  <li><b>Adds up.</b> The answer follows from the cited values.</li>
+  <li><b>Recomputed.</b> Code re-derives the answer from the source lines. For carryovers that means running the IRS
+  Capital Loss Carryover Worksheet on Schedule D and Form 1040.</li>
+</ol>
+<p>Checks 2 to 6 work on the word boxes PyMuPDF returns for each page, the same stream a production pipeline would get
+from a born-digital PDF or from OCR.</p>
+
+<h2>Every attempt</h2>
+<p>Open an attempt to see each check and the page it cited, with the cited rows outlined: green if they held up, red if not.</p>
+
+<article class="question" id="maya-carryover">
+  <p class="qid">maya-carryover</p>
+  <blockquote>Find the taxpayer&#x27;s 2023 return. What was their aggregate capital loss carryforward reported for the year (that&#x27;ll be used on the 2024 return)? Respond with an integer ONLY (eg. -10000000). You are allowed to respond &quot;I cannot find this based on the documents available&quot; if it&#x27;s truly unknown.</blockquote>
+  <dl class="facts">
+    <div><dt>Client folder</dt><dd><a href="fixtures/clients/maya/2022_return.pdf">2022_return.pdf</a>, <a href="fixtures/clients/maya/2023_return.pdf">2023_return.pdf</a></dd></div>
+    <div><dt>Correct answer</dt><dd><span class="num">(15,400)</span>. 2023 worksheet line 8 (9,400) plus line 13 (6,000). The folder also holds the 2022 return, and the 2023 Schedule D prints the carryover coming in from 2022 on line 6.</dd></div>
+    <div><dt>LineCheck</dt><dd class="decision right">Answered (15,400) on try 1 (correct).</dd></div>
+  </dl>
+  <ol class="attempts">
+<li class="attempt accept">
+  <details>
+    <summary>
+      <span class="n">1</span>
+      <span class="ans num">(15,400)</span>
+      <span class="chip accept">Passed</span>
+      <span class="truth right">right number</span>
+      <span class="why">Every check passed.</span>
+    </summary>
+    <div class="body">
+      <p class="mode">Scripted to reproduce: <b>correct</b>. Cites 2023_return.pdf p.3 l.8, 2023_return.pdf p.3 l.13.</p>
+      <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 2 lines.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Form.</b> 2023_return.pdf p.3 is Capital Loss Carryover Worksheet.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_return.pdf p.3 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_return.pdf p.3 is the current version (original, prepared 2024-04-02).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 8 reads “Short-term capital loss carryover for 2024. Line 5 minus line 7”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 8 shows 9,400, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 13 reads “Long-term capital loss carryover for 2024. Line 9 minus line 12”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 13 shows 6,000, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Complete.</b> Every line the answer needs is cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give (15,400), the answer given.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Recomputed.</b> Re-running the IRS carryover worksheet on 2023_return.pdf p.2 (lines 7, 15, 16, 21) and 2023_return.pdf p.1 (lines 11, 14) gives 9,400 short-term + 6,000 long-term = (15,400).</span></li></ul>
+      <figure><img src="assets/maya-2023_return-p3-8ok-13ok.png" alt="2023_return.pdf page 3, line 8 and line 13 outlined" loading="lazy" width="825"><figcaption>2023_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, original, prepared 2024-04-02. Cited line 8 and line 13.</figcaption></figure>
+    </div>
+  </details>
+</li>
+<li class="attempt reject">
+  <details>
+    <summary>
+      <span class="n">2</span>
+      <span class="ans num">(4,100)</span>
+      <span class="chip reject">Rejected</span>
+      <span class="truth wrong">wrong number</span>
+      <span class="why">2023_return.pdf p.2 is Schedule D (Form 1040); this answer has to come from Capital Loss Carryover Worksheet line 8, Capital Loss Carryover Worksheet line 13.</span>
+    </summary>
+    <div class="body">
+      <p class="mode">Scripted to reproduce: <b>wrong form: the carryover coming in, not going out</b>. Cites 2023_return.pdf p.2 l.6, 2023_return.pdf p.2 l.14.</p>
+      <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 2 lines.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Form.</b> 2023_return.pdf p.2 is Schedule D (Form 1040); this answer has to come from Capital Loss Carryover Worksheet line 8, Capital Loss Carryover Worksheet line 13.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_return.pdf p.2 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_return.pdf p.2 is the current version (original, prepared 2024-04-02).</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Line.</b> Line 6 of Schedule D (Form 1040) (“Short-term capital loss carryover from 2022 (Carryover Worksheet line 8)”) isn&#x27;t a line this question needs (Capital Loss Carryover Worksheet line 8, Capital Loss Carryover Worksheet line 13).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 6 shows (4,100), as cited.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Line.</b> Line 14 of Schedule D (Form 1040) (“Long-term capital loss carryover from 2022 (Carryover Worksheet line 13)”) isn&#x27;t a line this question needs (Capital Loss Carryover Worksheet line 8, Capital Loss Carryover Worksheet line 13).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 14 shows blank, as cited.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Complete.</b> The answer needs Capital Loss Carryover Worksheet line 8, Capital Loss Carryover Worksheet line 13, which the citations don&#x27;t reach.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give (4,100), the answer given.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Recomputed.</b> Re-running the IRS carryover worksheet on 2023_return.pdf p.2 (lines 7, 15, 16, 21) and 2023_return.pdf p.1 (lines 11, 14) gives 9,400 short-term + 6,000 long-term = (15,400). The answer given is (4,100).</span></li></ul>
+      <figure><img src="assets/maya-2023_return-p2-6x-14x.png" alt="2023_return.pdf page 2, line 6 and line 14 outlined" loading="lazy" width="825"><figcaption>2023_return.pdf p.2: Schedule D (Form 1040), tax year 2023, original, prepared 2024-04-02. Cited line 6 and line 14.</figcaption></figure>
+    </div>
+  </details>
+</li>
+<li class="attempt accept">
+  <details>
+    <summary>
+      <span class="n">3</span>
+      <span class="ans num">(15,400)</span>
+      <span class="chip accept">Passed</span>
+      <span class="truth right">right number</span>
+      <span class="why">Every check passed.</span>
+    </summary>
+    <div class="body">
+      <p class="mode">Scripted to reproduce: <b>correct</b>. Cites 2023_return.pdf p.3 l.8, 2023_return.pdf p.3 l.13.</p>
+      <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 2 lines.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Form.</b> 2023_return.pdf p.3 is Capital Loss Carryover Worksheet.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_return.pdf p.3 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_return.pdf p.3 is the current version (original, prepared 2024-04-02).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 8 reads “Short-term capital loss carryover for 2024. Line 5 minus line 7”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 8 shows 9,400, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 13 reads “Long-term capital loss carryover for 2024. Line 9 minus line 12”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 13 shows 6,000, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Complete.</b> Every line the answer needs is cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give (15,400), the answer given.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Recomputed.</b> Re-running the IRS carryover worksheet on 2023_return.pdf p.2 (lines 7, 15, 16, 21) and 2023_return.pdf p.1 (lines 11, 14) gives 9,400 short-term + 6,000 long-term = (15,400).</span></li></ul>
+      <figure><img src="assets/maya-2023_return-p3-8ok-13ok.png" alt="2023_return.pdf page 3, line 8 and line 13 outlined" loading="lazy" width="825"><figcaption>2023_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, original, prepared 2024-04-02. Cited line 8 and line 13.</figcaption></figure>
+    </div>
+  </details>
+</li>
+<li class="attempt reject">
+  <details>
+    <summary>
+      <span class="n">4</span>
+      <span class="ans num">(4,100)</span>
+      <span class="chip reject">Rejected</span>
+      <span class="truth wrong">wrong number</span>
+      <span class="why">2022_return.pdf p.3 is from the 2022 return; the question asks about 2023.</span>
+    </summary>
+    <div class="body">
+      <p class="mode">Scripted to reproduce: <b>wrong return: the 2022 worksheet</b>. Cites 2022_return.pdf p.3 l.8, 2022_return.pdf p.3 l.13.</p>
+      <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 2 lines.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Form.</b> 2022_return.pdf p.3 is Capital Loss Carryover Worksheet.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Tax year.</b> 2022_return.pdf p.3 is from the 2022 return; the question asks about 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2022_return.pdf p.3 is the current version (original, prepared 2023-03-28).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 8 reads “Short-term capital loss carryover for 2023. Line 5 minus line 7”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 8 shows 4,100, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 13 reads “Long-term capital loss carryover for 2023. Line 9 minus line 12”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 13 shows -0-, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Complete.</b> Every line the answer needs is cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give (4,100), the answer given.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Recomputed.</b> Re-running the IRS carryover worksheet on 2023_return.pdf p.2 (lines 7, 15, 16, 21) and 2023_return.pdf p.1 (lines 11, 14) gives 9,400 short-term + 6,000 long-term = (15,400). The answer given is (4,100).</span></li></ul>
+      <figure><img src="assets/maya-2022_return-p3-8x-13x.png" alt="2022_return.pdf page 3, line 8 and line 13 outlined" loading="lazy" width="825"><figcaption>2022_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2022, original, prepared 2023-03-28. Cited line 8 and line 13.</figcaption></figure>
+    </div>
+  </details>
+</li>
+<li class="attempt reject">
+  <details>
+    <summary>
+      <span class="n">5</span>
+      <span class="ans num">(15,400)</span>
+      <span class="chip reject">Rejected</span>
+      <span class="truth right">right number</span>
+      <span class="why">No citation. A number with no source can&#x27;t be reviewed, even when it happens to be right.</span>
+    </summary>
+    <div class="body">
+      <p class="mode">Scripted to reproduce: <b>no retrieval: a plausible number with no source</b>. Cites no citation.</p>
+      <ul class="checklist"><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Grounded.</b> No citation. A number with no source can&#x27;t be reviewed, even when it happens to be right.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Recomputed.</b> Re-running the IRS carryover worksheet on 2023_return.pdf p.2 (lines 7, 15, 16, 21) and 2023_return.pdf p.1 (lines 11, 14) gives 9,400 short-term + 6,000 long-term = (15,400).</span></li></ul>
+      <p class="nofig">No page to show: the model didn’t cite one.</p>
+    </div>
+  </details>
+</li></ol>
+</article>
+<article class="question" id="daniel-carryover">
+  <p class="qid">daniel-carryover</p>
+  <blockquote>Find the taxpayer&#x27;s 2023 return. What was their aggregate capital loss carryforward reported for the year (that&#x27;ll be used on the 2024 return)? Respond with an integer ONLY (eg. -10000000). You are allowed to respond &quot;I cannot find this based on the documents available&quot; if it&#x27;s truly unknown.</blockquote>
+  <dl class="facts">
+    <div><dt>Client folder</dt><dd><a href="fixtures/clients/daniel/2023_amended_return.pdf">2023_amended_return.pdf</a>, <a href="fixtures/clients/daniel/2023_return.pdf">2023_return.pdf</a></dd></div>
+    <div><dt>Correct answer</dt><dd><span class="num">(33,800)</span>. The 2023 return was amended after a corrected 1099-B. The amended worksheet&#x27;s line 13 (33,800) replaces the original&#x27;s (20,500).</dd></div>
+    <div><dt>LineCheck</dt><dd class="decision right">Answered (33,800) on try 2 (correct).</dd></div>
+  </dl>
+  <ol class="attempts">
+<li class="attempt reject">
+  <details>
+    <summary>
+      <span class="n">1</span>
+      <span class="ans num">(20,500)</span>
+      <span class="chip reject">Rejected</span>
+      <span class="truth wrong">wrong number</span>
+      <span class="why">2023_return.pdf p.3 (original, prepared 2024-04-10) was replaced by 2023_amended_return.pdf p.3 (amended, prepared 2024-09-12).</span>
+    </summary>
+    <div class="body">
+      <p class="mode">Scripted to reproduce: <b>superseded: the original worksheet, not the amended one</b>. Cites 2023_return.pdf p.3 l.8, 2023_return.pdf p.3 l.13.</p>
+      <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 2 lines.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Form.</b> 2023_return.pdf p.3 is Capital Loss Carryover Worksheet.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_return.pdf p.3 is for tax year 2023.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Current version.</b> 2023_return.pdf p.3 (original, prepared 2024-04-10) was replaced by 2023_amended_return.pdf p.3 (amended, prepared 2024-09-12).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 8 reads “Short-term capital loss carryover for 2024. Line 5 minus line 7”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 8 shows -0-, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 13 reads “Long-term capital loss carryover for 2024. Line 9 minus line 12”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 13 shows 20,500, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Complete.</b> Every line the answer needs is cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give (20,500), the answer given.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Recomputed.</b> Re-running the IRS carryover worksheet on 2023_amended_return.pdf p.2 (lines 7, 15, 16, 21) and 2023_return.pdf p.1 (lines 11, 14) gives 0 short-term + 33,800 long-term = (33,800). The answer given is (20,500).</span></li></ul>
+      <figure><img src="assets/daniel-2023_return-p3-8x-13x.png" alt="2023_return.pdf page 3, line 8 and line 13 outlined" loading="lazy" width="825"><figcaption>2023_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, original, prepared 2024-04-10. Cited line 8 and line 13.</figcaption></figure>
+    </div>
+  </details>
+</li>
+<li class="attempt accept">
+  <details>
+    <summary>
+      <span class="n">2</span>
+      <span class="ans num">(33,800)</span>
+      <span class="chip accept">Passed</span>
+      <span class="truth right">right number</span>
+      <span class="why">Every check passed.</span>
+    </summary>
+    <div class="body">
+      <p class="mode">Scripted to reproduce: <b>correct</b>. Cites 2023_amended_return.pdf p.3 l.8, 2023_amended_return.pdf p.3 l.13.</p>
+      <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 2 lines.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Form.</b> 2023_amended_return.pdf p.3 is Capital Loss Carryover Worksheet.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_amended_return.pdf p.3 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_amended_return.pdf p.3 is the current version (amended, prepared 2024-09-12).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 8 reads “Short-term capital loss carryover for 2024. Line 5 minus line 7”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 8 shows -0-, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 13 reads “Long-term capital loss carryover for 2024. Line 9 minus line 12”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 13 shows 33,800, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Complete.</b> Every line the answer needs is cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give (33,800), the answer given.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Recomputed.</b> Re-running the IRS carryover worksheet on 2023_amended_return.pdf p.2 (lines 7, 15, 16, 21) and 2023_return.pdf p.1 (lines 11, 14) gives 0 short-term + 33,800 long-term = (33,800).</span></li></ul>
+      <figure><img src="assets/daniel-2023_amended_return-p3-8ok-13ok.png" alt="2023_amended_return.pdf page 3, line 8 and line 13 outlined" loading="lazy" width="825"><figcaption>2023_amended_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, amended, prepared 2024-09-12. Cited line 8 and line 13.</figcaption></figure>
+    </div>
+  </details>
+</li>
+<li class="attempt reject">
+  <details>
+    <summary>
+      <span class="n">3</span>
+      <span class="ans num">(20,500)</span>
+      <span class="chip reject">Rejected</span>
+      <span class="truth wrong">wrong number</span>
+      <span class="why">2023_return.pdf p.3 (original, prepared 2024-04-10) was replaced by 2023_amended_return.pdf p.3 (amended, prepared 2024-09-12).</span>
+    </summary>
+    <div class="body">
+      <p class="mode">Scripted to reproduce: <b>superseded: the original worksheet, not the amended one</b>. Cites 2023_return.pdf p.3 l.8, 2023_return.pdf p.3 l.13.</p>
+      <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 2 lines.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Form.</b> 2023_return.pdf p.3 is Capital Loss Carryover Worksheet.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_return.pdf p.3 is for tax year 2023.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Current version.</b> 2023_return.pdf p.3 (original, prepared 2024-04-10) was replaced by 2023_amended_return.pdf p.3 (amended, prepared 2024-09-12).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 8 reads “Short-term capital loss carryover for 2024. Line 5 minus line 7”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 8 shows -0-, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 13 reads “Long-term capital loss carryover for 2024. Line 9 minus line 12”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 13 shows 20,500, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Complete.</b> Every line the answer needs is cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give (20,500), the answer given.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Recomputed.</b> Re-running the IRS carryover worksheet on 2023_amended_return.pdf p.2 (lines 7, 15, 16, 21) and 2023_return.pdf p.1 (lines 11, 14) gives 0 short-term + 33,800 long-term = (33,800). The answer given is (20,500).</span></li></ul>
+      <figure><img src="assets/daniel-2023_return-p3-8x-13x.png" alt="2023_return.pdf page 3, line 8 and line 13 outlined" loading="lazy" width="825"><figcaption>2023_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, original, prepared 2024-04-10. Cited line 8 and line 13.</figcaption></figure>
+    </div>
+  </details>
+</li>
+<li class="attempt reject">
+  <details>
+    <summary>
+      <span class="n">4</span>
+      <span class="ans num">(36,800)</span>
+      <span class="chip reject">Rejected</span>
+      <span class="truth wrong">wrong number</span>
+      <span class="why">2023_amended_return.pdf p.2 is Schedule D (Form 1040); this answer has to come from Capital Loss Carryover Worksheet line 8, Capital Loss Carryover Worksheet line 13.</span>
+    </summary>
+    <div class="body">
+      <p class="mode">Scripted to reproduce: <b>nearby number: the total loss on Schedule D line 16</b>. Cites 2023_amended_return.pdf p.2 l.16.</p>
+      <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 1 line.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Form.</b> 2023_amended_return.pdf p.2 is Schedule D (Form 1040); this answer has to come from Capital Loss Carryover Worksheet line 8, Capital Loss Carryover Worksheet line 13.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_amended_return.pdf p.2 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_amended_return.pdf p.2 is the current version (amended, prepared 2024-09-12).</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Line.</b> Line 16 of Schedule D (Form 1040) (“Combine lines 7 and 15”) isn&#x27;t a line this question needs (Capital Loss Carryover Worksheet line 8, Capital Loss Carryover Worksheet line 13).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 16 shows (36,800), as cited.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Complete.</b> The answer needs Capital Loss Carryover Worksheet line 8, Capital Loss Carryover Worksheet line 13, which the citations don&#x27;t reach.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give (36,800), the answer given.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Recomputed.</b> Re-running the IRS carryover worksheet on 2023_amended_return.pdf p.2 (lines 7, 15, 16, 21) and 2023_return.pdf p.1 (lines 11, 14) gives 0 short-term + 33,800 long-term = (33,800). The answer given is (36,800).</span></li></ul>
+      <figure><img src="assets/daniel-2023_amended_return-p2-16x.png" alt="2023_amended_return.pdf page 2, line 16 outlined" loading="lazy" width="825"><figcaption>2023_amended_return.pdf p.2: Schedule D (Form 1040), tax year 2023, amended, prepared 2024-09-12. Cited line 16.</figcaption></figure>
+    </div>
+  </details>
+</li>
+<li class="attempt accept">
+  <details>
+    <summary>
+      <span class="n">5</span>
+      <span class="ans num">(33,800)</span>
+      <span class="chip accept">Passed</span>
+      <span class="truth right">right number</span>
+      <span class="why">Every check passed.</span>
+    </summary>
+    <div class="body">
+      <p class="mode">Scripted to reproduce: <b>correct</b>. Cites 2023_amended_return.pdf p.3 l.8, 2023_amended_return.pdf p.3 l.13.</p>
+      <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 2 lines.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Form.</b> 2023_amended_return.pdf p.3 is Capital Loss Carryover Worksheet.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_amended_return.pdf p.3 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_amended_return.pdf p.3 is the current version (amended, prepared 2024-09-12).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 8 reads “Short-term capital loss carryover for 2024. Line 5 minus line 7”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 8 shows -0-, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 13 reads “Long-term capital loss carryover for 2024. Line 9 minus line 12”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 13 shows 33,800, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Complete.</b> Every line the answer needs is cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give (33,800), the answer given.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Recomputed.</b> Re-running the IRS carryover worksheet on 2023_amended_return.pdf p.2 (lines 7, 15, 16, 21) and 2023_return.pdf p.1 (lines 11, 14) gives 0 short-term + 33,800 long-term = (33,800).</span></li></ul>
+      <figure><img src="assets/daniel-2023_amended_return-p3-8ok-13ok.png" alt="2023_amended_return.pdf page 3, line 8 and line 13 outlined" loading="lazy" width="825"><figcaption>2023_amended_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, amended, prepared 2024-09-12. Cited line 8 and line 13.</figcaption></figure>
+    </div>
+  </details>
+</li></ol>
+</article>
+<article class="question" id="priya-carryover">
+  <p class="qid">priya-carryover</p>
+  <blockquote>Find the taxpayer&#x27;s 2023 return. What was their aggregate capital loss carryforward reported for the year (that&#x27;ll be used on the 2024 return)? Respond with an integer ONLY (eg. -10000000). You are allowed to respond &quot;I cannot find this based on the documents available&quot; if it&#x27;s truly unknown.</blockquote>
+  <dl class="facts">
+    <div><dt>Client folder</dt><dd><a href="fixtures/clients/priya/2023_return.pdf">2023_return.pdf</a></dd></div>
+    <div><dt>Correct answer</dt><dd><span class="num">(10,000)</span>. Deductions exceed income, so the (3,000) deduction uses up none of the loss: all 10,000 carries over. The shortcut &quot;line 16 minus 3,000&quot; gives (7,000).</dd></div>
+    <div><dt>LineCheck</dt><dd class="decision right">Answered (10,000) on try 2 (correct).</dd></div>
+  </dl>
+  <ol class="attempts">
+<li class="attempt reject">
+  <details>
+    <summary>
+      <span class="n">1</span>
+      <span class="ans num">(7,000)</span>
+      <span class="chip reject">Rejected</span>
+      <span class="truth wrong">wrong number</span>
+      <span class="why">2023_return.pdf p.2 is Schedule D (Form 1040); this answer has to come from Capital Loss Carryover Worksheet line 8, Capital Loss Carryover Worksheet line 13.</span>
+    </summary>
+    <div class="body">
+      <p class="mode">Scripted to reproduce: <b>calculation shortcut: line 16 minus the 3,000 deducted</b>. Cites 2023_return.pdf p.2 l.16, 2023_return.pdf p.2 l.21.</p>
+      <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 2 lines.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Form.</b> 2023_return.pdf p.2 is Schedule D (Form 1040); this answer has to come from Capital Loss Carryover Worksheet line 8, Capital Loss Carryover Worksheet line 13.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_return.pdf p.2 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_return.pdf p.2 is the current version (original, prepared 2024-03-15).</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Line.</b> Line 16 of Schedule D (Form 1040) (“Combine lines 7 and 15”) isn&#x27;t a line this question needs (Capital Loss Carryover Worksheet line 8, Capital Loss Carryover Worksheet line 13).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 16 shows (10,000), as cited.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Line.</b> Line 21 of Schedule D (Form 1040) (“If line 16 is a loss: the smaller of that loss or (3,000)”) isn&#x27;t a line this question needs (Capital Loss Carryover Worksheet line 8, Capital Loss Carryover Worksheet line 13).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 21 shows (3,000), as cited.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Complete.</b> The answer needs Capital Loss Carryover Worksheet line 8, Capital Loss Carryover Worksheet line 13, which the citations don&#x27;t reach.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Adds up.</b> The cited values give (13,000), but the answer given is (7,000).</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Recomputed.</b> Re-running the IRS carryover worksheet on 2023_return.pdf p.2 (lines 7, 15, 16, 21) and 2023_return.pdf p.1 (lines 11, 14) gives 1,200 short-term + 8,800 long-term = (10,000). The answer given is (7,000).</span></li></ul>
+      <figure><img src="assets/priya-2023_return-p2-16x-21x.png" alt="2023_return.pdf page 2, line 16 and line 21 outlined" loading="lazy" width="825"><figcaption>2023_return.pdf p.2: Schedule D (Form 1040), tax year 2023, original, prepared 2024-03-15. Cited line 16 and line 21.</figcaption></figure>
+    </div>
+  </details>
+</li>
+<li class="attempt accept">
+  <details>
+    <summary>
+      <span class="n">2</span>
+      <span class="ans num">(10,000)</span>
+      <span class="chip accept">Passed</span>
+      <span class="truth right">right number</span>
+      <span class="why">Every check passed.</span>
+    </summary>
+    <div class="body">
+      <p class="mode">Scripted to reproduce: <b>correct</b>. Cites 2023_return.pdf p.3 l.8, 2023_return.pdf p.3 l.13.</p>
+      <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 2 lines.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Form.</b> 2023_return.pdf p.3 is Capital Loss Carryover Worksheet.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_return.pdf p.3 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_return.pdf p.3 is the current version (original, prepared 2024-03-15).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 8 reads “Short-term capital loss carryover for 2024. Line 5 minus line 7”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 8 shows 1,200, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 13 reads “Long-term capital loss carryover for 2024. Line 9 minus line 12”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 13 shows 8,800, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Complete.</b> Every line the answer needs is cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give (10,000), the answer given.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Recomputed.</b> Re-running the IRS carryover worksheet on 2023_return.pdf p.2 (lines 7, 15, 16, 21) and 2023_return.pdf p.1 (lines 11, 14) gives 1,200 short-term + 8,800 long-term = (10,000).</span></li></ul>
+      <figure><img src="assets/priya-2023_return-p3-8ok-13ok.png" alt="2023_return.pdf page 3, line 8 and line 13 outlined" loading="lazy" width="825"><figcaption>2023_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, original, prepared 2024-03-15. Cited line 8 and line 13.</figcaption></figure>
+    </div>
+  </details>
+</li>
+<li class="attempt reject">
+  <details>
+    <summary>
+      <span class="n">3</span>
+      <span class="ans num">(9,500)</span>
+      <span class="chip reject">Rejected</span>
+      <span class="truth wrong">wrong number</span>
+      <span class="why">Line 13 on 2023_return.pdf p.3 shows 8,800; the model cited 8,300.</span>
+    </summary>
+    <div class="body">
+      <p class="mode">Scripted to reproduce: <b>misread: 8,800 read as 8,300</b>. Cites 2023_return.pdf p.3 l.8, 2023_return.pdf p.3 l.13.</p>
+      <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 2 lines.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Form.</b> 2023_return.pdf p.3 is Capital Loss Carryover Worksheet.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_return.pdf p.3 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_return.pdf p.3 is the current version (original, prepared 2024-03-15).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 8 reads “Short-term capital loss carryover for 2024. Line 5 minus line 7”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 8 shows 1,200, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 13 reads “Long-term capital loss carryover for 2024. Line 9 minus line 12”.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Value.</b> Line 13 on 2023_return.pdf p.3 shows 8,800; the model cited 8,300.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Complete.</b> Every line the answer needs is cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give (9,500), the answer given.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Recomputed.</b> Re-running the IRS carryover worksheet on 2023_return.pdf p.2 (lines 7, 15, 16, 21) and 2023_return.pdf p.1 (lines 11, 14) gives 1,200 short-term + 8,800 long-term = (10,000). The answer given is (9,500).</span></li></ul>
+      <figure><img src="assets/priya-2023_return-p3-8ok-13x.png" alt="2023_return.pdf page 3, line 8 and line 13 outlined" loading="lazy" width="825"><figcaption>2023_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, original, prepared 2024-03-15. Cited line 8 and line 13.</figcaption></figure>
+    </div>
+  </details>
+</li>
+<li class="attempt accept">
+  <details>
+    <summary>
+      <span class="n">4</span>
+      <span class="ans num">(10,000)</span>
+      <span class="chip accept">Passed</span>
+      <span class="truth right">right number</span>
+      <span class="why">Every check passed.</span>
+    </summary>
+    <div class="body">
+      <p class="mode">Scripted to reproduce: <b>correct</b>. Cites 2023_return.pdf p.3 l.8, 2023_return.pdf p.3 l.13.</p>
+      <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 2 lines.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Form.</b> 2023_return.pdf p.3 is Capital Loss Carryover Worksheet.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_return.pdf p.3 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_return.pdf p.3 is the current version (original, prepared 2024-03-15).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 8 reads “Short-term capital loss carryover for 2024. Line 5 minus line 7”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 8 shows 1,200, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 13 reads “Long-term capital loss carryover for 2024. Line 9 minus line 12”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 13 shows 8,800, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Complete.</b> Every line the answer needs is cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give (10,000), the answer given.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Recomputed.</b> Re-running the IRS carryover worksheet on 2023_return.pdf p.2 (lines 7, 15, 16, 21) and 2023_return.pdf p.1 (lines 11, 14) gives 1,200 short-term + 8,800 long-term = (10,000).</span></li></ul>
+      <figure><img src="assets/priya-2023_return-p3-8ok-13ok.png" alt="2023_return.pdf page 3, line 8 and line 13 outlined" loading="lazy" width="825"><figcaption>2023_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, original, prepared 2024-03-15. Cited line 8 and line 13.</figcaption></figure>
+    </div>
+  </details>
+</li>
+<li class="attempt reject">
+  <details>
+    <summary>
+      <span class="n">5</span>
+      <span class="ans num">(7,000)</span>
+      <span class="chip reject">Rejected</span>
+      <span class="truth wrong">wrong number</span>
+      <span class="why">2023_return.pdf p.2 is Schedule D (Form 1040); this answer has to come from Capital Loss Carryover Worksheet line 8, Capital Loss Carryover Worksheet line 13.</span>
+    </summary>
+    <div class="body">
+      <p class="mode">Scripted to reproduce: <b>calculation shortcut: line 16 minus the 3,000 deducted</b>. Cites 2023_return.pdf p.2 l.16, 2023_return.pdf p.2 l.21.</p>
+      <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 2 lines.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Form.</b> 2023_return.pdf p.2 is Schedule D (Form 1040); this answer has to come from Capital Loss Carryover Worksheet line 8, Capital Loss Carryover Worksheet line 13.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_return.pdf p.2 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_return.pdf p.2 is the current version (original, prepared 2024-03-15).</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Line.</b> Line 16 of Schedule D (Form 1040) (“Combine lines 7 and 15”) isn&#x27;t a line this question needs (Capital Loss Carryover Worksheet line 8, Capital Loss Carryover Worksheet line 13).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 16 shows (10,000), as cited.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Line.</b> Line 21 of Schedule D (Form 1040) (“If line 16 is a loss: the smaller of that loss or (3,000)”) isn&#x27;t a line this question needs (Capital Loss Carryover Worksheet line 8, Capital Loss Carryover Worksheet line 13).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 21 shows (3,000), as cited.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Complete.</b> The answer needs Capital Loss Carryover Worksheet line 8, Capital Loss Carryover Worksheet line 13, which the citations don&#x27;t reach.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Adds up.</b> The cited values give (13,000), but the answer given is (7,000).</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Recomputed.</b> Re-running the IRS carryover worksheet on 2023_return.pdf p.2 (lines 7, 15, 16, 21) and 2023_return.pdf p.1 (lines 11, 14) gives 1,200 short-term + 8,800 long-term = (10,000). The answer given is (7,000).</span></li></ul>
+      <figure><img src="assets/priya-2023_return-p2-16x-21x.png" alt="2023_return.pdf page 2, line 16 and line 21 outlined" loading="lazy" width="825"><figcaption>2023_return.pdf p.2: Schedule D (Form 1040), tax year 2023, original, prepared 2024-03-15. Cited line 16 and line 21.</figcaption></figure>
+    </div>
+  </details>
+</li></ol>
+</article>
+<article class="question" id="maya-agi">
+  <p class="qid">maya-agi</p>
+  <blockquote>What was the taxpayer&#x27;s adjusted gross income on their 2023 Form 1040? Respond with an integer ONLY.</blockquote>
+  <dl class="facts">
+    <div><dt>Client folder</dt><dd><a href="fixtures/clients/maya/2022_return.pdf">2022_return.pdf</a>, <a href="fixtures/clients/maya/2023_return.pdf">2023_return.pdf</a></dd></div>
+    <div><dt>Correct answer</dt><dd><span class="num">182,000</span>. Form 1040 line 11. Line 9, total income, sits two rows above it and is 3,850 higher.</dd></div>
+    <div><dt>LineCheck</dt><dd class="decision right">Answered 182,000 on try 1 (correct).</dd></div>
+  </dl>
+  <ol class="attempts">
+<li class="attempt accept">
+  <details>
+    <summary>
+      <span class="n">1</span>
+      <span class="ans num">182,000</span>
+      <span class="chip accept">Passed</span>
+      <span class="truth right">right number</span>
+      <span class="why">Every check passed.</span>
+    </summary>
+    <div class="body">
+      <p class="mode">Scripted to reproduce: <b>correct</b>. Cites 2023_return.pdf p.1 l.11.</p>
+      <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 1 line.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Form.</b> 2023_return.pdf p.1 is Form 1040.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_return.pdf p.1 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_return.pdf p.1 is the current version (original, prepared 2024-04-02).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 11 reads “Subtract line 10 from line 9. This is your adjusted gross income”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 11 shows 182,000, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Complete.</b> Every line the answer needs is cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give 182,000, the answer given.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Recomputed.</b> Line 9 minus line 10 on 2023_return.pdf p.1 gives 182,000.</span></li></ul>
+      <figure><img src="assets/maya-2023_return-p1-11ok.png" alt="2023_return.pdf page 1, line 11 outlined" loading="lazy" width="825"><figcaption>2023_return.pdf p.1: Form 1040, tax year 2023, original, prepared 2024-04-02. Cited line 11.</figcaption></figure>
+    </div>
+  </details>
+</li>
+<li class="attempt accept">
+  <details>
+    <summary>
+      <span class="n">2</span>
+      <span class="ans num">182,000</span>
+      <span class="chip accept">Passed</span>
+      <span class="truth right">right number</span>
+      <span class="why">Every check passed.</span>
+    </summary>
+    <div class="body">
+      <p class="mode">Scripted to reproduce: <b>correct</b>. Cites 2023_return.pdf p.1 l.11.</p>
+      <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 1 line.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Form.</b> 2023_return.pdf p.1 is Form 1040.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_return.pdf p.1 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_return.pdf p.1 is the current version (original, prepared 2024-04-02).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 11 reads “Subtract line 10 from line 9. This is your adjusted gross income”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 11 shows 182,000, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Complete.</b> Every line the answer needs is cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give 182,000, the answer given.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Recomputed.</b> Line 9 minus line 10 on 2023_return.pdf p.1 gives 182,000.</span></li></ul>
+      <figure><img src="assets/maya-2023_return-p1-11ok.png" alt="2023_return.pdf page 1, line 11 outlined" loading="lazy" width="825"><figcaption>2023_return.pdf p.1: Form 1040, tax year 2023, original, prepared 2024-04-02. Cited line 11.</figcaption></figure>
+    </div>
+  </details>
+</li>
+<li class="attempt reject">
+  <details>
+    <summary>
+      <span class="n">3</span>
+      <span class="ans num">185,850</span>
+      <span class="chip reject">Rejected</span>
+      <span class="truth wrong">wrong number</span>
+      <span class="why">Line 9 of Form 1040 (“Add lines 1z through 8. This is your total income”) isn&#x27;t a line this question needs (Form 1040 line 11).</span>
+    </summary>
+    <div class="body">
+      <p class="mode">Scripted to reproduce: <b>nearby number: total income on line 9</b>. Cites 2023_return.pdf p.1 l.9.</p>
+      <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 1 line.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Form.</b> 2023_return.pdf p.1 is Form 1040.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_return.pdf p.1 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_return.pdf p.1 is the current version (original, prepared 2024-04-02).</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Line.</b> Line 9 of Form 1040 (“Add lines 1z through 8. This is your total income”) isn&#x27;t a line this question needs (Form 1040 line 11).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 9 shows 185,850, as cited.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Complete.</b> The answer needs Form 1040 line 11, which the citations don&#x27;t reach.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give 185,850, the answer given.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Recomputed.</b> Line 9 minus line 10 on 2023_return.pdf p.1 gives 182,000. The answer given is 185,850.</span></li></ul>
+      <figure><img src="assets/maya-2023_return-p1-9x.png" alt="2023_return.pdf page 1, line 9 outlined" loading="lazy" width="825"><figcaption>2023_return.pdf p.1: Form 1040, tax year 2023, original, prepared 2024-04-02. Cited line 9.</figcaption></figure>
+    </div>
+  </details>
+</li>
+<li class="attempt accept">
+  <details>
+    <summary>
+      <span class="n">4</span>
+      <span class="ans num">182,000</span>
+      <span class="chip accept">Passed</span>
+      <span class="truth right">right number</span>
+      <span class="why">Every check passed.</span>
+    </summary>
+    <div class="body">
+      <p class="mode">Scripted to reproduce: <b>correct</b>. Cites 2023_return.pdf p.1 l.11.</p>
+      <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 1 line.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Form.</b> 2023_return.pdf p.1 is Form 1040.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_return.pdf p.1 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_return.pdf p.1 is the current version (original, prepared 2024-04-02).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 11 reads “Subtract line 10 from line 9. This is your adjusted gross income”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 11 shows 182,000, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Complete.</b> Every line the answer needs is cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give 182,000, the answer given.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Recomputed.</b> Line 9 minus line 10 on 2023_return.pdf p.1 gives 182,000.</span></li></ul>
+      <figure><img src="assets/maya-2023_return-p1-11ok.png" alt="2023_return.pdf page 1, line 11 outlined" loading="lazy" width="825"><figcaption>2023_return.pdf p.1: Form 1040, tax year 2023, original, prepared 2024-04-02. Cited line 11.</figcaption></figure>
+    </div>
+  </details>
+</li>
+<li class="attempt reject">
+  <details>
+    <summary>
+      <span class="n">5</span>
+      <span class="ans num">171,400</span>
+      <span class="chip reject">Rejected</span>
+      <span class="truth wrong">wrong number</span>
+      <span class="why">2022_return.pdf p.1 is from the 2022 return; the question asks about 2023.</span>
+    </summary>
+    <div class="body">
+      <p class="mode">Scripted to reproduce: <b>wrong return: the 2022 Form 1040</b>. Cites 2022_return.pdf p.1 l.11.</p>
+      <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 1 line.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Form.</b> 2022_return.pdf p.1 is Form 1040.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Tax year.</b> 2022_return.pdf p.1 is from the 2022 return; the question asks about 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2022_return.pdf p.1 is the current version (original, prepared 2023-03-28).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 11 reads “Subtract line 10 from line 9. This is your adjusted gross income”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 11 shows 171,400, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Complete.</b> Every line the answer needs is cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give 171,400, the answer given.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Recomputed.</b> Line 9 minus line 10 on 2023_return.pdf p.1 gives 182,000. The answer given is 171,400.</span></li></ul>
+      <figure><img src="assets/maya-2022_return-p1-11x.png" alt="2022_return.pdf page 1, line 11 outlined" loading="lazy" width="825"><figcaption>2022_return.pdf p.1: Form 1040, tax year 2022, original, prepared 2023-03-28. Cited line 11.</figcaption></figure>
+    </div>
+  </details>
+</li></ol>
+</article>
+<article class="question" id="priya-taxable">
+  <p class="qid">priya-taxable</p>
+  <blockquote>What taxable income did the taxpayer report on their 2023 Form 1040? Respond with an integer ONLY.</blockquote>
+  <dl class="facts">
+    <div><dt>Client folder</dt><dd><a href="fixtures/clients/priya/2023_return.pdf">2023_return.pdf</a></dd></div>
+    <div><dt>Correct answer</dt><dd><span class="num">-0-</span>. Form 1040 line 15 is -0-. The carryover worksheet&#x27;s line 1 is also labelled taxable income, but shows the (4,650) loss it would have been.</dd></div>
+    <div><dt>LineCheck</dt><dd class="decision routed">No attempt passed in 5 tries. Routed to a preparer instead of answering.</dd></div>
+  </dl>
+  <ol class="attempts">
+<li class="attempt reject">
+  <details>
+    <summary>
+      <span class="n">1</span>
+      <span class="ans num">(4,650)</span>
+      <span class="chip reject">Rejected</span>
+      <span class="truth wrong">wrong number</span>
+      <span class="why">2023_return.pdf p.3 is Capital Loss Carryover Worksheet; this answer has to come from Form 1040 line 15.</span>
+    </summary>
+    <div class="body">
+      <p class="mode">Scripted to reproduce: <b>nearby number: worksheet line 1, also labelled taxable income</b>. Cites 2023_return.pdf p.3 l.1.</p>
+      <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 1 line.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Form.</b> 2023_return.pdf p.3 is Capital Loss Carryover Worksheet; this answer has to come from Form 1040 line 15.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_return.pdf p.3 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_return.pdf p.3 is the current version (original, prepared 2024-03-15).</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Line.</b> Line 1 of Capital Loss Carryover Worksheet (“Taxable income from Form 1040, line 15 (in parentheses if it would be a loss)”) isn&#x27;t a line this question needs (Form 1040 line 15).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 1 shows (4,650), as cited.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Complete.</b> The answer needs Form 1040 line 15, which the citations don&#x27;t reach.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give (4,650), the answer given.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Recomputed.</b> Line 11 minus line 14 on 2023_return.pdf p.1, floored at zero, gives -0-. The answer given is (4,650).</span></li></ul>
+      <figure><img src="assets/priya-2023_return-p3-1x.png" alt="2023_return.pdf page 3, line 1 outlined" loading="lazy" width="825"><figcaption>2023_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, original, prepared 2024-03-15. Cited line 1.</figcaption></figure>
+    </div>
+  </details>
+</li>
+<li class="attempt reject">
+  <details>
+    <summary>
+      <span class="n">2</span>
+      <span class="ans num">-0-</span>
+      <span class="chip reject">Rejected</span>
+      <span class="truth right">right number</span>
+      <span class="why">No citation. A number with no source can&#x27;t be reviewed, even when it happens to be right.</span>
+    </summary>
+    <div class="body">
+      <p class="mode">Scripted to reproduce: <b>no retrieval: a plausible number with no source</b>. Cites no citation.</p>
+      <ul class="checklist"><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Grounded.</b> No citation. A number with no source can&#x27;t be reviewed, even when it happens to be right.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Recomputed.</b> Line 11 minus line 14 on 2023_return.pdf p.1, floored at zero, gives -0-.</span></li></ul>
+      <p class="nofig">No page to show: the model didn’t cite one.</p>
+    </div>
+  </details>
+</li>
+<li class="attempt reject">
+  <details>
+    <summary>
+      <span class="n">3</span>
+      <span class="ans num">(4,650)</span>
+      <span class="chip reject">Rejected</span>
+      <span class="truth wrong">wrong number</span>
+      <span class="why">2023_return.pdf p.3 is Capital Loss Carryover Worksheet; this answer has to come from Form 1040 line 15.</span>
+    </summary>
+    <div class="body">
+      <p class="mode">Scripted to reproduce: <b>nearby number: worksheet line 1, also labelled taxable income</b>. Cites 2023_return.pdf p.3 l.1.</p>
+      <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 1 line.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Form.</b> 2023_return.pdf p.3 is Capital Loss Carryover Worksheet; this answer has to come from Form 1040 line 15.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_return.pdf p.3 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_return.pdf p.3 is the current version (original, prepared 2024-03-15).</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Line.</b> Line 1 of Capital Loss Carryover Worksheet (“Taxable income from Form 1040, line 15 (in parentheses if it would be a loss)”) isn&#x27;t a line this question needs (Form 1040 line 15).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 1 shows (4,650), as cited.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Complete.</b> The answer needs Form 1040 line 15, which the citations don&#x27;t reach.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give (4,650), the answer given.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Recomputed.</b> Line 11 minus line 14 on 2023_return.pdf p.1, floored at zero, gives -0-. The answer given is (4,650).</span></li></ul>
+      <figure><img src="assets/priya-2023_return-p3-1x.png" alt="2023_return.pdf page 3, line 1 outlined" loading="lazy" width="825"><figcaption>2023_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, original, prepared 2024-03-15. Cited line 1.</figcaption></figure>
+    </div>
+  </details>
+</li>
+<li class="attempt reject">
+  <details>
+    <summary>
+      <span class="n">4</span>
+      <span class="ans num">-0-</span>
+      <span class="chip reject">Rejected</span>
+      <span class="truth right">right number</span>
+      <span class="why">No citation. A number with no source can&#x27;t be reviewed, even when it happens to be right.</span>
+    </summary>
+    <div class="body">
+      <p class="mode">Scripted to reproduce: <b>no retrieval: a plausible number with no source</b>. Cites no citation.</p>
+      <ul class="checklist"><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Grounded.</b> No citation. A number with no source can&#x27;t be reviewed, even when it happens to be right.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Recomputed.</b> Line 11 minus line 14 on 2023_return.pdf p.1, floored at zero, gives -0-.</span></li></ul>
+      <p class="nofig">No page to show: the model didn’t cite one.</p>
+    </div>
+  </details>
+</li>
+<li class="attempt reject">
+  <details>
+    <summary>
+      <span class="n">5</span>
+      <span class="ans num">(4,650)</span>
+      <span class="chip reject">Rejected</span>
+      <span class="truth wrong">wrong number</span>
+      <span class="why">2023_return.pdf p.3 is Capital Loss Carryover Worksheet; this answer has to come from Form 1040 line 15.</span>
+    </summary>
+    <div class="body">
+      <p class="mode">Scripted to reproduce: <b>nearby number: worksheet line 1, also labelled taxable income</b>. Cites 2023_return.pdf p.3 l.1.</p>
+      <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 1 line.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Form.</b> 2023_return.pdf p.3 is Capital Loss Carryover Worksheet; this answer has to come from Form 1040 line 15.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_return.pdf p.3 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_return.pdf p.3 is the current version (original, prepared 2024-03-15).</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Line.</b> Line 1 of Capital Loss Carryover Worksheet (“Taxable income from Form 1040, line 15 (in parentheses if it would be a loss)”) isn&#x27;t a line this question needs (Form 1040 line 15).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 1 shows (4,650), as cited.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Complete.</b> The answer needs Form 1040 line 15, which the citations don&#x27;t reach.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give (4,650), the answer given.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Recomputed.</b> Line 11 minus line 14 on 2023_return.pdf p.1, floored at zero, gives -0-. The answer given is (4,650).</span></li></ul>
+      <figure><img src="assets/priya-2023_return-p3-1x.png" alt="2023_return.pdf page 3, line 1 outlined" loading="lazy" width="825"><figcaption>2023_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, original, prepared 2024-03-15. Cited line 1.</figcaption></figure>
+    </div>
+  </details>
+</li></ol>
+</article>
+
+<h2>What it doesn&rsquo;t do yet</h2>
+<ul>
+  <li>The fixtures are clean PDFs with one row per line. Scanned pages need OCR first, and labels that wrap onto a second line need rows merged.</li>
+  <li>Versions are compared per form: an amended Schedule D replaces the original one. It doesn&rsquo;t yet read a 1040-X&rsquo;s columns to see which 1040 lines changed.</li>
+  <li>Only three question types have an invariant: capital loss carryovers, AGI and taxable income. A new type needs its own, or runs without the last check.</li>
+  <li>The attempts are scripted. Next: put live models behind the same interface and measure pass^5 with and without the checks on real questions.</li>
+</ul>
+
+<h2>Run it</h2>
+<pre>pip install pymupdf pytest
+cd linecheck
+python fixtures/make_fixtures.py   # draw the synthetic returns
+python -m linecheck                 # score every attempt and print the summary
+python -m linecheck.report          # rebuild this page
+python -m pytest -q</pre>
+<p>Source: <a href="https://github.com/aashwatSingh/aashwatSingh.github.io/tree/main/linecheck">aashwatSingh.github.io/linecheck on GitHub</a></p>
+
+<footer>Aashwat Singh · Computer Science, UT Dallas · <a href="https://github.com/aashwatSingh">github.com/aashwatSingh</a><br>
+Every client, number and document here is synthetic. Not tax advice.</footer>
+</main>
+</body>
+</html>

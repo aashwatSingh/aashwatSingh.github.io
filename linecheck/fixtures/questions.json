@@ -1,0 +1,70 @@
+[
+  {
+    "id": "maya-carryover",
+    "client": "maya",
+    "prompt": "Find the taxpayer's 2023 return. What was their aggregate capital loss carryforward reported for the year (that'll be used on the 2024 return)? Respond with an integer ONLY (eg. -10000000). You are allowed to respond \"I cannot find this based on the documents available\" if it's truly unknown.",
+    "year": 2023,
+    "targets": [
+      {"form": "carryover_worksheet", "line": "8", "label": "short-term capital loss carryover"},
+      {"form": "carryover_worksheet", "line": "13", "label": "long-term capital loss carryover"}
+    ],
+    "combine": "negative_sum",
+    "invariant": "capital_loss_carryover",
+    "gold": -15400,
+    "explain": "2023 worksheet line 8 (9,400) plus line 13 (6,000). The folder also holds the 2022 return, and the 2023 Schedule D prints the carryover coming in from 2022 on line 6."
+  },
+  {
+    "id": "daniel-carryover",
+    "client": "daniel",
+    "prompt": "Find the taxpayer's 2023 return. What was their aggregate capital loss carryforward reported for the year (that'll be used on the 2024 return)? Respond with an integer ONLY (eg. -10000000). You are allowed to respond \"I cannot find this based on the documents available\" if it's truly unknown.",
+    "year": 2023,
+    "targets": [
+      {"form": "carryover_worksheet", "line": "8", "label": "short-term capital loss carryover"},
+      {"form": "carryover_worksheet", "line": "13", "label": "long-term capital loss carryover"}
+    ],
+    "combine": "negative_sum",
+    "invariant": "capital_loss_carryover",
+    "gold": -33800,
+    "explain": "The 2023 return was amended after a corrected 1099-B. The amended worksheet's line 13 (33,800) replaces the original's (20,500)."
+  },
+  {
+    "id": "priya-carryover",
+    "client": "priya",
+    "prompt": "Find the taxpayer's 2023 return. What was their aggregate capital loss carryforward reported for the year (that'll be used on the 2024 return)? Respond with an integer ONLY (eg. -10000000). You are allowed to respond \"I cannot find this based on the documents available\" if it's truly unknown.",
+    "year": 2023,
+    "targets": [
+      {"form": "carryover_worksheet", "line": "8", "label": "short-term capital loss carryover"},
+      {"form": "carryover_worksheet", "line": "13", "label": "long-term capital loss carryover"}
+    ],
+    "combine": "negative_sum",
+    "invariant": "capital_loss_carryover",
+    "gold": -10000,
+    "explain": "Deductions exceed income, so the (3,000) deduction uses up none of the loss: all 10,000 carries over. The shortcut \"line 16 minus 3,000\" gives (7,000)."
+  },
+  {
+    "id": "maya-agi",
+    "client": "maya",
+    "prompt": "What was the taxpayer's adjusted gross income on their 2023 Form 1040? Respond with an integer ONLY.",
+    "year": 2023,
+    "targets": [
+      {"form": "form_1040", "line": "11", "label": "adjusted gross income"}
+    ],
+    "combine": "single",
+    "invariant": "agi",
+    "gold": 182000,
+    "explain": "Form 1040 line 11. Line 9, total income, sits two rows above it and is 3,850 higher."
+  },
+  {
+    "id": "priya-taxable",
+    "client": "priya",
+    "prompt": "What taxable income did the taxpayer report on their 2023 Form 1040? Respond with an integer ONLY.",
+    "year": 2023,
+    "targets": [
+      {"form": "form_1040", "line": "15", "label": "taxable income"}
+    ],
+    "combine": "single",
+    "invariant": "taxable_income",
+    "gold": 0,
+    "explain": "Form 1040 line 15 is -0-. The carryover worksheet's line 1 is also labelled taxable income, but shows the (4,650) loss it would have been."
+  }
+]
