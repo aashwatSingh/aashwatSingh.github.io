@@ -97,4 +97,8 @@ The cost is that 3 attempts had the right number but no citation, and LineCheck 
 - Next: put live models behind the `Attempt` interface and measure pass^5 with and without the checks on real
   questions. The verifier is small and deterministic, so it would port cleanly to Go.
 
+The page uses Newsreader and IBM Plex Mono, served from `assets/fonts/` under the SIL Open Font License (license files
+alongside). The water behind it is a small WebGL shader. It holds still for anyone who has asked their system for
+reduced motion, and the page works the same without it.
+
 Every client, number and document here is synthetic. Nothing here is tax advice.
