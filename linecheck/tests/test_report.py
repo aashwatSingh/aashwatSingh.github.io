@@ -89,3 +89,47 @@ def test_figures_list_each_line_once_and_size_the_image(assets):
 def test_urls_encode_each_segment():
     assert report._url("fixtures", "clients", "a b", "x&y.pdf") == "fixtures/clients/a%20b/x%26y.pdf"
     assert report._url("assets", "a/b\"><script>.png") == "assets/a%2Fb%22%3E%3Cscript%3E.png"
+
+
+@pytest.fixture(scope="module")
+def page(tmp_path_factory):
+    """The built page, once for the UI checks below."""
+    tmp = tmp_path_factory.mktemp("site")
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(report, "ASSETS", tmp / "assets")
+        mp.setattr(report, "ROOT", tmp)
+        return report.build().read_text(encoding="utf-8")
+
+
+def _article(html, qid):
+    return html.split(f'<article class="question" id="{qid}">', 1)[1].split("</article>", 1)[0]
+
+
+def _attempts(article):
+    return re.findall(r'<li class="attempt[^"]*">.*?</li>\n?(?=<li class="attempt|</ol>)', article, flags=re.S)
+
+
+def test_only_the_signature_failure_starts_open(page):
+    assert page.count("<details open>") == 1
+    attempts = _attempts(_article(page, "maya-carryover"))
+    assert len(attempts) == 5
+    assert "<details open>" in attempts[1] and 'class="attempt reject"' in attempts[1]
+
+
+def test_the_returned_attempt_is_marked_for_each_decided_question(page):
+    assert page.count(" is-returned") == 4 and page.count('<span class="ret">Returned</span>') == 4
+    assert "is-returned" not in _article(page, "priya-taxable")  # routed: nothing returned
+    for qid in ("maya-carryover", "daniel-carryover", "priya-carryover", "maya-agi"):
+        marked = [a for a in _attempts(_article(page, qid)) if "is-returned" in a]
+        assert len(marked) == 1 and 'class="attempt accept is-returned"' in marked[0], qid
+
+
+def test_hero_pieces_have_no_scroll_reveal(page):
+    hero = page.split('<div class="hero-inner">', 1)[1].split('<section id="why">', 1)[0]
+    assert not re.search(r'class="[^"]*\brv\b', hero)
+
+
+def test_every_page_image_opens_full_size(page):
+    links = re.findall(r'<a class="fig-link" href="([^"]+)"[^>]*><img src="([^"]+)"', page)
+    assert links and len(links) == page.count("<img ")
+    assert all(href == src for href, src in links)
