@@ -19,7 +19,7 @@ from .verify import Attempt, Check, Verdict
 
 ASSETS = ROOT / "assets"
 STATIC = Path(__file__).resolve().parent / "static"  # the page's CSS and JS, inlined at build time
-SOURCE = "https://github.com/aashwatSingh/aashwatSingh.github.io/tree/claude/youthful-ride-m9eukv/linecheck"  # default branch
+SOURCE = "https://github.com/aashwatSingh/aashwatSingh.github.io/tree/main/linecheck"  # default branch
 TAXBENCH = "https://www.rivet.tax/taxbench"
 PAGE_URL = "https://aashwatsingh.github.io/linecheck/"
 PREVIEW = "assets/social/preview.jpg"

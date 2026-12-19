@@ -198,12 +198,17 @@ def test_inconsistent_schedule_d_fails_recomputed(maya_question, fake_page, line
     assert msg.startswith("Couldn't re-derive the answer:") and problem in msg
 
 
-@pytest.mark.parametrize("d21", [-3_000, -1_500])  # the $1,500 limit applies when married filing separately
-def test_consistent_schedule_d_is_recomputed(maya_question, fake_page, d21):
+@pytest.mark.parametrize(
+    "d21, carryover, shown",
+    [(-3_000, -15_400, "(15,400)"),
+     (-1_500, -16_900, "(16,900)")],  # the $1,500 limit applies when married filing separately
+)
+def test_consistent_schedule_d_is_recomputed(maya_question, fake_page, d21, carryover, shown):
     q, _ = maya_question
-    v = verify(q, Attempt(-15_400, RIGHT), _schedule_d_pages(fake_page, -12_400, -6_000, -18_400, d21))
+    v = verify(q, Attempt(carryover, RIGHT), _schedule_d_pages(fake_page, -12_400, -6_000, -18_400, d21))
     recomputed = next(c for c in v.checks if c.name == "recomputed")
-    assert not recomputed.detail.startswith("Couldn't")
+    assert recomputed.ok, recomputed.detail
+    assert recomputed.detail.endswith(f"= {shown}.")
 
 
 def test_negative_sum_rejects_loss_lines_with_a_reason(maya_question):
