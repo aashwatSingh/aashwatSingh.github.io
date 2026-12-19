@@ -10,11 +10,12 @@ the answer from the source lines with plain arithmetic. Any failed check rejects
 from __future__ import annotations
 
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 from typing import Callable
 
 from .carryover import capital_loss_carryover
-from .pages import FORM_NAMES, Page, format_amount, newest, superseded_by
+from .pages import FORM_NAMES, AmbiguousVersion, Page, format_amount, newest, superseded_by
 
 
 @dataclass(frozen=True)
@@ -34,7 +35,7 @@ class Question:
     year: int
     targets: tuple[Target, ...]
     combine: str  # how cited values make the answer: "single" or "negative_sum"
-    invariant: str  # key into INVARIANTS
+    invariant: str | None = None  # key into INVARIANTS; None skips the last check
     gold: int | None = None  # used for scoring only; the verifier never reads it
     explain: str = ""
 
@@ -88,13 +89,18 @@ def _words(text: str) -> str:
     return " ".join(re.findall(r"[a-z0-9]+", text.lower()))
 
 
+def _label_matches(needle: str, haystack: str) -> bool:
+    """Whole words only: "tax" doesn't match "taxable income"."""
+    return f" {_words(needle)} " in f" {_words(haystack)} "
+
+
 def _combine(rule: str, values: list[int]) -> int | None:
     if not values:
         return None
     if rule == "single":
         return values[0] if len(values) == 1 else None
     if rule == "negative_sum":  # an aggregate loss: the carryovers are printed as positive amounts
-        return -sum(abs(v) for v in values)
+        return -sum(values)
     raise ValueError(f"unknown combine rule {rule!r}")
 
 
@@ -116,6 +122,12 @@ def _invariant_carryover(pages: list[Page], year: int) -> tuple[int, str]:
     f = newest(pages, "form_1040", year)
     d7, d15 = _need(d, "7", "Schedule D"), _need(d, "15", "Schedule D")
     d16, d21 = _need(d, "16", "Schedule D"), _need(d, "21", "Schedule D")
+    if d7 + d15 != d16:
+        raise ValueError(f"{d.cite()} doesn't add up: line 7 {format_amount(d7)} plus line 15 {format_amount(d15)} "
+                         f"isn't line 16 {format_amount(d16)}")
+    if d16 < 0 and d21 not in (max(d16, -3_000), max(d16, -1_500)):  # $1,500 when married filing separately
+        raise ValueError(f"{d.cite()} line 21 shows {format_amount(d21)}, which isn't the allowed part of "
+                         f"line 16's {format_amount(d16)} loss")
     line1 = _need(f, "11", "Form 1040") - _need(f, "14", "Form 1040")
     ws = capital_loss_carryover(line1, d7, d15, d16, d21)
     value = -ws.total
@@ -145,6 +157,8 @@ INVARIANTS: dict[str, Callable[[list[Page], int], tuple[int, str]]] = {
 
 
 def verify(question: Question, attempt: Attempt, pages: list[Page]) -> Verdict:
+    if question.invariant and question.invariant not in INVARIANTS:
+        raise ValueError(f"unknown invariant {question.invariant!r} for {question.id}")
     if attempt.answer is None:
         return Verdict("abstain", (Check("abstained", True, "The model said it could not find the answer."),))
 
@@ -158,7 +172,7 @@ def verify(question: Question, attempt: Attempt, pages: list[Page]) -> Verdict:
         add(Check("grounded", False, "No citation. A number with no source can't be reviewed, even when it happens to be right."))
 
     by_page = {(p.doc, p.number): p for p in pages}
-    covered: set[tuple[str, str]] = set()
+    covered: Counter[tuple[str, str]] = Counter()  # needed lines cited with the right label
 
     for i, c in enumerate(attempt.citations):
         page = by_page.get((c.doc, c.page))
@@ -175,14 +189,20 @@ def verify(question: Question, attempt: Attempt, pages: list[Page]) -> Verdict:
 
         if page.year == question.year:
             add(Check("tax_year", True, f"{where} is for tax year {page.year}.", i))
+        elif page.year is None:
+            add(Check("tax_year", False, f"{where} has no readable tax year; the question asks about {question.year}.", i))
         else:
             add(Check("tax_year", False, f"{where} is from the {page.year} return; the question asks about {question.year}.", i))
 
-        newer = superseded_by(page, pages)
-        if newer is None:
-            add(Check("current_version", True, f"{where} is the current version ({page.version_label}).", i))
+        try:
+            newer = superseded_by(page, pages)
+        except AmbiguousVersion as err:
+            add(Check("current_version", False, f"Can't tell which version of {where} is current: {err}.", i))
         else:
-            add(Check("current_version", False, f"{where} ({page.version_label}) was replaced by {newer.cite()} ({newer.version_label}).", i))
+            if newer is None:
+                add(Check("current_version", True, f"{where} is the current version ({page.version_label}).", i))
+            else:
+                add(Check("current_version", False, f"{where} ({page.version_label}) was replaced by {newer.cite()} ({newer.version_label}).", i))
 
         row = page.rows.get(c.line)
         target = next((t for t in question.targets if t.form == page.form and t.line == c.line), None)
@@ -190,11 +210,11 @@ def verify(question: Question, attempt: Attempt, pages: list[Page]) -> Verdict:
             add(Check("line", False, f"{where} has no line {c.line}.", i))
         elif target is None:
             add(Check("line", False, f"Line {c.line} of {page.form_name} (\u201c{row.label}\u201d) isn't a line this question needs ({needed}).", i))
-        elif _words(target.label) not in _words(row.label):
+        elif not _label_matches(target.label, row.label):
             add(Check("line", False, f"Line {c.line} on {where} reads \u201c{row.label}\u201d, not \u201c{target.label}\u201d.", i))
         else:
             add(Check("line", True, f"Line {c.line} reads \u201c{row.label}\u201d.", i))
-            covered.add((target.form, target.line))
+            covered[(target.form, target.line)] += 1
 
         if row is None:
             continue
@@ -205,27 +225,39 @@ def verify(question: Question, attempt: Attempt, pages: list[Page]) -> Verdict:
             add(Check("value", False, f"Line {c.line} on {where} shows {printed}; the model cited {format_amount(c.value)}.", i))
 
     if attempt.citations:
-        missing = [t for t in question.targets if (t.form, t.line) not in covered]
+        missing = [t for t in question.targets if covered[(t.form, t.line)] == 0]
+        repeated = [t for t in question.targets if covered[(t.form, t.line)] > 1]
         if missing:
             names = ", ".join(f"{FORM_NAMES[t.form]} line {t.line}" for t in missing)
             add(Check("complete", False, f"The answer needs {names}, which the citations don't reach."))
+        elif repeated:
+            names = ", ".join(f"{FORM_NAMES[t.form]} line {t.line}" for t in repeated)
+            add(Check("complete", False, f"The citations count {names} more than once; each line the answer needs is cited once."))
         else:
-            add(Check("complete", True, "Every line the answer needs is cited."))
+            add(Check("complete", True, "Every line the answer needs is cited exactly once."))
 
-        combined = _combine(question.combine, [c.value for c in attempt.citations])
-        if combined == attempt.answer:
+        values = [c.value for c in attempt.citations]
+        negative = [v for v in values if v < 0]
+        combined = _combine(question.combine, values)
+        if question.combine == "negative_sum" and negative:
+            shown = [format_amount(v) for v in negative]
+            listed = shown[0] if len(shown) == 1 else f"{', '.join(shown[:-1])} and {shown[-1]}"
+            add(Check("adds_up", False, f"The answer adds carryovers, which are printed as positive amounts, but the cited "
+                                        f"{listed} {'is a loss' if len(shown) == 1 else 'are losses'}."))
+        elif combined == attempt.answer:
             add(Check("adds_up", True, f"The cited values give {format_amount(combined)}, the answer given."))
         else:
             add(Check("adds_up", False, f"The cited values give {format_amount(combined)}, but the answer given is {format_amount(attempt.answer)}."))
 
-    try:
-        expected, how = INVARIANTS[question.invariant](pages, question.year)
-    except LookupError as err:
-        add(Check("recomputed", False, f"Couldn't re-derive the answer: {err}."))
-    else:
-        if expected == attempt.answer:
-            add(Check("recomputed", True, how))
+    if question.invariant:
+        try:
+            expected, how = INVARIANTS[question.invariant](pages, question.year)
+        except (LookupError, ValueError) as err:  # a missing or ambiguous source line, or a form that doesn't add up
+            add(Check("recomputed", False, f"Couldn't re-derive the answer: {err}."))
         else:
-            add(Check("recomputed", False, f"{how} The answer given is {format_amount(attempt.answer)}."))
+            if expected == attempt.answer:
+                add(Check("recomputed", True, how))
+            else:
+                add(Check("recomputed", False, f"{how} The answer given is {format_amount(attempt.answer)}."))
 
     return Verdict("accept" if all(c.ok for c in checks) else "reject", tuple(checks))

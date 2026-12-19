@@ -25,8 +25,11 @@ def main() -> None:
     print(
         f"Behind LineCheck: {s['accepted_wrong']}/{s['attempts']} wrong numbers sent on, "
         f"{s['decided_right']}/{s['questions']} answered correctly, {s['routed']}/{s['questions']} routed to a preparer, "
-        f"{s['rejected_right']} right-but-unsourced attempts held back"
+        f"{s['rejected_right_ungrounded']} right-but-unsourced attempts held back"
     )
+    other = s["rejected_right"] - s["rejected_right_ungrounded"]
+    if other:
+        print(f"                  {other} other right attempts held back for failing a check")
 
 
 if __name__ == "__main__":

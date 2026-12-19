@@ -2,15 +2,19 @@
 
 import re
 
+import pytest
+
 from linecheck import report
-from linecheck.harness import ROOT
+from linecheck.harness import FIXTURES, ROOT, Result, load_questions
+from linecheck.pages import Page, load_folder
+from linecheck.verify import Attempt, Citation, verify
 
 
 def test_report_builds(tmp_path, monkeypatch):
     monkeypatch.setattr(report, "ASSETS", tmp_path / "assets")
     monkeypatch.setattr(report, "ROOT", tmp_path)
     out = report.build()
-    html = out.read_text()
+    html = out.read_text(encoding="utf-8")
     assert "13 of 25" in html and "0 of 25" in html and "scripted" in html
     for src in re.findall(r'<img src="([^"]+)"', html):
         assert (tmp_path / src).is_file(), src
@@ -23,7 +27,7 @@ def test_report_builds(tmp_path, monkeypatch):
 def test_link_preview(tmp_path, monkeypatch):
     monkeypatch.setattr(report, "ASSETS", tmp_path / "assets")
     monkeypatch.setattr(report, "ROOT", tmp_path)
-    html = report.build().read_text()
+    html = report.build().read_text(encoding="utf-8")
     meta = dict(re.findall(r'<meta (?:property|name)="((?:og|twitter):[^"]+)" content="([^"]*)"', html))
     assert meta["og:url"] == report.PAGE_URL
     assert meta["twitter:card"] == "summary_large_image"
@@ -34,3 +38,54 @@ def test_link_preview(tmp_path, monkeypatch):
     assert preview.is_file()
     assert preview.read_bytes()[:3] == b"\xff\xd8\xff"  # JPEG, as og:image:type says
     assert preview.stat().st_size < 300_000
+
+
+
+@pytest.fixture
+def assets(tmp_path, monkeypatch):
+    monkeypatch.setattr(report, "ASSETS", tmp_path / "assets")
+    return tmp_path / "assets"
+
+
+def test_safe_names_keep_normal_names_and_strip_the_rest():
+    assert report._safe("2023_amended_return") == "2023_amended_return"
+    assert report._safe("1z") == "1z"
+    assert report._safe("../../evil") == "evil"
+    for odd in ("", "..", "/", "x" * 41):
+        safe = report._safe(odd)
+        assert re.fullmatch(r"h[0-9a-f]{10}", safe), (odd, safe)
+
+
+def test_rendered_images_stay_in_assets(assets):
+    page = next(p for p in load_folder(FIXTURES / "clients" / "maya") if p.number == 3)
+    name, width, height = report.render_page(page, [("../../evil", False), ("8", True)], "../client")
+    assert "/" not in name and ".." not in name
+    assert (assets / name).is_file() and (assets / name).resolve().parent == assets.resolve()
+    assert width > 0 and height > 0
+    # A second call reads the size back from the cached file.
+    assert report.render_page(page, [("../../evil", False), ("8", True)], "../client") == (name, width, height)
+
+
+def test_page_without_a_file_has_no_image(assets):
+    assert report.render_page(Page("loose.pdf", 1, []), [("8", True)], "maya") is None
+    q = next(q for q in load_questions(FIXTURES / "questions.json") if q.id == "maya-carryover")
+    loose = Page("loose.pdf", 1, [])
+    a = Attempt(-15_400, (Citation("loose.pdf", 1, "8", 9_400),))
+    html = report.figures(Result(q, [loose], [a], [verify(q, a, [loose])]), a, verify(q, a, [loose]))
+    assert "No image" in html and "<img" not in html and "tax year unreadable" in html
+
+
+def test_figures_list_each_line_once_and_size_the_image(assets):
+    q = next(q for q in load_questions(FIXTURES / "questions.json") if q.id == "maya-carryover")
+    pages = load_folder(FIXTURES / "clients" / "maya")
+    cites = tuple(Citation("2023_return.pdf", 3, line, v) for line, v in [("1", 168_150), ("8", 9_400), ("8", 9_400), ("13", 6_000)])
+    a = Attempt(-15_400, cites)
+    v = verify(q, a, pages)
+    html = report.figures(Result(q, pages, [a], [v]), a, v)
+    assert "line 1, line 8 and line 13 outlined" in html
+    assert re.search(r'<img [^>]*width="825" height="\d+"', html)
+
+
+def test_urls_encode_each_segment():
+    assert report._url("fixtures", "clients", "a b", "x&y.pdf") == "fixtures/clients/a%20b/x%26y.pdf"
+    assert report._url("assets", "a/b\"><script>.png") == "assets/a%2Fb%22%3E%3Cscript%3E.png"
