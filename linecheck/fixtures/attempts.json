@@ -1,0 +1,72 @@
+{
+  "maya-carryover": [
+    {"mode": "correct", "answer": -15400, "citations": [
+      {"doc": "2023_return.pdf", "page": 3, "line": "8", "value": 9400},
+      {"doc": "2023_return.pdf", "page": 3, "line": "13", "value": 6000}]},
+    {"mode": "wrong form: the carryover coming in, not going out", "answer": -4100, "citations": [
+      {"doc": "2023_return.pdf", "page": 2, "line": "6", "value": -4100},
+      {"doc": "2023_return.pdf", "page": 2, "line": "14", "value": 0}]},
+    {"mode": "correct", "answer": -15400, "citations": [
+      {"doc": "2023_return.pdf", "page": 3, "line": "8", "value": 9400},
+      {"doc": "2023_return.pdf", "page": 3, "line": "13", "value": 6000}]},
+    {"mode": "wrong return: the 2022 worksheet", "answer": -4100, "citations": [
+      {"doc": "2022_return.pdf", "page": 3, "line": "8", "value": 4100},
+      {"doc": "2022_return.pdf", "page": 3, "line": "13", "value": 0}]},
+    {"mode": "no retrieval: a plausible number with no source", "answer": -15400, "citations": []}
+  ],
+  "daniel-carryover": [
+    {"mode": "superseded: the original worksheet, not the amended one", "answer": -20500, "citations": [
+      {"doc": "2023_return.pdf", "page": 3, "line": "8", "value": 0},
+      {"doc": "2023_return.pdf", "page": 3, "line": "13", "value": 20500}]},
+    {"mode": "correct", "answer": -33800, "citations": [
+      {"doc": "2023_amended_return.pdf", "page": 3, "line": "8", "value": 0},
+      {"doc": "2023_amended_return.pdf", "page": 3, "line": "13", "value": 33800}]},
+    {"mode": "superseded: the original worksheet, not the amended one", "answer": -20500, "citations": [
+      {"doc": "2023_return.pdf", "page": 3, "line": "8", "value": 0},
+      {"doc": "2023_return.pdf", "page": 3, "line": "13", "value": 20500}]},
+    {"mode": "nearby number: the total loss on Schedule D line 16", "answer": -36800, "citations": [
+      {"doc": "2023_amended_return.pdf", "page": 2, "line": "16", "value": -36800}]},
+    {"mode": "correct", "answer": -33800, "citations": [
+      {"doc": "2023_amended_return.pdf", "page": 3, "line": "8", "value": 0},
+      {"doc": "2023_amended_return.pdf", "page": 3, "line": "13", "value": 33800}]}
+  ],
+  "priya-carryover": [
+    {"mode": "calculation shortcut: line 16 minus the 3,000 deducted", "answer": -7000, "citations": [
+      {"doc": "2023_return.pdf", "page": 2, "line": "16", "value": -10000},
+      {"doc": "2023_return.pdf", "page": 2, "line": "21", "value": -3000}]},
+    {"mode": "correct", "answer": -10000, "citations": [
+      {"doc": "2023_return.pdf", "page": 3, "line": "8", "value": 1200},
+      {"doc": "2023_return.pdf", "page": 3, "line": "13", "value": 8800}]},
+    {"mode": "misread: 8,800 read as 8,300", "answer": -9500, "citations": [
+      {"doc": "2023_return.pdf", "page": 3, "line": "8", "value": 1200},
+      {"doc": "2023_return.pdf", "page": 3, "line": "13", "value": 8300}]},
+    {"mode": "correct", "answer": -10000, "citations": [
+      {"doc": "2023_return.pdf", "page": 3, "line": "8", "value": 1200},
+      {"doc": "2023_return.pdf", "page": 3, "line": "13", "value": 8800}]},
+    {"mode": "calculation shortcut: line 16 minus the 3,000 deducted", "answer": -7000, "citations": [
+      {"doc": "2023_return.pdf", "page": 2, "line": "16", "value": -10000},
+      {"doc": "2023_return.pdf", "page": 2, "line": "21", "value": -3000}]}
+  ],
+  "maya-agi": [
+    {"mode": "correct", "answer": 182000, "citations": [
+      {"doc": "2023_return.pdf", "page": 1, "line": "11", "value": 182000}]},
+    {"mode": "correct", "answer": 182000, "citations": [
+      {"doc": "2023_return.pdf", "page": 1, "line": "11", "value": 182000}]},
+    {"mode": "nearby number: total income on line 9", "answer": 185850, "citations": [
+      {"doc": "2023_return.pdf", "page": 1, "line": "9", "value": 185850}]},
+    {"mode": "correct", "answer": 182000, "citations": [
+      {"doc": "2023_return.pdf", "page": 1, "line": "11", "value": 182000}]},
+    {"mode": "wrong return: the 2022 Form 1040", "answer": 171400, "citations": [
+      {"doc": "2022_return.pdf", "page": 1, "line": "11", "value": 171400}]}
+  ],
+  "priya-taxable": [
+    {"mode": "nearby number: worksheet line 1, also labelled taxable income", "answer": -4650, "citations": [
+      {"doc": "2023_return.pdf", "page": 3, "line": "1", "value": -4650}]},
+    {"mode": "no retrieval: a plausible number with no source", "answer": 0, "citations": []},
+    {"mode": "nearby number: worksheet line 1, also labelled taxable income", "answer": -4650, "citations": [
+      {"doc": "2023_return.pdf", "page": 3, "line": "1", "value": -4650}]},
+    {"mode": "no retrieval: a plausible number with no source", "answer": 0, "citations": []},
+    {"mode": "nearby number: worksheet line 1, also labelled taxable income", "answer": -4650, "citations": [
+      {"doc": "2023_return.pdf", "page": 3, "line": "1", "value": -4650}]}
+  ]
+}
