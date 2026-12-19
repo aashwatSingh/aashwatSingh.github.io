@@ -45,6 +45,8 @@ CHECK_TITLES = {
     "abstained": "Abstained",
 }
 
+OPEN_BY_DEFAULT = ("maya-carryover", 1)  # question id, attempt index: the wrong-form Schedule D failure starts open
+
 GREEN = (0.08, 0.50, 0.24)
 RED = (0.72, 0.11, 0.11)
 
@@ -142,14 +144,18 @@ def figures(result: Result, attempt: Attempt, verdict: Verdict) -> str:
             out.append(f'<p class="nofig">{about} No image: this page wasn\u2019t loaded from a file.</p>')
             continue
         name, width, height = shown
+        src = e(_url("assets", name))
         out.append(
-            f'<figure><img src="{e(_url("assets", name))}" alt="{e(doc)} page {number}, {e(which)} outlined" '
-            f'loading="lazy" width="{width}" height="{height}"><figcaption>{about}</figcaption></figure>'
+            f'<figure><a class="fig-link" href="{src}" target="_blank" rel="noopener noreferrer" '
+            f'title="Open full-size page image"><img src="{src}" alt="{e(doc)} page {number}, {e(which)} outlined" '
+            f'loading="lazy" width="{width}" height="{height}"></a><figcaption>{about}</figcaption></figure>'
         )
     return "".join(out)
 
 
-def attempt_item(n: int, result: Result, attempt: Attempt, verdict: Verdict) -> str:
+def attempt_item(n: int, result: Result, attempt: Attempt, verdict: Verdict,
+                 returned: bool = False, open_: bool = False) -> str:
+    """One attempt as a row that opens to its checks and pages. `returned` marks the attempt LineCheck answered with."""
     status = {"accept": "Passed", "reject": "Rejected", "abstain": "Abstained"}[verdict.status]
     right = result.right(attempt)
     truth = "right number" if right else ("wrong number" if attempt.answer is not None else "no number")
@@ -160,14 +166,14 @@ def attempt_item(n: int, result: Result, attempt: Attempt, verdict: Verdict) -> 
         for c in _unique(verdict.checks)
     )
     return f"""
-<li class="attempt {verdict.status}">
-  <details>
+<li class="attempt {verdict.status}{' is-returned' if returned else ''}">
+  <details{' open' if open_ else ''}>
     <summary class="rv">
       <span class="n">{n}</span>
       <span class="ans num">{e(format_amount(attempt.answer))}</span>
       <span class="chip {verdict.status}">{status}</span>
       <span class="truth {'right' if right else 'wrong'}">{truth}</span>
-      <span class="why">{e(verdict.reason)}</span>
+      <span class="why">{'<span class="ret">Returned</span> ' if returned else ''}{e(verdict.reason)}</span>
       <span class="chev" aria-hidden="true"></span>
     </summary>
     <div class="body">
@@ -188,7 +194,10 @@ def question_card(result: Result) -> str:
         decision = f"Answered {format_amount(answer)} on try {tries}" + (" (correct)." if outcome == "right" else " (WRONG).")
     docs = sorted({p.doc for p in result.pages})
     links = ", ".join(f'<a href="{e(_url("fixtures", "clients", q.client, d))}">{e(d)}</a>' for d in docs)
-    items = "".join(attempt_item(i + 1, result, a, v) for i, (a, v) in enumerate(zip(result.attempts, result.verdicts)))
+    items = "".join(
+        attempt_item(i + 1, result, a, v, returned=(i == result.first_accepted), open_=((q.id, i) == OPEN_BY_DEFAULT))
+        for i, (a, v) in enumerate(zip(result.attempts, result.verdicts))
+    )
     return f"""
 <article class="question" id="{e(q.id)}">
   <p class="qid rv">{e(q.id)}</p>
@@ -262,12 +271,12 @@ def build() -> Path:
 <main id="main">
 <div class="hero" id="top">
   <div class="hero-inner">
-    <p class="byline rv">A prototype by Aashwat Singh, December 2026</p>
-    <h1 class="rv">LineCheck</h1>
-    <p class="lede rv">When an AI pulls a number from a client's tax documents, LineCheck opens the page it cited and checks it:
+    <p class="byline">A prototype by Aashwat Singh, December 2026</p>
+    <h1>LineCheck</h1>
+    <p class="lede">When an AI pulls a number from a client's tax documents, LineCheck opens the page it cited and checks it:
     right form, right tax year, current version, right line, the same number, and arithmetic that holds. If any check fails,
     the number doesn't reach a preparer.</p>
-    <div class="actions rv">
+    <div class="actions">
       <a class="btn btn-primary" href="#attempts">See every attempt <span class="arrow" aria-hidden="true">&#8594;</span></a>
       <a class="btn" href="{SOURCE}">Read the code <span class="arrow" aria-hidden="true">&#8599;</span></a>
     </div>
