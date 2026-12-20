@@ -94,6 +94,17 @@ built in the browser so it can be tried without a real apartment. Data stays in 
 Details, the demo tour and limits: `walkthru/README.md`. Design: `walkthru/docs/ARCHITECTURE.md`. Run its tests
 with `node --test 'walkthru/tests/*.test.mjs'`.
 
+## Resurvey (`/resurvey/`)
+
+A prototype that checks every change between two pavement surveys against the work record before a paving plan
+uses it. On Brookline and Beverly's public street layers it shows a new survey scoring on a different scale (53%
+of Brookline's untouched streets "got better" as published, 28% once the old photos were scored again), flags
+276 of Brookline's 1,078 segments, catches 116 of the 148 the town's reviewers adjusted by hand, and proposes
+scores from the paving record that land within 2 points of the reviewers' 67 times out of 81.
+
+Python, standard library only. Details, the checks and limits: `resurvey/README.md`. Run `python -m resurvey`
+and the tests with `python -m pytest -q` inside `resurvey/`; rebuild the page with `python -m resurvey.report`.
+
 ## SHWAT ZPYTFXRE (`/shwat/`)
 
 The official site of SHWAT ZPYTFXRE, an underground hip-hop artist from Dallas–Fort Worth, designed as an
