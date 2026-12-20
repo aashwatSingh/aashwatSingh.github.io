@@ -116,7 +116,7 @@ a:hover { text-decoration-color: currentColor; }
 .btn-small { padding: 0.62em 1.05em; font-size: 0.93rem; }
 
 /* Hero */
-.hero { min-height: min(86svh, 50rem); display: grid; align-content: end; padding: 9rem 0 4.5rem; }
+.hero { display: grid; padding: 7.5rem 0 3.25rem; }
 .byline { font-style: italic; color: var(--muted); font-size: 1.06rem; margin: 0 0 1.1rem; }
 h1 { font: 300 clamp(3.5rem, 11vw, 6rem)/0.95 var(--serif); letter-spacing: -0.025em; margin: 0 0 1.8rem; text-wrap: balance; }
 .lede { font-size: clamp(1.2rem, 2.2vw, 1.45rem); line-height: 1.5; color: var(--ink-2); max-width: 29em; margin: 0 0 2.4rem; text-wrap: pretty; }
@@ -180,6 +180,9 @@ summary:hover .ans, details[open] .ans { color: var(--ink); }
 .truth.right { color: var(--pass); }
 .truth.wrong { color: var(--muted); }
 .why { color: var(--muted); font-size: 0.97rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color 0.55s var(--ease); }
+.ret { font: 500 0.76rem/1 var(--mono); letter-spacing: 0.02em; color: var(--pass); background: oklch(0.83 0.12 165 / 0.1);
+  padding: 0.3em 0.55em; border-radius: 999px; margin-right: 0.3rem; vertical-align: 0.08em; }
+.attempt.is-returned summary { box-shadow: inset 2px 0 0 var(--pass); }
 summary:hover .why { color: var(--ink-2); }
 details[open] .why { white-space: normal; color: var(--ink-2); }
 .chev { justify-self: end; width: 0.55rem; height: 0.55rem; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted);
@@ -198,7 +201,10 @@ details[open] .chev { rotate: 225deg; translate: 0 0.15rem; }
 .checklist b { font-weight: 500; color: var(--ink-2); }
 .checklist .x b { color: var(--ink); }
 figure { margin: 1.3rem 0 0.6rem; }
-figure img { display: block; width: 100%; max-width: 40rem; height: auto; border-radius: 10px; border: 1px solid var(--line); background: #fff; }
+.fig-link { display: inline-block; max-width: 40rem; vertical-align: top; border-radius: 10px; text-decoration: none; cursor: zoom-in; }
+figure img { display: block; width: 100%; max-width: 40rem; height: auto; border-radius: 10px; border: 1px solid var(--line); background: #fff;
+  filter: brightness(0.95); transition: filter 0.3s var(--ease), border-color 0.3s var(--ease); }
+.fig-link:hover img, .fig-link:focus-visible img { filter: brightness(1); border-color: oklch(0.86 0.075 200 / 0.55); }
 figcaption { font-size: 0.92rem; font-style: italic; color: var(--muted); margin-top: 0.65rem; max-width: 40rem; }
 .nofig { font-style: italic; color: var(--muted); }
 
@@ -220,23 +226,17 @@ footer { margin-top: 5rem; padding-top: 1.5rem; border-top: 1px solid var(--line
 }
 @keyframes unfold { from { opacity: 0; translate: 0 -0.5rem; } to { opacity: 1; translate: 0 0; } }
 
-/* Scrolling: each piece fades in as it arrives and out as it leaves, in both directions. */
+/* Scrolling: each piece rises into place as it arrives and then stays put. The hero animates once, on load. */
 @keyframes hero-in { from { opacity: 0; translate: 0 1.5rem; filter: blur(10px); } to { opacity: 1; translate: 0 0; filter: blur(0); } }
-@keyframes rv {
-  entry 0% { opacity: 0; translate: 0 1.6rem; filter: blur(5px); animation-timing-function: var(--ease); }
-  entry 100% { opacity: 1; translate: 0 0; filter: blur(0); }
-  exit 0% { opacity: 1; translate: 0 0; filter: blur(0); animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0); }
-  exit 100% { opacity: 0; translate: 0 -0.9rem; filter: blur(4px); }
-}
+@keyframes rv { from { opacity: 0; translate: 0 0.85rem; } to { opacity: 1; translate: 0 0; } }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
   .hero-inner { animation: hero-in 1.6s var(--ease-expo) 0.1s both; }
   @supports (animation-timeline: view()) {
-    .rv { animation: rv linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
+    .rv { animation: rv var(--ease) both; animation-timeline: view(); animation-range: entry 0% cover 18%; }
   }
-  .io-reveal .rv { transition: opacity 0.8s var(--ease), translate 0.8s var(--ease), filter 0.8s var(--ease); }
-  .io-reveal .rv.is-out { opacity: 0; translate: 0 1.4rem; filter: blur(5px); }
-  .io-reveal .rv.is-out.is-above { translate: 0 -0.9rem; }
+  .io-reveal .rv { transition: opacity 0.8s var(--ease), translate 0.8s var(--ease); }
+  .io-reveal .rv.is-out { opacity: 0; translate: 0 0.85rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .bar.is-hidden { translate: -50% 0; filter: none; }
@@ -250,6 +250,7 @@ footer { margin-top: 5rem; padding-top: 1.5rem; border-top: 1px solid var(--line
 @media print {
   canvas.water, .bar, .skip, .q-tools { display: none; }
   details::details-content { block-size: auto; opacity: 1; }
+  figure img { filter: none; }
 }
 
 @media (max-width: 720px) {
@@ -258,7 +259,7 @@ footer { margin-top: 5rem; padding-top: 1.5rem; border-top: 1px solid var(--line
   .bar nav { padding-left: 0.95rem; }
   .nav-link:not([data-keep]) { display: none; }
   .nav-link { padding: 0.6rem 0.65rem; }
-  .hero { min-height: 80svh; padding: 7.5rem 0 3.5rem; }
+  .hero { padding: 5.5rem 0 2.5rem; }
   .actions .btn { flex: 1 1 auto; justify-content: center; }
   section { padding-top: 3.75rem; }
   .ledger { grid-template-columns: 1fr; }
@@ -268,11 +269,20 @@ footer { margin-top: 5rem; padding-top: 1.5rem; border-top: 1px solid var(--line
   blockquote::before { left: -0.45em; }
   .facts div { grid-template-columns: 1fr; gap: 0.15rem; }
   ol.attempts { margin: 0 -0.55rem; }
-  summary { grid-template-columns: 1.1rem 5.9rem minmax(0, 1fr) 1rem; grid-template-areas: "n ans chip chev" ". why why why";
+  summary { grid-template-columns: 1.1rem 5.9rem minmax(0, 1fr) 1rem;
+    grid-template-areas: "n ans chip chev" ". truth truth truth" ". why why why";
     row-gap: 0.3rem; column-gap: 0.7rem; padding: 0.85rem 0.55rem; }
   .n { grid-area: n; } .ans { grid-area: ans; } .chip { grid-area: chip; } .chev { grid-area: chev; } .why { grid-area: why; }
-  .truth { display: none; }
+  .truth { grid-area: truth; font-size: 0.9rem; }
   .body { padding: 0.2rem 0.55rem 1.5rem; }
+}
+
+/* The smallest phones: the bar's four items fit on one line at 360px. */
+@media (max-width: 440px) {
+  .bar nav { gap: 0; padding: 0.3rem 0.3rem 0.3rem 0.85rem; }
+  .wordmark { font-size: 1.04rem; margin-right: 0.3rem; }
+  .nav-link { padding: 0.58rem 0.5rem; }
+  .bar .btn-small { margin-left: 0.2rem; padding: 0.58em 0.85em; font-size: 0.88rem; }
 }
 </style>
 </head>
@@ -293,12 +303,12 @@ footer { margin-top: 5rem; padding-top: 1.5rem; border-top: 1px solid var(--line
 <main id="main">
 <div class="hero" id="top">
   <div class="hero-inner">
-    <p class="byline rv">A prototype by Aashwat Singh, December 2026</p>
-    <h1 class="rv">LineCheck</h1>
-    <p class="lede rv">When an AI pulls a number from a client's tax documents, LineCheck opens the page it cited and checks it:
+    <p class="byline">A prototype by Aashwat Singh, December 2026</p>
+    <h1>LineCheck</h1>
+    <p class="lede">When an AI pulls a number from a client's tax documents, LineCheck opens the page it cited and checks it:
     right form, right tax year, current version, right line, the same number, and arithmetic that holds. If any check fails,
     the number doesn't reach a preparer.</p>
-    <div class="actions rv">
+    <div class="actions">
       <a class="btn btn-primary" href="#attempts">See every attempt <span class="arrow" aria-hidden="true">&#8594;</span></a>
       <a class="btn" href="https://github.com/aashwatSingh/aashwatSingh.github.io/tree/main/linecheck">Read the code <span class="arrow" aria-hidden="true">&#8599;</span></a>
     </div>
@@ -369,25 +379,25 @@ from a born-digital PDF or from OCR.</p>
   </dl>
   <div class="q-tools"><button class="btn btn-small" type="button" data-toggle-all aria-expanded="false" hidden>Open all attempts</button></div>
   <ol class="attempts">
-<li class="attempt accept">
+<li class="attempt accept is-returned">
   <details>
     <summary class="rv">
       <span class="n">1</span>
       <span class="ans num">(15,400)</span>
       <span class="chip accept">Passed</span>
       <span class="truth right">right number</span>
-      <span class="why">Every check passed.</span>
+      <span class="why"><span class="ret">Returned</span> Every check passed.</span>
       <span class="chev" aria-hidden="true"></span>
     </summary>
     <div class="body">
       <p class="mode">Scripted to reproduce: <b>correct</b>. Cites 2023_return.pdf p.3 l.8, 2023_return.pdf p.3 l.13.</p>
       <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 2 lines.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Form.</b> 2023_return.pdf p.3 is Capital Loss Carryover Worksheet.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_return.pdf p.3 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_return.pdf p.3 is the current version (original, prepared 2024-04-02).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 8 reads “Short-term capital loss carryover for 2024. Line 5 minus line 7”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 8 shows 9,400, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 13 reads “Long-term capital loss carryover for 2024. Line 9 minus line 12”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 13 shows 6,000, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Complete.</b> Every line the answer needs is cited exactly once.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give (15,400), the answer given.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Recomputed.</b> Re-running the IRS carryover worksheet on 2023_return.pdf p.2 (lines 7, 15, 16, 21) and 2023_return.pdf p.1 (lines 11, 14) gives 9,400 short-term + 6,000 long-term = (15,400).</span></li></ul>
-      <figure><img src="assets/maya-2023_return-p3-8ok-13ok.png" alt="2023_return.pdf page 3, line 8 and line 13 outlined" loading="lazy" width="825" height="564"><figcaption>2023_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, original, prepared 2024-04-02. Cited line 8 and line 13.</figcaption></figure>
+      <figure><a class="fig-link" href="assets/maya-2023_return-p3-8ok-13ok.png" target="_blank" rel="noopener noreferrer" title="Open full-size page image"><img src="assets/maya-2023_return-p3-8ok-13ok.png" alt="2023_return.pdf page 3, line 8 and line 13 outlined" loading="lazy" width="825" height="564"></a><figcaption>2023_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, original, prepared 2024-04-02. Cited line 8 and line 13.</figcaption></figure>
     </div>
   </details>
 </li>
 <li class="attempt reject">
-  <details>
+  <details open>
     <summary class="rv">
       <span class="n">2</span>
       <span class="ans num">(4,100)</span>
@@ -399,7 +409,7 @@ from a born-digital PDF or from OCR.</p>
     <div class="body">
       <p class="mode">Scripted to reproduce: <b>wrong form: the carryover coming in, not going out</b>. Cites 2023_return.pdf p.2 l.6, 2023_return.pdf p.2 l.14.</p>
       <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 2 lines.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Form.</b> 2023_return.pdf p.2 is Schedule D (Form 1040); this answer has to come from Capital Loss Carryover Worksheet line 8, Capital Loss Carryover Worksheet line 13.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_return.pdf p.2 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_return.pdf p.2 is the current version (original, prepared 2024-04-02).</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Line.</b> Line 6 of Schedule D (Form 1040) (“Short-term capital loss carryover from 2022 (Carryover Worksheet line 8)”) isn&#x27;t a line this question needs (Capital Loss Carryover Worksheet line 8, Capital Loss Carryover Worksheet line 13).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 6 shows (4,100), as cited.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Line.</b> Line 14 of Schedule D (Form 1040) (“Long-term capital loss carryover from 2022 (Carryover Worksheet line 13)”) isn&#x27;t a line this question needs (Capital Loss Carryover Worksheet line 8, Capital Loss Carryover Worksheet line 13).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 14 shows blank, as cited.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Complete.</b> The answer needs Capital Loss Carryover Worksheet line 8, Capital Loss Carryover Worksheet line 13, which the citations don&#x27;t reach.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Adds up.</b> The answer adds carryovers, which are printed as positive amounts, but the cited (4,100) is a loss.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Recomputed.</b> Re-running the IRS carryover worksheet on 2023_return.pdf p.2 (lines 7, 15, 16, 21) and 2023_return.pdf p.1 (lines 11, 14) gives 9,400 short-term + 6,000 long-term = (15,400). The answer given is (4,100).</span></li></ul>
-      <figure><img src="assets/maya-2023_return-p2-6x-14x.png" alt="2023_return.pdf page 2, line 6 and line 14 outlined" loading="lazy" width="825" height="513"><figcaption>2023_return.pdf p.2: Schedule D (Form 1040), tax year 2023, original, prepared 2024-04-02. Cited line 6 and line 14.</figcaption></figure>
+      <figure><a class="fig-link" href="assets/maya-2023_return-p2-6x-14x.png" target="_blank" rel="noopener noreferrer" title="Open full-size page image"><img src="assets/maya-2023_return-p2-6x-14x.png" alt="2023_return.pdf page 2, line 6 and line 14 outlined" loading="lazy" width="825" height="513"></a><figcaption>2023_return.pdf p.2: Schedule D (Form 1040), tax year 2023, original, prepared 2024-04-02. Cited line 6 and line 14.</figcaption></figure>
     </div>
   </details>
 </li>
@@ -416,7 +426,7 @@ from a born-digital PDF or from OCR.</p>
     <div class="body">
       <p class="mode">Scripted to reproduce: <b>correct</b>. Cites 2023_return.pdf p.3 l.8, 2023_return.pdf p.3 l.13.</p>
       <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 2 lines.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Form.</b> 2023_return.pdf p.3 is Capital Loss Carryover Worksheet.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_return.pdf p.3 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_return.pdf p.3 is the current version (original, prepared 2024-04-02).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 8 reads “Short-term capital loss carryover for 2024. Line 5 minus line 7”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 8 shows 9,400, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 13 reads “Long-term capital loss carryover for 2024. Line 9 minus line 12”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 13 shows 6,000, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Complete.</b> Every line the answer needs is cited exactly once.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give (15,400), the answer given.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Recomputed.</b> Re-running the IRS carryover worksheet on 2023_return.pdf p.2 (lines 7, 15, 16, 21) and 2023_return.pdf p.1 (lines 11, 14) gives 9,400 short-term + 6,000 long-term = (15,400).</span></li></ul>
-      <figure><img src="assets/maya-2023_return-p3-8ok-13ok.png" alt="2023_return.pdf page 3, line 8 and line 13 outlined" loading="lazy" width="825" height="564"><figcaption>2023_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, original, prepared 2024-04-02. Cited line 8 and line 13.</figcaption></figure>
+      <figure><a class="fig-link" href="assets/maya-2023_return-p3-8ok-13ok.png" target="_blank" rel="noopener noreferrer" title="Open full-size page image"><img src="assets/maya-2023_return-p3-8ok-13ok.png" alt="2023_return.pdf page 3, line 8 and line 13 outlined" loading="lazy" width="825" height="564"></a><figcaption>2023_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, original, prepared 2024-04-02. Cited line 8 and line 13.</figcaption></figure>
     </div>
   </details>
 </li>
@@ -433,7 +443,7 @@ from a born-digital PDF or from OCR.</p>
     <div class="body">
       <p class="mode">Scripted to reproduce: <b>wrong return: the 2022 worksheet</b>. Cites 2022_return.pdf p.3 l.8, 2022_return.pdf p.3 l.13.</p>
       <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 2 lines.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Form.</b> 2022_return.pdf p.3 is Capital Loss Carryover Worksheet.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Tax year.</b> 2022_return.pdf p.3 is from the 2022 return; the question asks about 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2022_return.pdf p.3 is the current version (original, prepared 2023-03-28).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 8 reads “Short-term capital loss carryover for 2023. Line 5 minus line 7”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 8 shows 4,100, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 13 reads “Long-term capital loss carryover for 2023. Line 9 minus line 12”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 13 shows -0-, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Complete.</b> Every line the answer needs is cited exactly once.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give (4,100), the answer given.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Recomputed.</b> Re-running the IRS carryover worksheet on 2023_return.pdf p.2 (lines 7, 15, 16, 21) and 2023_return.pdf p.1 (lines 11, 14) gives 9,400 short-term + 6,000 long-term = (15,400). The answer given is (4,100).</span></li></ul>
-      <figure><img src="assets/maya-2022_return-p3-8x-13x.png" alt="2022_return.pdf page 3, line 8 and line 13 outlined" loading="lazy" width="825" height="564"><figcaption>2022_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2022, original, prepared 2023-03-28. Cited line 8 and line 13.</figcaption></figure>
+      <figure><a class="fig-link" href="assets/maya-2022_return-p3-8x-13x.png" target="_blank" rel="noopener noreferrer" title="Open full-size page image"><img src="assets/maya-2022_return-p3-8x-13x.png" alt="2022_return.pdf page 3, line 8 and line 13 outlined" loading="lazy" width="825" height="564"></a><figcaption>2022_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2022, original, prepared 2023-03-28. Cited line 8 and line 13.</figcaption></figure>
     </div>
   </details>
 </li>
@@ -478,24 +488,24 @@ from a born-digital PDF or from OCR.</p>
     <div class="body">
       <p class="mode">Scripted to reproduce: <b>superseded: the original worksheet, not the amended one</b>. Cites 2023_return.pdf p.3 l.8, 2023_return.pdf p.3 l.13.</p>
       <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 2 lines.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Form.</b> 2023_return.pdf p.3 is Capital Loss Carryover Worksheet.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_return.pdf p.3 is for tax year 2023.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Current version.</b> 2023_return.pdf p.3 (original, prepared 2024-04-10) was replaced by 2023_amended_return.pdf p.3 (amended, prepared 2024-09-12).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 8 reads “Short-term capital loss carryover for 2024. Line 5 minus line 7”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 8 shows -0-, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 13 reads “Long-term capital loss carryover for 2024. Line 9 minus line 12”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 13 shows 20,500, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Complete.</b> Every line the answer needs is cited exactly once.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give (20,500), the answer given.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Recomputed.</b> Re-running the IRS carryover worksheet on 2023_amended_return.pdf p.2 (lines 7, 15, 16, 21) and 2023_return.pdf p.1 (lines 11, 14) gives 0 short-term + 33,800 long-term = (33,800). The answer given is (20,500).</span></li></ul>
-      <figure><img src="assets/daniel-2023_return-p3-8x-13x.png" alt="2023_return.pdf page 3, line 8 and line 13 outlined" loading="lazy" width="825" height="564"><figcaption>2023_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, original, prepared 2024-04-10. Cited line 8 and line 13.</figcaption></figure>
+      <figure><a class="fig-link" href="assets/daniel-2023_return-p3-8x-13x.png" target="_blank" rel="noopener noreferrer" title="Open full-size page image"><img src="assets/daniel-2023_return-p3-8x-13x.png" alt="2023_return.pdf page 3, line 8 and line 13 outlined" loading="lazy" width="825" height="564"></a><figcaption>2023_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, original, prepared 2024-04-10. Cited line 8 and line 13.</figcaption></figure>
     </div>
   </details>
 </li>
-<li class="attempt accept">
+<li class="attempt accept is-returned">
   <details>
     <summary class="rv">
       <span class="n">2</span>
       <span class="ans num">(33,800)</span>
       <span class="chip accept">Passed</span>
       <span class="truth right">right number</span>
-      <span class="why">Every check passed.</span>
+      <span class="why"><span class="ret">Returned</span> Every check passed.</span>
       <span class="chev" aria-hidden="true"></span>
     </summary>
     <div class="body">
       <p class="mode">Scripted to reproduce: <b>correct</b>. Cites 2023_amended_return.pdf p.3 l.8, 2023_amended_return.pdf p.3 l.13.</p>
       <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 2 lines.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Form.</b> 2023_amended_return.pdf p.3 is Capital Loss Carryover Worksheet.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_amended_return.pdf p.3 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_amended_return.pdf p.3 is the current version (amended, prepared 2024-09-12).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 8 reads “Short-term capital loss carryover for 2024. Line 5 minus line 7”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 8 shows -0-, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 13 reads “Long-term capital loss carryover for 2024. Line 9 minus line 12”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 13 shows 33,800, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Complete.</b> Every line the answer needs is cited exactly once.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give (33,800), the answer given.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Recomputed.</b> Re-running the IRS carryover worksheet on 2023_amended_return.pdf p.2 (lines 7, 15, 16, 21) and 2023_return.pdf p.1 (lines 11, 14) gives 0 short-term + 33,800 long-term = (33,800).</span></li></ul>
-      <figure><img src="assets/daniel-2023_amended_return-p3-8ok-13ok.png" alt="2023_amended_return.pdf page 3, line 8 and line 13 outlined" loading="lazy" width="825" height="564"><figcaption>2023_amended_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, amended, prepared 2024-09-12. Cited line 8 and line 13.</figcaption></figure>
+      <figure><a class="fig-link" href="assets/daniel-2023_amended_return-p3-8ok-13ok.png" target="_blank" rel="noopener noreferrer" title="Open full-size page image"><img src="assets/daniel-2023_amended_return-p3-8ok-13ok.png" alt="2023_amended_return.pdf page 3, line 8 and line 13 outlined" loading="lazy" width="825" height="564"></a><figcaption>2023_amended_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, amended, prepared 2024-09-12. Cited line 8 and line 13.</figcaption></figure>
     </div>
   </details>
 </li>
@@ -512,7 +522,7 @@ from a born-digital PDF or from OCR.</p>
     <div class="body">
       <p class="mode">Scripted to reproduce: <b>superseded: the original worksheet, not the amended one</b>. Cites 2023_return.pdf p.3 l.8, 2023_return.pdf p.3 l.13.</p>
       <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 2 lines.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Form.</b> 2023_return.pdf p.3 is Capital Loss Carryover Worksheet.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_return.pdf p.3 is for tax year 2023.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Current version.</b> 2023_return.pdf p.3 (original, prepared 2024-04-10) was replaced by 2023_amended_return.pdf p.3 (amended, prepared 2024-09-12).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 8 reads “Short-term capital loss carryover for 2024. Line 5 minus line 7”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 8 shows -0-, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 13 reads “Long-term capital loss carryover for 2024. Line 9 minus line 12”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 13 shows 20,500, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Complete.</b> Every line the answer needs is cited exactly once.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give (20,500), the answer given.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Recomputed.</b> Re-running the IRS carryover worksheet on 2023_amended_return.pdf p.2 (lines 7, 15, 16, 21) and 2023_return.pdf p.1 (lines 11, 14) gives 0 short-term + 33,800 long-term = (33,800). The answer given is (20,500).</span></li></ul>
-      <figure><img src="assets/daniel-2023_return-p3-8x-13x.png" alt="2023_return.pdf page 3, line 8 and line 13 outlined" loading="lazy" width="825" height="564"><figcaption>2023_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, original, prepared 2024-04-10. Cited line 8 and line 13.</figcaption></figure>
+      <figure><a class="fig-link" href="assets/daniel-2023_return-p3-8x-13x.png" target="_blank" rel="noopener noreferrer" title="Open full-size page image"><img src="assets/daniel-2023_return-p3-8x-13x.png" alt="2023_return.pdf page 3, line 8 and line 13 outlined" loading="lazy" width="825" height="564"></a><figcaption>2023_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, original, prepared 2024-04-10. Cited line 8 and line 13.</figcaption></figure>
     </div>
   </details>
 </li>
@@ -529,7 +539,7 @@ from a born-digital PDF or from OCR.</p>
     <div class="body">
       <p class="mode">Scripted to reproduce: <b>nearby number: the total loss on Schedule D line 16</b>. Cites 2023_amended_return.pdf p.2 l.16.</p>
       <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 1 line.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Form.</b> 2023_amended_return.pdf p.2 is Schedule D (Form 1040); this answer has to come from Capital Loss Carryover Worksheet line 8, Capital Loss Carryover Worksheet line 13.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_amended_return.pdf p.2 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_amended_return.pdf p.2 is the current version (amended, prepared 2024-09-12).</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Line.</b> Line 16 of Schedule D (Form 1040) (“Combine lines 7 and 15”) isn&#x27;t a line this question needs (Capital Loss Carryover Worksheet line 8, Capital Loss Carryover Worksheet line 13).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 16 shows (36,800), as cited.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Complete.</b> The answer needs Capital Loss Carryover Worksheet line 8, Capital Loss Carryover Worksheet line 13, which the citations don&#x27;t reach.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Adds up.</b> The answer adds carryovers, which are printed as positive amounts, but the cited (36,800) is a loss.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Recomputed.</b> Re-running the IRS carryover worksheet on 2023_amended_return.pdf p.2 (lines 7, 15, 16, 21) and 2023_return.pdf p.1 (lines 11, 14) gives 0 short-term + 33,800 long-term = (33,800). The answer given is (36,800).</span></li></ul>
-      <figure><img src="assets/daniel-2023_amended_return-p2-16x.png" alt="2023_amended_return.pdf page 2, line 16 outlined" loading="lazy" width="825" height="513"><figcaption>2023_amended_return.pdf p.2: Schedule D (Form 1040), tax year 2023, amended, prepared 2024-09-12. Cited line 16.</figcaption></figure>
+      <figure><a class="fig-link" href="assets/daniel-2023_amended_return-p2-16x.png" target="_blank" rel="noopener noreferrer" title="Open full-size page image"><img src="assets/daniel-2023_amended_return-p2-16x.png" alt="2023_amended_return.pdf page 2, line 16 outlined" loading="lazy" width="825" height="513"></a><figcaption>2023_amended_return.pdf p.2: Schedule D (Form 1040), tax year 2023, amended, prepared 2024-09-12. Cited line 16.</figcaption></figure>
     </div>
   </details>
 </li>
@@ -546,7 +556,7 @@ from a born-digital PDF or from OCR.</p>
     <div class="body">
       <p class="mode">Scripted to reproduce: <b>correct</b>. Cites 2023_amended_return.pdf p.3 l.8, 2023_amended_return.pdf p.3 l.13.</p>
       <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 2 lines.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Form.</b> 2023_amended_return.pdf p.3 is Capital Loss Carryover Worksheet.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_amended_return.pdf p.3 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_amended_return.pdf p.3 is the current version (amended, prepared 2024-09-12).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 8 reads “Short-term capital loss carryover for 2024. Line 5 minus line 7”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 8 shows -0-, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 13 reads “Long-term capital loss carryover for 2024. Line 9 minus line 12”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 13 shows 33,800, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Complete.</b> Every line the answer needs is cited exactly once.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give (33,800), the answer given.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Recomputed.</b> Re-running the IRS carryover worksheet on 2023_amended_return.pdf p.2 (lines 7, 15, 16, 21) and 2023_return.pdf p.1 (lines 11, 14) gives 0 short-term + 33,800 long-term = (33,800).</span></li></ul>
-      <figure><img src="assets/daniel-2023_amended_return-p3-8ok-13ok.png" alt="2023_amended_return.pdf page 3, line 8 and line 13 outlined" loading="lazy" width="825" height="564"><figcaption>2023_amended_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, amended, prepared 2024-09-12. Cited line 8 and line 13.</figcaption></figure>
+      <figure><a class="fig-link" href="assets/daniel-2023_amended_return-p3-8ok-13ok.png" target="_blank" rel="noopener noreferrer" title="Open full-size page image"><img src="assets/daniel-2023_amended_return-p3-8ok-13ok.png" alt="2023_amended_return.pdf page 3, line 8 and line 13 outlined" loading="lazy" width="825" height="564"></a><figcaption>2023_amended_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, amended, prepared 2024-09-12. Cited line 8 and line 13.</figcaption></figure>
     </div>
   </details>
 </li></ol>
@@ -574,24 +584,24 @@ from a born-digital PDF or from OCR.</p>
     <div class="body">
       <p class="mode">Scripted to reproduce: <b>calculation shortcut: line 16 minus the 3,000 deducted</b>. Cites 2023_return.pdf p.2 l.16, 2023_return.pdf p.2 l.21.</p>
       <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 2 lines.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Form.</b> 2023_return.pdf p.2 is Schedule D (Form 1040); this answer has to come from Capital Loss Carryover Worksheet line 8, Capital Loss Carryover Worksheet line 13.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_return.pdf p.2 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_return.pdf p.2 is the current version (original, prepared 2024-03-15).</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Line.</b> Line 16 of Schedule D (Form 1040) (“Combine lines 7 and 15”) isn&#x27;t a line this question needs (Capital Loss Carryover Worksheet line 8, Capital Loss Carryover Worksheet line 13).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 16 shows (10,000), as cited.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Line.</b> Line 21 of Schedule D (Form 1040) (“If line 16 is a loss: the smaller of that loss or (3,000)”) isn&#x27;t a line this question needs (Capital Loss Carryover Worksheet line 8, Capital Loss Carryover Worksheet line 13).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 21 shows (3,000), as cited.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Complete.</b> The answer needs Capital Loss Carryover Worksheet line 8, Capital Loss Carryover Worksheet line 13, which the citations don&#x27;t reach.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Adds up.</b> The answer adds carryovers, which are printed as positive amounts, but the cited (10,000) and (3,000) are losses.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Recomputed.</b> Re-running the IRS carryover worksheet on 2023_return.pdf p.2 (lines 7, 15, 16, 21) and 2023_return.pdf p.1 (lines 11, 14) gives 1,200 short-term + 8,800 long-term = (10,000). The answer given is (7,000).</span></li></ul>
-      <figure><img src="assets/priya-2023_return-p2-16x-21x.png" alt="2023_return.pdf page 2, line 16 and line 21 outlined" loading="lazy" width="825" height="513"><figcaption>2023_return.pdf p.2: Schedule D (Form 1040), tax year 2023, original, prepared 2024-03-15. Cited line 16 and line 21.</figcaption></figure>
+      <figure><a class="fig-link" href="assets/priya-2023_return-p2-16x-21x.png" target="_blank" rel="noopener noreferrer" title="Open full-size page image"><img src="assets/priya-2023_return-p2-16x-21x.png" alt="2023_return.pdf page 2, line 16 and line 21 outlined" loading="lazy" width="825" height="513"></a><figcaption>2023_return.pdf p.2: Schedule D (Form 1040), tax year 2023, original, prepared 2024-03-15. Cited line 16 and line 21.</figcaption></figure>
     </div>
   </details>
 </li>
-<li class="attempt accept">
+<li class="attempt accept is-returned">
   <details>
     <summary class="rv">
       <span class="n">2</span>
       <span class="ans num">(10,000)</span>
       <span class="chip accept">Passed</span>
       <span class="truth right">right number</span>
-      <span class="why">Every check passed.</span>
+      <span class="why"><span class="ret">Returned</span> Every check passed.</span>
       <span class="chev" aria-hidden="true"></span>
     </summary>
     <div class="body">
       <p class="mode">Scripted to reproduce: <b>correct</b>. Cites 2023_return.pdf p.3 l.8, 2023_return.pdf p.3 l.13.</p>
       <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 2 lines.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Form.</b> 2023_return.pdf p.3 is Capital Loss Carryover Worksheet.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_return.pdf p.3 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_return.pdf p.3 is the current version (original, prepared 2024-03-15).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 8 reads “Short-term capital loss carryover for 2024. Line 5 minus line 7”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 8 shows 1,200, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 13 reads “Long-term capital loss carryover for 2024. Line 9 minus line 12”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 13 shows 8,800, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Complete.</b> Every line the answer needs is cited exactly once.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give (10,000), the answer given.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Recomputed.</b> Re-running the IRS carryover worksheet on 2023_return.pdf p.2 (lines 7, 15, 16, 21) and 2023_return.pdf p.1 (lines 11, 14) gives 1,200 short-term + 8,800 long-term = (10,000).</span></li></ul>
-      <figure><img src="assets/priya-2023_return-p3-8ok-13ok.png" alt="2023_return.pdf page 3, line 8 and line 13 outlined" loading="lazy" width="825" height="564"><figcaption>2023_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, original, prepared 2024-03-15. Cited line 8 and line 13.</figcaption></figure>
+      <figure><a class="fig-link" href="assets/priya-2023_return-p3-8ok-13ok.png" target="_blank" rel="noopener noreferrer" title="Open full-size page image"><img src="assets/priya-2023_return-p3-8ok-13ok.png" alt="2023_return.pdf page 3, line 8 and line 13 outlined" loading="lazy" width="825" height="564"></a><figcaption>2023_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, original, prepared 2024-03-15. Cited line 8 and line 13.</figcaption></figure>
     </div>
   </details>
 </li>
@@ -608,7 +618,7 @@ from a born-digital PDF or from OCR.</p>
     <div class="body">
       <p class="mode">Scripted to reproduce: <b>misread: 8,800 read as 8,300</b>. Cites 2023_return.pdf p.3 l.8, 2023_return.pdf p.3 l.13.</p>
       <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 2 lines.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Form.</b> 2023_return.pdf p.3 is Capital Loss Carryover Worksheet.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_return.pdf p.3 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_return.pdf p.3 is the current version (original, prepared 2024-03-15).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 8 reads “Short-term capital loss carryover for 2024. Line 5 minus line 7”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 8 shows 1,200, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 13 reads “Long-term capital loss carryover for 2024. Line 9 minus line 12”.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Value.</b> Line 13 on 2023_return.pdf p.3 shows 8,800; the model cited 8,300.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Complete.</b> Every line the answer needs is cited exactly once.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give (9,500), the answer given.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Recomputed.</b> Re-running the IRS carryover worksheet on 2023_return.pdf p.2 (lines 7, 15, 16, 21) and 2023_return.pdf p.1 (lines 11, 14) gives 1,200 short-term + 8,800 long-term = (10,000). The answer given is (9,500).</span></li></ul>
-      <figure><img src="assets/priya-2023_return-p3-8ok-13x.png" alt="2023_return.pdf page 3, line 8 and line 13 outlined" loading="lazy" width="825" height="564"><figcaption>2023_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, original, prepared 2024-03-15. Cited line 8 and line 13.</figcaption></figure>
+      <figure><a class="fig-link" href="assets/priya-2023_return-p3-8ok-13x.png" target="_blank" rel="noopener noreferrer" title="Open full-size page image"><img src="assets/priya-2023_return-p3-8ok-13x.png" alt="2023_return.pdf page 3, line 8 and line 13 outlined" loading="lazy" width="825" height="564"></a><figcaption>2023_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, original, prepared 2024-03-15. Cited line 8 and line 13.</figcaption></figure>
     </div>
   </details>
 </li>
@@ -625,7 +635,7 @@ from a born-digital PDF or from OCR.</p>
     <div class="body">
       <p class="mode">Scripted to reproduce: <b>correct</b>. Cites 2023_return.pdf p.3 l.8, 2023_return.pdf p.3 l.13.</p>
       <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 2 lines.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Form.</b> 2023_return.pdf p.3 is Capital Loss Carryover Worksheet.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_return.pdf p.3 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_return.pdf p.3 is the current version (original, prepared 2024-03-15).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 8 reads “Short-term capital loss carryover for 2024. Line 5 minus line 7”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 8 shows 1,200, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 13 reads “Long-term capital loss carryover for 2024. Line 9 minus line 12”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 13 shows 8,800, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Complete.</b> Every line the answer needs is cited exactly once.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give (10,000), the answer given.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Recomputed.</b> Re-running the IRS carryover worksheet on 2023_return.pdf p.2 (lines 7, 15, 16, 21) and 2023_return.pdf p.1 (lines 11, 14) gives 1,200 short-term + 8,800 long-term = (10,000).</span></li></ul>
-      <figure><img src="assets/priya-2023_return-p3-8ok-13ok.png" alt="2023_return.pdf page 3, line 8 and line 13 outlined" loading="lazy" width="825" height="564"><figcaption>2023_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, original, prepared 2024-03-15. Cited line 8 and line 13.</figcaption></figure>
+      <figure><a class="fig-link" href="assets/priya-2023_return-p3-8ok-13ok.png" target="_blank" rel="noopener noreferrer" title="Open full-size page image"><img src="assets/priya-2023_return-p3-8ok-13ok.png" alt="2023_return.pdf page 3, line 8 and line 13 outlined" loading="lazy" width="825" height="564"></a><figcaption>2023_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, original, prepared 2024-03-15. Cited line 8 and line 13.</figcaption></figure>
     </div>
   </details>
 </li>
@@ -642,7 +652,7 @@ from a born-digital PDF or from OCR.</p>
     <div class="body">
       <p class="mode">Scripted to reproduce: <b>calculation shortcut: line 16 minus the 3,000 deducted</b>. Cites 2023_return.pdf p.2 l.16, 2023_return.pdf p.2 l.21.</p>
       <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 2 lines.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Form.</b> 2023_return.pdf p.2 is Schedule D (Form 1040); this answer has to come from Capital Loss Carryover Worksheet line 8, Capital Loss Carryover Worksheet line 13.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_return.pdf p.2 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_return.pdf p.2 is the current version (original, prepared 2024-03-15).</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Line.</b> Line 16 of Schedule D (Form 1040) (“Combine lines 7 and 15”) isn&#x27;t a line this question needs (Capital Loss Carryover Worksheet line 8, Capital Loss Carryover Worksheet line 13).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 16 shows (10,000), as cited.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Line.</b> Line 21 of Schedule D (Form 1040) (“If line 16 is a loss: the smaller of that loss or (3,000)”) isn&#x27;t a line this question needs (Capital Loss Carryover Worksheet line 8, Capital Loss Carryover Worksheet line 13).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 21 shows (3,000), as cited.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Complete.</b> The answer needs Capital Loss Carryover Worksheet line 8, Capital Loss Carryover Worksheet line 13, which the citations don&#x27;t reach.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Adds up.</b> The answer adds carryovers, which are printed as positive amounts, but the cited (10,000) and (3,000) are losses.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Recomputed.</b> Re-running the IRS carryover worksheet on 2023_return.pdf p.2 (lines 7, 15, 16, 21) and 2023_return.pdf p.1 (lines 11, 14) gives 1,200 short-term + 8,800 long-term = (10,000). The answer given is (7,000).</span></li></ul>
-      <figure><img src="assets/priya-2023_return-p2-16x-21x.png" alt="2023_return.pdf page 2, line 16 and line 21 outlined" loading="lazy" width="825" height="513"><figcaption>2023_return.pdf p.2: Schedule D (Form 1040), tax year 2023, original, prepared 2024-03-15. Cited line 16 and line 21.</figcaption></figure>
+      <figure><a class="fig-link" href="assets/priya-2023_return-p2-16x-21x.png" target="_blank" rel="noopener noreferrer" title="Open full-size page image"><img src="assets/priya-2023_return-p2-16x-21x.png" alt="2023_return.pdf page 2, line 16 and line 21 outlined" loading="lazy" width="825" height="513"></a><figcaption>2023_return.pdf p.2: Schedule D (Form 1040), tax year 2023, original, prepared 2024-03-15. Cited line 16 and line 21.</figcaption></figure>
     </div>
   </details>
 </li></ol>
@@ -657,20 +667,20 @@ from a born-digital PDF or from OCR.</p>
   </dl>
   <div class="q-tools"><button class="btn btn-small" type="button" data-toggle-all aria-expanded="false" hidden>Open all attempts</button></div>
   <ol class="attempts">
-<li class="attempt accept">
+<li class="attempt accept is-returned">
   <details>
     <summary class="rv">
       <span class="n">1</span>
       <span class="ans num">182,000</span>
       <span class="chip accept">Passed</span>
       <span class="truth right">right number</span>
-      <span class="why">Every check passed.</span>
+      <span class="why"><span class="ret">Returned</span> Every check passed.</span>
       <span class="chev" aria-hidden="true"></span>
     </summary>
     <div class="body">
       <p class="mode">Scripted to reproduce: <b>correct</b>. Cites 2023_return.pdf p.1 l.11.</p>
       <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 1 line.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Form.</b> 2023_return.pdf p.1 is Form 1040.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_return.pdf p.1 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_return.pdf p.1 is the current version (original, prepared 2024-04-02).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 11 reads “Subtract line 10 from line 9. This is your adjusted gross income”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 11 shows 182,000, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Complete.</b> Every line the answer needs is cited exactly once.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give 182,000, the answer given.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Recomputed.</b> Line 9 minus line 10 on 2023_return.pdf p.1 gives 182,000.</span></li></ul>
-      <figure><img src="assets/maya-2023_return-p1-11ok.png" alt="2023_return.pdf page 1, line 11 outlined" loading="lazy" width="825" height="541"><figcaption>2023_return.pdf p.1: Form 1040, tax year 2023, original, prepared 2024-04-02. Cited line 11.</figcaption></figure>
+      <figure><a class="fig-link" href="assets/maya-2023_return-p1-11ok.png" target="_blank" rel="noopener noreferrer" title="Open full-size page image"><img src="assets/maya-2023_return-p1-11ok.png" alt="2023_return.pdf page 1, line 11 outlined" loading="lazy" width="825" height="541"></a><figcaption>2023_return.pdf p.1: Form 1040, tax year 2023, original, prepared 2024-04-02. Cited line 11.</figcaption></figure>
     </div>
   </details>
 </li>
@@ -687,7 +697,7 @@ from a born-digital PDF or from OCR.</p>
     <div class="body">
       <p class="mode">Scripted to reproduce: <b>correct</b>. Cites 2023_return.pdf p.1 l.11.</p>
       <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 1 line.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Form.</b> 2023_return.pdf p.1 is Form 1040.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_return.pdf p.1 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_return.pdf p.1 is the current version (original, prepared 2024-04-02).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 11 reads “Subtract line 10 from line 9. This is your adjusted gross income”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 11 shows 182,000, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Complete.</b> Every line the answer needs is cited exactly once.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give 182,000, the answer given.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Recomputed.</b> Line 9 minus line 10 on 2023_return.pdf p.1 gives 182,000.</span></li></ul>
-      <figure><img src="assets/maya-2023_return-p1-11ok.png" alt="2023_return.pdf page 1, line 11 outlined" loading="lazy" width="825" height="541"><figcaption>2023_return.pdf p.1: Form 1040, tax year 2023, original, prepared 2024-04-02. Cited line 11.</figcaption></figure>
+      <figure><a class="fig-link" href="assets/maya-2023_return-p1-11ok.png" target="_blank" rel="noopener noreferrer" title="Open full-size page image"><img src="assets/maya-2023_return-p1-11ok.png" alt="2023_return.pdf page 1, line 11 outlined" loading="lazy" width="825" height="541"></a><figcaption>2023_return.pdf p.1: Form 1040, tax year 2023, original, prepared 2024-04-02. Cited line 11.</figcaption></figure>
     </div>
   </details>
 </li>
@@ -704,7 +714,7 @@ from a born-digital PDF or from OCR.</p>
     <div class="body">
       <p class="mode">Scripted to reproduce: <b>nearby number: total income on line 9</b>. Cites 2023_return.pdf p.1 l.9.</p>
       <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 1 line.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Form.</b> 2023_return.pdf p.1 is Form 1040.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_return.pdf p.1 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_return.pdf p.1 is the current version (original, prepared 2024-04-02).</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Line.</b> Line 9 of Form 1040 (“Add lines 1z through 8. This is your total income”) isn&#x27;t a line this question needs (Form 1040 line 11).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 9 shows 185,850, as cited.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Complete.</b> The answer needs Form 1040 line 11, which the citations don&#x27;t reach.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give 185,850, the answer given.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Recomputed.</b> Line 9 minus line 10 on 2023_return.pdf p.1 gives 182,000. The answer given is 185,850.</span></li></ul>
-      <figure><img src="assets/maya-2023_return-p1-9x.png" alt="2023_return.pdf page 1, line 9 outlined" loading="lazy" width="825" height="541"><figcaption>2023_return.pdf p.1: Form 1040, tax year 2023, original, prepared 2024-04-02. Cited line 9.</figcaption></figure>
+      <figure><a class="fig-link" href="assets/maya-2023_return-p1-9x.png" target="_blank" rel="noopener noreferrer" title="Open full-size page image"><img src="assets/maya-2023_return-p1-9x.png" alt="2023_return.pdf page 1, line 9 outlined" loading="lazy" width="825" height="541"></a><figcaption>2023_return.pdf p.1: Form 1040, tax year 2023, original, prepared 2024-04-02. Cited line 9.</figcaption></figure>
     </div>
   </details>
 </li>
@@ -721,7 +731,7 @@ from a born-digital PDF or from OCR.</p>
     <div class="body">
       <p class="mode">Scripted to reproduce: <b>correct</b>. Cites 2023_return.pdf p.1 l.11.</p>
       <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 1 line.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Form.</b> 2023_return.pdf p.1 is Form 1040.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_return.pdf p.1 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_return.pdf p.1 is the current version (original, prepared 2024-04-02).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 11 reads “Subtract line 10 from line 9. This is your adjusted gross income”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 11 shows 182,000, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Complete.</b> Every line the answer needs is cited exactly once.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give 182,000, the answer given.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Recomputed.</b> Line 9 minus line 10 on 2023_return.pdf p.1 gives 182,000.</span></li></ul>
-      <figure><img src="assets/maya-2023_return-p1-11ok.png" alt="2023_return.pdf page 1, line 11 outlined" loading="lazy" width="825" height="541"><figcaption>2023_return.pdf p.1: Form 1040, tax year 2023, original, prepared 2024-04-02. Cited line 11.</figcaption></figure>
+      <figure><a class="fig-link" href="assets/maya-2023_return-p1-11ok.png" target="_blank" rel="noopener noreferrer" title="Open full-size page image"><img src="assets/maya-2023_return-p1-11ok.png" alt="2023_return.pdf page 1, line 11 outlined" loading="lazy" width="825" height="541"></a><figcaption>2023_return.pdf p.1: Form 1040, tax year 2023, original, prepared 2024-04-02. Cited line 11.</figcaption></figure>
     </div>
   </details>
 </li>
@@ -738,7 +748,7 @@ from a born-digital PDF or from OCR.</p>
     <div class="body">
       <p class="mode">Scripted to reproduce: <b>wrong return: the 2022 Form 1040</b>. Cites 2022_return.pdf p.1 l.11.</p>
       <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 1 line.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Form.</b> 2022_return.pdf p.1 is Form 1040.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Tax year.</b> 2022_return.pdf p.1 is from the 2022 return; the question asks about 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2022_return.pdf p.1 is the current version (original, prepared 2023-03-28).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Line.</b> Line 11 reads “Subtract line 10 from line 9. This is your adjusted gross income”.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 11 shows 171,400, as cited.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Complete.</b> Every line the answer needs is cited exactly once.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give 171,400, the answer given.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Recomputed.</b> Line 9 minus line 10 on 2023_return.pdf p.1 gives 182,000. The answer given is 171,400.</span></li></ul>
-      <figure><img src="assets/maya-2022_return-p1-11x.png" alt="2022_return.pdf page 1, line 11 outlined" loading="lazy" width="825" height="541"><figcaption>2022_return.pdf p.1: Form 1040, tax year 2022, original, prepared 2023-03-28. Cited line 11.</figcaption></figure>
+      <figure><a class="fig-link" href="assets/maya-2022_return-p1-11x.png" target="_blank" rel="noopener noreferrer" title="Open full-size page image"><img src="assets/maya-2022_return-p1-11x.png" alt="2022_return.pdf page 1, line 11 outlined" loading="lazy" width="825" height="541"></a><figcaption>2022_return.pdf p.1: Form 1040, tax year 2022, original, prepared 2023-03-28. Cited line 11.</figcaption></figure>
     </div>
   </details>
 </li></ol>
@@ -766,7 +776,7 @@ from a born-digital PDF or from OCR.</p>
     <div class="body">
       <p class="mode">Scripted to reproduce: <b>nearby number: worksheet line 1, also labelled taxable income</b>. Cites 2023_return.pdf p.3 l.1.</p>
       <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 1 line.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Form.</b> 2023_return.pdf p.3 is Capital Loss Carryover Worksheet; this answer has to come from Form 1040 line 15.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_return.pdf p.3 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_return.pdf p.3 is the current version (original, prepared 2024-03-15).</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Line.</b> Line 1 of Capital Loss Carryover Worksheet (“Taxable income from Form 1040, line 15 (in parentheses if it would be a loss)”) isn&#x27;t a line this question needs (Form 1040 line 15).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 1 shows (4,650), as cited.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Complete.</b> The answer needs Form 1040 line 15, which the citations don&#x27;t reach.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give (4,650), the answer given.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Recomputed.</b> Line 11 minus line 14 on 2023_return.pdf p.1, floored at zero, gives -0-. The answer given is (4,650).</span></li></ul>
-      <figure><img src="assets/priya-2023_return-p3-1x.png" alt="2023_return.pdf page 3, line 1 outlined" loading="lazy" width="825" height="564"><figcaption>2023_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, original, prepared 2024-03-15. Cited line 1.</figcaption></figure>
+      <figure><a class="fig-link" href="assets/priya-2023_return-p3-1x.png" target="_blank" rel="noopener noreferrer" title="Open full-size page image"><img src="assets/priya-2023_return-p3-1x.png" alt="2023_return.pdf page 3, line 1 outlined" loading="lazy" width="825" height="564"></a><figcaption>2023_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, original, prepared 2024-03-15. Cited line 1.</figcaption></figure>
     </div>
   </details>
 </li>
@@ -800,7 +810,7 @@ from a born-digital PDF or from OCR.</p>
     <div class="body">
       <p class="mode">Scripted to reproduce: <b>nearby number: worksheet line 1, also labelled taxable income</b>. Cites 2023_return.pdf p.3 l.1.</p>
       <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 1 line.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Form.</b> 2023_return.pdf p.3 is Capital Loss Carryover Worksheet; this answer has to come from Form 1040 line 15.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_return.pdf p.3 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_return.pdf p.3 is the current version (original, prepared 2024-03-15).</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Line.</b> Line 1 of Capital Loss Carryover Worksheet (“Taxable income from Form 1040, line 15 (in parentheses if it would be a loss)”) isn&#x27;t a line this question needs (Form 1040 line 15).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 1 shows (4,650), as cited.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Complete.</b> The answer needs Form 1040 line 15, which the citations don&#x27;t reach.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give (4,650), the answer given.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Recomputed.</b> Line 11 minus line 14 on 2023_return.pdf p.1, floored at zero, gives -0-. The answer given is (4,650).</span></li></ul>
-      <figure><img src="assets/priya-2023_return-p3-1x.png" alt="2023_return.pdf page 3, line 1 outlined" loading="lazy" width="825" height="564"><figcaption>2023_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, original, prepared 2024-03-15. Cited line 1.</figcaption></figure>
+      <figure><a class="fig-link" href="assets/priya-2023_return-p3-1x.png" target="_blank" rel="noopener noreferrer" title="Open full-size page image"><img src="assets/priya-2023_return-p3-1x.png" alt="2023_return.pdf page 3, line 1 outlined" loading="lazy" width="825" height="564"></a><figcaption>2023_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, original, prepared 2024-03-15. Cited line 1.</figcaption></figure>
     </div>
   </details>
 </li>
@@ -834,7 +844,7 @@ from a born-digital PDF or from OCR.</p>
     <div class="body">
       <p class="mode">Scripted to reproduce: <b>nearby number: worksheet line 1, also labelled taxable income</b>. Cites 2023_return.pdf p.3 l.1.</p>
       <ul class="checklist"><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Grounded.</b> Cites 1 line.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Form.</b> 2023_return.pdf p.3 is Capital Loss Carryover Worksheet; this answer has to come from Form 1040 line 15.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Tax year.</b> 2023_return.pdf p.3 is for tax year 2023.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Current version.</b> 2023_return.pdf p.3 is the current version (original, prepared 2024-03-15).</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Line.</b> Line 1 of Capital Loss Carryover Worksheet (“Taxable income from Form 1040, line 15 (in parentheses if it would be a loss)”) isn&#x27;t a line this question needs (Form 1040 line 15).</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Value.</b> Line 1 shows (4,650), as cited.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Complete.</b> The answer needs Form 1040 line 15, which the citations don&#x27;t reach.</span></li><li class="ok"><span class="mark" aria-hidden="true">✓</span><span><b>Adds up.</b> The cited values give (4,650), the answer given.</span></li><li class="x"><span class="mark" aria-hidden="true">✗</span><span><b>Recomputed.</b> Line 11 minus line 14 on 2023_return.pdf p.1, floored at zero, gives -0-. The answer given is (4,650).</span></li></ul>
-      <figure><img src="assets/priya-2023_return-p3-1x.png" alt="2023_return.pdf page 3, line 1 outlined" loading="lazy" width="825" height="564"><figcaption>2023_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, original, prepared 2024-03-15. Cited line 1.</figcaption></figure>
+      <figure><a class="fig-link" href="assets/priya-2023_return-p3-1x.png" target="_blank" rel="noopener noreferrer" title="Open full-size page image"><img src="assets/priya-2023_return-p3-1x.png" alt="2023_return.pdf page 3, line 1 outlined" loading="lazy" width="825" height="564"></a><figcaption>2023_return.pdf p.3: Capital Loss Carryover Worksheet, tax year 2023, original, prepared 2024-03-15. Cited line 1.</figcaption></figure>
     </div>
   </details>
 </li></ol>
@@ -918,17 +928,23 @@ Every client, number and document here is synthetic. Not tax advice.</footer>
     sync();
   }
 
-  // Where CSS scroll timelines are missing, fade pieces in and out with an observer instead.
-  // Pieces start visible; only ones already off screen are faded, so nothing waits on this to appear.
+  // Where CSS scroll timelines are missing, reveal pieces with an observer instead, once each.
+  // Only pieces below the fold start hidden, so nothing on screen flashes; once revealed, a piece stays.
   if (!(window.CSS && CSS.supports('animation-timeline: view()')) && 'IntersectionObserver' in window) {
     root.classList.add('io-reveal');
     const io = new IntersectionObserver((entries) => {
       for (const en of entries) {
-        en.target.classList.toggle('is-out', !en.isIntersecting);
-        en.target.classList.toggle('is-above', !en.isIntersecting && en.boundingClientRect.top < 0);
+        if (!en.isIntersecting) continue;
+        en.target.classList.remove('is-out');
+        io.unobserve(en.target);
       }
-    }, { rootMargin: '-3% 0px -3% 0px' });
-    document.querySelectorAll('.rv').forEach((el) => io.observe(el));
+    }, { rootMargin: '0px 0px -3% 0px' });
+    const fold = window.innerHeight;
+    document.querySelectorAll('.rv').forEach((el) => {
+      if (el.getBoundingClientRect().top <= fold) return;
+      el.classList.add('is-out');
+      io.observe(el);
+    });
   }
 
   // The water: dim caustic light on matte black, drawn at half resolution.

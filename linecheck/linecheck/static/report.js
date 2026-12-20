@@ -50,17 +50,23 @@
     sync();
   }
 
-  // Where CSS scroll timelines are missing, fade pieces in and out with an observer instead.
-  // Pieces start visible; only ones already off screen are faded, so nothing waits on this to appear.
+  // Where CSS scroll timelines are missing, reveal pieces with an observer instead, once each.
+  // Only pieces below the fold start hidden, so nothing on screen flashes; once revealed, a piece stays.
   if (!(window.CSS && CSS.supports('animation-timeline: view()')) && 'IntersectionObserver' in window) {
     root.classList.add('io-reveal');
     const io = new IntersectionObserver((entries) => {
       for (const en of entries) {
-        en.target.classList.toggle('is-out', !en.isIntersecting);
-        en.target.classList.toggle('is-above', !en.isIntersecting && en.boundingClientRect.top < 0);
+        if (!en.isIntersecting) continue;
+        en.target.classList.remove('is-out');
+        io.unobserve(en.target);
       }
-    }, { rootMargin: '-3% 0px -3% 0px' });
-    document.querySelectorAll('.rv').forEach((el) => io.observe(el));
+    }, { rootMargin: '0px 0px -3% 0px' });
+    const fold = window.innerHeight;
+    document.querySelectorAll('.rv').forEach((el) => {
+      if (el.getBoundingClientRect().top <= fold) return;
+      el.classList.add('is-out');
+      io.observe(el);
+    });
   }
 
   // The water: dim caustic light on matte black, drawn at half resolution.
