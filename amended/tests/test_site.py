@@ -34,16 +34,20 @@ def test_there_are_two_quotes_for_each_policy():
     assert [(n, s) for n, s, *_ in spreads()] == [("8f", "old"), ("8f", "new"), ("10a", "old"), ("10a", "new")]
 
 
+def shown(what: str, name: str) -> str:
+    return re.search(rf'<dd data-{what}="{name}">(.*?)</dd>', PAGE)[1]
+
+
 def test_scores_in_the_text():
-    found = {name: f"{r['score']['found']} of {len(r['score']['claims'])}" for name, r in REPORTS.items()}
-    row = re.search(r"that Amended found</th><td>(.*?)</td><td>(.*?)</td>", PAGE)
-    assert [row[1], row[2]] == [found["8f"], found["10a"]]
+    for name, report in REPORTS.items():
+        assert shown("found", name) == f"{report['score']['found']} of {len(report['score']['claims'])}"
+        assert shown("mistakes", name) == str(len(report["mistakes"]))
     assert f"{sum(len(r['score']['claims']) for r in REPORTS.values())} claims a program can check" in PAGE
 
 
 def test_hand_checked_total_matches_the_report():
     counts = REPORTS["8f"]["counts"]
-    assert f"<td>139 of {counts['changed'] + counts['reworded']}</td>" in PAGE
+    assert shown("pairs", "8f") == f"139 of {counts['changed'] + counts['reworded']}"
 
 
 def test_every_adult_visit_limit_is_thirty():
@@ -54,4 +58,4 @@ def test_every_adult_visit_limit_is_thirty():
 def test_page_is_self_contained():
     loaded = re.findall(r'(?:src|href)="([^"]+)"', re.sub(r"<a [^>]+>", "", PAGE)) + re.findall(r"url\(([^)]+)\)", PAGE)
     assert not [u for u in loaded if u.startswith(("http", "//"))]
-    assert all((HERE / u).exists() for u in loaded if not u.startswith(("data:", "#")))
+    assert all((HERE / u).exists() for u in loaded if not u.startswith(("data:", "#", "%23")))

@@ -83,4 +83,4 @@ python build_site.py --check
 
 The tests on the real PDFs are skipped until `fetch.py` has run. `build_site.py` writes the data behind `index.html`, and `--check` fails if it is out of date.
 
-Built by Aashwat Singh with Claude Code. Not affiliated with NC Medicaid or any payor or vendor. Not billing or legal advice. Fonts are Atkinson Hyperlegible Next and Mono, under the SIL Open Font License (`assets/fonts/`).
+Built by Aashwat Singh with Claude Code. Not affiliated with NC Medicaid or any payor or vendor. Not billing or legal advice. Fonts are Newsreader and IBM Plex Mono, under the SIL Open Font License (`assets/fonts/`).

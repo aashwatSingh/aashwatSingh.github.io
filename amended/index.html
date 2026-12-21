@@ -11,229 +11,337 @@
 <meta property="og:url" content="https://aashwatsingh.github.io/amended/">
 <meta property="og:image" content="https://aashwatsingh.github.io/amended/assets/social/preview.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f3a3bd' d='M0 0h16v32H0z'/%3E%3Cpath fill='%238fc5f0' d='M16 0h16v32H16z'/%3E%3C/svg%3E">
-<link rel="preload" href="assets/fonts/next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3CclipPath id='c'%3E%3Crect width='32' height='32' rx='7'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23c)'%3E%3Cpath fill='%23fda5c3' d='M0 0h16v32H0z'/%3E%3Cpath fill='%2389c4f4' d='M16 0h16v32H16z'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/newsreader-roman.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face { font-family: "Atkinson Next"; src: url(assets/fonts/next.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
-@font-face { font-family: "Atkinson Mono"; src: url(assets/fonts/mono.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url(assets/fonts/newsreader-roman.woff2) format("woff2"); font-weight: 300 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url(assets/fonts/newsreader-italic.woff2) format("woff2"); font-weight: 300 600; font-style: italic; font-display: swap; }
+@font-face { font-family: "Plex Mono"; src: url(assets/fonts/plex-mono-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Plex Mono"; src: url(assets/fonts/plex-mono-500.woff2) format("woff2"); font-weight: 500; font-display: swap; }
 
 /* Pink is always the older edition and blue is always the newer one. Nothing else uses either. */
 :root {
   color-scheme: light;
+  --bg: #fff;
+  --surface: oklch(1 0 0 / 0.9);
   --ink: oklch(0.2 0.018 300);
-  --ink-2: oklch(0.41 0.02 300);
-  --line: oklch(0.87 0.006 300);
-  --wash: oklch(0.965 0.003 300);
+  --ink-2: oklch(0.36 0.02 300);
+  --muted: oklch(0.46 0.018 300);
+  --line: oklch(0.84 0.008 300);
+  --line-soft: oklch(0.84 0.008 300 / 0.65);
+  --wash: oklch(0.2 0.018 300 / 0.045);
+  --grey: oklch(0.925 0.005 300);
   --old: oklch(0.82 0.105 358);
   --old-soft: oklch(0.955 0.024 358);
-  --old-mark: oklch(0.84 0.095 358);
+  --old-mark: oklch(0.85 0.09 358);
   --old-ink: oklch(0.4 0.13 358);
   --new: oklch(0.8 0.092 242);
   --new-soft: oklch(0.955 0.021 242);
-  --new-mark: oklch(0.83 0.08 242);
+  --new-mark: oklch(0.84 0.075 242);
   --new-ink: oklch(0.38 0.1 250);
-  --sans: "Atkinson Next", "Atkinson Hyperlegible Next", Verdana, sans-serif;
-  --mono: "Atkinson Mono", ui-monospace, Menlo, Consolas, monospace;
-  --edge: clamp(1.1rem, 4vw, 3.5rem);
-  --wide: 78rem;
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --mono: "Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --z-water: 0; --z-content: 1; --z-bar: 10; --z-skip: 20;
+  interpolate-size: allow-keywords;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: #fff; color: var(--ink); font: 400 1.0625rem/1.55 var(--sans); }
-h1, h2, h3, p, ul, dl, figure, blockquote { margin: 0; }
-h1, h2, h3 { text-wrap: balance; line-height: 1.08; letter-spacing: -0.022em; font-weight: 700; }
-p { text-wrap: pretty; }
-a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
-a:hover { text-decoration-thickness: 2px; }
+html { background: var(--bg); scroll-padding-top: 5.5rem; -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--ink); font: 400 1.0938rem/1.6 var(--serif); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+canvas.water { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: var(--z-water); pointer-events: none; opacity: 0; transition: opacity 1.8s var(--ease); }
+canvas.water.is-live { opacity: 1; }
+main { position: relative; z-index: var(--z-content); max-width: 57rem; margin: 0 auto; padding: 0 1.5rem 6rem; }
+a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; text-decoration-color: oklch(0.2 0.018 300 / 0.4); overflow-wrap: anywhere; transition: text-decoration-color 0.45s var(--ease); }
+a:hover { text-decoration-color: currentColor; }
 button, input { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-.in { max-width: calc(var(--wide) + 2 * var(--edge)); margin-inline: auto; padding-inline: var(--edge); }
-.cite { font-family: var(--mono); font-size: 0.875em; overflow-wrap: anywhere; }
-.skip { position: absolute; left: -99rem; }
-.skip:focus { left: 1rem; top: 1rem; background: #fff; padding: 0.5rem 1rem; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.skip { position: fixed; left: 1rem; top: -4rem; z-index: var(--z-skip); padding: 0.7rem 1rem; border-radius: 999px; background: var(--ink); color: #fff; text-decoration: none; }
+.skip:focus { top: 1rem; }
 
-/* Top */
-.bar { display: flex; justify-content: space-between; gap: 1rem; padding-block: 1.1rem; }
-.bar strong { font-weight: 800; letter-spacing: -0.02em; font-size: 1.2rem; }
-.bar nav { display: flex; gap: 1.4rem; }
-.top { padding-block: clamp(1.6rem, 5vw, 3.6rem) clamp(1.8rem, 4vw, 3rem); }
-h1 { font-size: clamp(2.45rem, 6.4vw, 5rem); max-width: 23ch; line-height: 1; letter-spacing: -0.034em; font-weight: 800; }
-.lead { margin-top: clamp(1.1rem, 2.4vw, 1.8rem); max-width: 60ch; font-size: clamp(1.1rem, 1.6vw, 1.3rem); line-height: 1.5; }
+/* The bar: fades out while you scroll down, back in when you scroll up. */
+.bar { position: fixed; top: 1rem; left: 50%; translate: -50% 0; z-index: var(--z-bar); max-width: calc(100% - 1.5rem);
+  transition: opacity 0.6s var(--ease), translate 0.6s var(--ease), visibility 0s linear 0s; }
+.bar.is-hidden { opacity: 0; translate: -50% -0.9rem; visibility: hidden; transition: opacity 0.45s var(--ease), translate 0.45s var(--ease), visibility 0s linear 0.45s; }
+.bar nav { display: flex; align-items: center; gap: 0.15rem; padding: 0.35rem 0.35rem 0.35rem 1.15rem; border: 1px solid var(--line); border-radius: 999px;
+  background: oklch(1 0 0 / 0.82); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.wordmark { font: italic 500 1.15rem/1 var(--serif); letter-spacing: -0.01em; text-decoration: none; margin-right: 0.55rem; white-space: nowrap; }
+.nav-link { position: relative; font: 400 1rem/1 var(--serif); color: var(--muted); text-decoration: none; padding: 0.62rem 0.8rem; border-radius: 999px; white-space: nowrap; transition: color 0.5s var(--ease), background-color 0.5s var(--ease); }
+.nav-link::after { content: ""; position: absolute; left: 50%; bottom: 0.2rem; width: 10px; height: 3px; margin-left: -5px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--old) 50%, var(--new) 50%); opacity: 0; scale: 0.4 1; transition: opacity 0.5s var(--ease), scale 0.5s var(--ease); }
+.nav-link:hover { color: var(--ink); background: var(--wash); }
+.nav-link[aria-current="true"] { color: var(--ink); }
+.nav-link[aria-current="true"]::after { opacity: 1; scale: 1; }
+.bar .btn { margin-left: 0.35rem; }
 
-.pick { border: 0; padding: 0; margin: clamp(1.6rem, 3vw, 2.4rem) 0 0; min-width: 0; }
-.pick legend { padding: 0; margin-bottom: 0.55rem; color: var(--ink-2); }
-.pick div { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.btn { display: inline-flex; align-items: center; gap: 0.5em; padding: 0.82em 1.4em; border-radius: 999px; border: 1px solid oklch(0.66 0.012 300); background: #fff; color: var(--ink);
+  font: 500 1.03rem/1 var(--serif); text-decoration: none; cursor: pointer; white-space: nowrap;
+  transition: background-color 0.5s var(--ease), border-color 0.5s var(--ease), color 0.5s var(--ease), scale 0.5s var(--ease); }
+.btn:hover { border-color: var(--ink); background: var(--grey); }
+.btn:active { scale: 0.97; transition-duration: 0.15s; }
+.btn .arrow { display: inline-block; transition: translate 0.6s var(--ease); }
+.btn:hover .arrow { translate: 0.18em 0; }
+.btn-primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+.btn-primary:hover { background: oklch(0.33 0.02 300); }
+.btn[hidden] { display: none; }
+.btn-small { padding: 0.62em 1.05em; font-size: 0.97rem; }
+
+/* Hero */
+.hero { padding: 7.5rem 0 1rem; }
+.byline { font-style: italic; color: var(--muted); font-size: 1.1rem; margin: 0 0 1.1rem; }
+h1 { font: 300 clamp(3.5rem, 11vw, 6rem)/0.95 var(--serif); letter-spacing: -0.025em; margin: 0 0 1.8rem; }
+.lede { font-size: clamp(1.22rem, 2.2vw, 1.48rem); line-height: 1.48; color: var(--ink-2); max-width: 29em; margin: 0 0 2.2rem; text-wrap: pretty; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+.case { margin-top: 3.4rem; }
+.pick { border: 0; padding: 0; margin: 0 0 1rem; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.1rem; }
+.pick legend { float: left; padding: 0; font-style: italic; color: var(--ink-2); }
+.pick div { display: inline-flex; padding: 0.25rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; }
 .pick label { position: relative; cursor: pointer; }
 .pick input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-.pick span { display: block; padding: 0.62rem 1.05rem; border: 1.5px solid var(--ink); border-radius: 8px; line-height: 1.3; transition: background-color 0.18s, color 0.18s; }
-.pick small { display: block; font-size: 0.875rem; color: var(--ink-2); transition: color 0.18s; }
-.pick input:hover + span { background: var(--wash); }
+.pick span { display: block; padding: 0.55rem 1rem; border-radius: 999px; font: 500 1rem/1 var(--serif); white-space: nowrap; transition: background-color 0.4s var(--ease), color 0.4s var(--ease); }
+.pick input:hover + span { background: var(--grey); }
 .pick input:checked + span { background: var(--ink); color: #fff; }
-.pick input:checked + span small { color: oklch(0.88 0.01 300); }
-.pick input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; }
+.pick input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 3px; }
 
-/* The two editions, side by side */
-.spread { display: grid; grid-template-columns: 1fr 1fr; }
-.leaf { padding-block: clamp(1.6rem, 3.4vw, 3rem) clamp(1.9rem, 4vw, 3.6rem); padding-inline: clamp(1.1rem, 3vw, 2.6rem); }
-.leaf.old { background: var(--old); padding-left: max(var(--edge), calc((100vw - var(--wide)) / 2)); }
-.leaf.new { background: var(--new); padding-right: max(var(--edge), calc((100vw - var(--wide)) / 2)); }
-.leaf h2 { font-size: 1.0625rem; letter-spacing: 0; line-height: 1.4; }
-.leaf h2 + p { font-size: 0.9375rem; }
-.leaf blockquote { margin-top: 1.3rem; font-size: clamp(1.2rem, 2.15vw, 1.8rem); line-height: 1.34; letter-spacing: -0.012em; max-width: 27em; text-wrap: pretty; }
-.leaf blockquote + blockquote { margin-top: 1em; }
-.leaf mark { color: inherit; font-weight: 700; background: linear-gradient(#fff, #fff) no-repeat 0 100% / 100% 100%; padding: 0.02em 0.16em; margin-inline: -0.06em; border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-.upshot { padding-top: 1.5rem; }
-.upshot p { max-width: 68ch; font-size: 1.125rem; }
+.spread { display: grid; grid-template-columns: 1fr 1fr; border-radius: 16px; overflow: hidden; }
+.leaf { padding: 1.7rem 1.9rem 2.1rem; }
+.leaf.old { background: var(--old); }
+.leaf.new { background: var(--new); }
+.leaf h2 { font: italic 400 1.4rem/1.2 var(--serif); letter-spacing: 0; margin: 0 0 0.3rem; }
+.leaf h2 + p { font: 400 0.85rem/1.4 var(--mono); margin: 0 0 1.2rem; }
+.leaf blockquote { margin: 0; font-size: clamp(1.2rem, 2.1vw, 1.4rem); line-height: 1.45; text-wrap: pretty; }
+.leaf mark { color: inherit; font-weight: 600; background: linear-gradient(#fff, #fff) no-repeat 0 100% / 100% 100%; padding: 0.02em 0.2em; margin-inline: -0.05em; border-radius: 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.upshot { margin-top: 1.2rem; }
 [data-only] { display: none; }
 [data-policy="8f"] [data-only="8f"], [data-policy="10a"] [data-only="10a"] { display: revert; }
 [data-policy="8f"] .spread[data-only="8f"], [data-policy="10a"] .spread[data-only="10a"] { display: grid; }
-@media (prefers-reduced-motion: no-preference) {
-  .spread mark { animation: ink 0.7s var(--ease) 0.25s backwards; }
-  .leaf.new mark { animation-delay: 0.55s; }
-  @keyframes ink { from { background-size: 0 100%; } }
-}
 
 /* Sections */
-section { padding-top: clamp(3.4rem, 7.5vw, 6.2rem); }
-section > .in > h2 { font-size: clamp(1.7rem, 3.2vw, 2.5rem); }
-.say { margin-top: 0.8rem; max-width: 68ch; }
-.say + .say { margin-top: 0.6rem; }
-.quiet { color: var(--ink-2); }
+section { padding: 4.75rem 0 1rem; }
+section + section { border-top: 1px solid var(--line); margin-top: 3rem; }
+.case + section, .hero + section { padding-top: 3.6rem; }
+h2 { font: 400 clamp(1.95rem, 3.6vw, 2.65rem)/1.1 var(--serif); letter-spacing: -0.015em; margin: 0 0 1.2rem; text-wrap: balance; }
+p { margin: 0 0 1.1rem; max-width: 66ch; text-wrap: pretty; }
+.note { font-style: italic; color: var(--ink-2); }
+.num { font-family: var(--mono); font-size: 0.9em; }
 
-/* Checklist */
-.checks { list-style: none; padding: 0; margin-top: 1.7rem; border-top: 1.5px solid var(--ink); }
-.checks > li { border-bottom: 1px solid var(--line); }
-.checks summary { display: grid; grid-template-columns: 7.2rem minmax(0, 1.15fr) minmax(0, 1fr) 1.2rem; gap: 0.3rem 1.4rem; align-items: baseline; padding: 0.95rem 0; cursor: pointer; list-style: none; }
-.checks summary::-webkit-details-marker { display: none; }
-.checks summary:hover .ask { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
-.checks .ask { font-weight: 600; }
-.checks .what { color: var(--ink-2); }
-.checks summary::after { content: ""; width: 0.55rem; height: 0.55rem; border: solid var(--ink); border-width: 0 2px 2px 0; transform: translateY(-0.15rem) rotate(45deg); transition: transform 0.25s var(--ease); justify-self: end; margin-right: 0.15rem; }
-.checks details[open] summary::after { transform: translateY(0.1rem) rotate(225deg); }
-.verdict { display: inline-block; justify-self: start; padding: 0.1rem 0.55rem; border-radius: 5px; border: 1.5px solid transparent; font-weight: 700; font-size: 0.9375rem; line-height: 1.45; white-space: nowrap; }
-.verdict.edit { background: var(--ink); color: #fff; border-color: var(--ink); }
-.verdict.gone { border-color: var(--ink); }
-.verdict.read { background: oklch(0.91 0.006 300); }
-.verdict.moved, .verdict.holds { padding-inline: 0; font-weight: 500; color: var(--ink-2); }
-.open { padding: 0.2rem 0 1.6rem; }
+.panel { margin: 1.9rem 0 2rem; padding: 2rem 2.1rem 0.9rem; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.panel > h3 { font: italic 400 clamp(1.3rem, 2.4vw, 1.55rem)/1.3 var(--serif); margin: 0 0 1.3rem; }
+.pid { font: 400 0.85rem/1 var(--mono); letter-spacing: 0.02em; color: var(--muted); margin: 0 0 1rem; }
+.facts { margin: 0 0 1rem; }
+.facts div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding: 0.7rem 0; border-top: 1px solid var(--line-soft); }
+.facts dt { font-style: italic; color: var(--muted); }
+.facts dd { margin: 0; }
+.dot { display: inline-block; width: 0.68em; height: 0.68em; border-radius: 3px; margin-right: 0.5em; }
+.dot.old { background: var(--old); } .dot.new { background: var(--new); }
+.tools { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.6rem; margin: 0.4rem 0 0.9rem; }
+
+/* Rows that unfold */
+.rows { list-style: none; margin: 0 -1rem; padding: 0; }
+.rows > li { border-top: 1px solid var(--line-soft); }
+.rows summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 2.2rem 6.7rem minmax(0, 1.25fr) minmax(0, 1fr) 0.8rem; gap: 0.9rem; align-items: center; padding: 0.92rem 1rem; border-radius: 10px; transition: background-color 0.5s var(--ease); }
+.rows summary::-webkit-details-marker { display: none; }
+.rows summary:hover { background: var(--wash); }
+.rows summary:focus-visible { outline-offset: -2px; }
+.n { font: 400 0.85rem/1.3 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+.ask { font-weight: 500; line-height: 1.4; }
+.why { color: var(--muted); font-size: 1rem; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.checks .why { white-space: normal; text-wrap: pretty; }
+.checks details[open] .why { color: var(--ink-2); }
+.chev { justify-self: end; width: 0.55rem; height: 0.55rem; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); rotate: 45deg; translate: 0 -0.15rem; transition: rotate 0.6s var(--ease), translate 0.6s var(--ease), border-color 0.5s var(--ease); }
+summary:hover .chev { border-color: var(--ink); }
+details[open] > summary .chev { rotate: 225deg; translate: 0 0.15rem; }
+.body { padding: 0.2rem 1rem 1.5rem; }
+.rules summary { grid-template-columns: 6.6rem 6.3rem minmax(0, 1fr) 3.2rem 0.8rem; }
+.rules .why b { font-weight: 500; color: var(--ink); }
+.pg { font: 400 0.85rem var(--mono); color: var(--muted); text-align: right; }
+
+.chip { justify-self: start; font: 500 0.8rem/1 var(--mono); padding: 0.48em 0.8em; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; }
+.chip.edit, .chip.changed { background: var(--ink); color: #fff; }
+.chip.gone, .chip.unsourced { border-color: var(--ink); }
+.chip.read, .chip.reworded { background: var(--grey); }
+.chip.moved, .chip.holds { border-color: var(--line); color: var(--muted); font-weight: 400; }
+.chip.added { background: var(--new-soft); color: var(--new-ink); }
+.chip.removed { background: var(--old-soft); color: var(--old-ink); }
+
+@supports selector(::details-content) {
+  .rows details::details-content { block-size: 0; opacity: 0; overflow-y: clip; transition: block-size 0.55s var(--ease), opacity 0.5s var(--ease), content-visibility 0.55s allow-discrete; }
+  .rows details[open]::details-content { block-size: auto; opacity: 1; }
+}
 
 /* Old text on pink, new text on blue */
-.pair { display: grid; grid-template-columns: 1fr 1fr; }
-.sheet { padding: 0.85rem 1.05rem 1rem; min-width: 0; overflow-wrap: break-word; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; border-radius: 10px; overflow: hidden; }
+.sheet { padding: 0.95rem 1.15rem 1.1rem; min-width: 0; overflow-wrap: break-word; }
 .sheet.old { background: var(--old-soft); }
 .sheet.new { background: var(--new-soft); }
 .sheet:only-child { grid-column: 1 / -1; }
-.sheet h4 { margin: 0 0 0.3rem; font-weight: 500; font-size: 0.9375rem; line-height: 1.4; }
+.sheet h4 { margin: 0 0 0.45rem; font: 400 0.82rem/1.4 var(--mono); }
 .sheet.old h4 { color: var(--old-ink); }
 .sheet.new h4 { color: var(--new-ink); }
-.sheet p { max-width: 68ch; }
+.sheet p { margin: 0; font-size: 1.05rem; line-height: 1.5; }
 .sheet p + h4 { margin-top: 1rem; }
-.sheet .lead-in { color: var(--ink-2); font-size: 0.9375rem; margin-bottom: 0.25rem; }
-del, ins { text-decoration: none; border-radius: 2px; padding: 0.04em 0.1em; margin-inline: -0.06em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.sheet .lead-in { color: var(--ink-2); font-style: italic; font-size: 1rem; margin-bottom: 0.3rem; }
+del, ins { text-decoration: none; border-radius: 3px; padding: 0.04em 0.12em; margin-inline: -0.06em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 del { background: var(--old-mark); text-decoration: line-through; text-decoration-thickness: 1px; }
 ins { background: var(--new-mark); }
 
 /* Every change */
-.tools { display: flex; flex-wrap: wrap; gap: 0.9rem 1.6rem; align-items: end; justify-content: space-between; margin-top: 1.6rem; }
-.tabs { display: flex; flex-wrap: wrap; gap: 0.45rem; }
-.tabs button { padding: 0.42rem 0.8rem; border: 1px solid oklch(0.72 0.01 300); background: #fff; border-radius: 7px; cursor: pointer; line-height: 1.35; transition: background-color 0.15s, color 0.15s; }
-.tabs button:hover { background: var(--wash); border-color: var(--ink); }
+.tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.1rem; }
+.tabs button { padding: 0.5rem 0.78rem; border: 1px solid var(--line); background: #fff; border-radius: 999px; cursor: pointer; font: 400 1rem/1.1 var(--serif); transition: background-color 0.4s var(--ease), color 0.4s var(--ease), border-color 0.4s var(--ease); }
+.tabs button:hover { border-color: var(--ink); }
 .tabs button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
-.tabs b { font-weight: 700; font-variant-numeric: tabular-nums; margin-left: 0.25rem; }
-.find { flex: 0 1 17rem; min-width: 0; }
-.find label { display: block; font-size: 0.9375rem; color: var(--ink-2); margin-bottom: 0.25rem; }
-.find input { width: 100%; padding: 0.45rem 0.7rem; border: 1px solid oklch(0.62 0.01 300); border-radius: 7px; background: #fff; }
-.rules { list-style: none; padding: 0; margin-top: 1.3rem; border-top: 1.5px solid var(--ink); }
-.rules > li { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0.5rem 1.4rem; padding: 0.9rem 0; border-bottom: 1px solid var(--line); }
-.rules .where { font-size: 0.9375rem; line-height: 1.45; }
-.rules .where p + p { margin-top: 0.15rem; }
-.rules .why { font-weight: 700; }
-.more { margin-top: 1.2rem; padding: 0.6rem 1.1rem; border: 1.5px solid var(--ink); border-radius: 8px; background: #fff; cursor: pointer; font-weight: 600; }
-.more:hover { background: var(--wash); }
-.none { padding: 1.1rem 0; border-bottom: 1px solid var(--line); }
+.tabs b { font: 500 0.85em var(--mono); margin-left: 0.25rem; }
+.find { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-bottom: 1rem; }
+.find label { font-style: italic; color: var(--muted); }
+.find input { flex: 1 1 14rem; min-width: 0; padding: 0.5rem 1rem; border: 1px solid oklch(0.62 0.01 300); border-radius: 999px; background: #fff; line-height: 1.2; }
+.find input::placeholder { color: var(--muted); opacity: 1; }
+.head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.head p { font-style: italic; color: var(--ink-2); margin: 0; }
+.more { display: flex; justify-content: center; padding: 1rem 0 1.1rem; border-top: 1px solid var(--line-soft); margin: 0 -1rem; }
+.more[hidden] { display: none; }
+.none { padding: 1.1rem 1rem; }
 
-/* Tables */
-.scroll { overflow-x: auto; margin-top: 1.5rem; }
-table { border-collapse: collapse; width: 100%; }
-th, td { text-align: left; vertical-align: top; padding: 0.7rem 1.05rem; border-bottom: 1px solid var(--line); }
-thead th { font-weight: 600; font-size: 0.9375rem; border-bottom: 1.5px solid var(--ink); }
-th:first-child, td:first-child { padding-left: 0; }
-td.old { background: var(--old-soft); }
-td.new { background: var(--new-soft); }
-td .page { display: block; font-size: 0.9375rem; color: var(--ink-2); }
-.codes { table-layout: fixed; }
-.codes th:first-child { width: 36%; }
-.codes th:last-child { width: 27%; }
-.score { max-width: 60rem; }
-.score td { font-variant-numeric: tabular-nums; }
-.score tbody th { font-weight: 500; }
+/* Tables and ledgers */
+.codes { border-collapse: separate; border-spacing: 0; width: 100%; table-layout: fixed; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin: 1.9rem 0 2rem; background: var(--surface); }
+.codes th, .codes td { text-align: left; vertical-align: top; padding: 0.8rem 1.15rem; border-top: 1px solid var(--line-soft); line-height: 1.45; }
+.codes thead th { border-top: 0; font: italic 400 1.15rem/1.3 var(--serif); padding-top: 1rem; }
+.codes th:nth-child(1) { width: 38%; } .codes th:nth-child(3) { width: 27%; }
+.codes td.old { background: var(--old-soft); }
+.codes td.new { background: var(--new-soft); }
+.codes strong { font: 500 0.95rem var(--mono); }
+.codes .page { display: block; font: 400 0.82rem/1.6 var(--mono); color: var(--muted); }
+.codes td:first-child .page { font: italic 400 0.98rem/1.4 var(--serif); }
 
-/* Mistakes */
-.slips { list-style: none; padding: 0; margin-top: 1.6rem; border-top: 1.5px solid var(--ink); }
-.slips li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 0.6rem 2rem; padding: 1.1rem 0; border-bottom: 1px solid var(--line); }
-.slips h3 { font-size: 1.1875rem; letter-spacing: -0.01em; line-height: 1.3; }
-.slips h3 + p { margin-top: 0.3rem; }
+.slips { list-style: none; padding: 0; margin: 0; }
+.slips li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 0.6rem 1.8rem; padding: 1.3rem 0; border-top: 1px solid var(--line-soft); }
+.slips li:first-child { border-top: 0; padding-top: 0; }
+.slips h3 { font: 500 1.15rem/1.35 var(--serif); margin: 0 0 0.35rem; }
+.slips p { margin: 0; }
+.slips .sheet { border-radius: 10px; }
 
-.claims { margin-top: 1.1rem; max-width: 60rem; }
-.claims summary { cursor: pointer; font-weight: 600; }
-.claims ul { padding-left: 1.15rem; margin-top: 0.7rem; }
-.claims li { margin-top: 0.3rem; }
-.limits { padding-left: 1.15rem; margin-top: 1rem; max-width: 68ch; }
-.limits li + li { margin-top: 0.65rem; }
-pre { margin: 1.3rem 0 0; padding: 1.1rem 1.25rem; background: var(--ink); color: oklch(0.96 0.004 300); border-radius: 8px; overflow-x: auto; font: 0.9375rem/1.6 var(--mono); }
+.ledger { display: grid; grid-template-columns: 1fr 1fr; margin: 1.9rem 0 2rem; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden; }
+.ledger .side { padding: 1.45rem 1.6rem 1rem; }
+.ledger .side + .side { border-left: 1px solid var(--line); }
+.ledger h3 { font: italic 400 1.35rem/1.2 var(--serif); margin: 0 0 0.85rem; }
+.ledger dl { margin: 0; }
+.ledger dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.72rem 0; border-top: 1px solid var(--line-soft); }
+.ledger dt { color: var(--ink-2); }
+.ledger dd { margin: 0; font: 500 1.02rem var(--mono); white-space: nowrap; }
+
+ol.compares { list-style: none; counter-reset: c; padding: 0; margin: 1.5rem 0; max-width: 66ch; }
+ol.compares li { counter-increment: c; display: grid; grid-template-columns: 2.6rem 1fr; padding: 0.85rem 0; border-top: 1px solid var(--line-soft); }
+ol.compares li::before { content: counter(c, decimal-leading-zero); font: 400 0.85rem/1.95 var(--mono); color: var(--muted); }
+ol.compares b { font-weight: 600; }
+
+.claims ul, .limits { padding-left: 1.15rem; max-width: 66ch; }
+.claims p { margin-bottom: 0.4rem; }
+.claims ul { margin: 0 0 1rem; }
+.claims li, .limits li { margin: 0.5rem 0; padding-left: 0.3rem; }
+.claims li::marker, .limits li::marker { color: var(--muted); }
+.claims summary { cursor: pointer; font-weight: 500; }
+pre { background: var(--ink); color: oklch(0.95 0.004 300); border-radius: 12px; padding: 1.15rem 1.35rem; overflow-x: auto; font: 0.9rem/1.75 var(--mono); }
 pre code { font: inherit; }
-footer { margin-top: clamp(3.6rem, 8vw, 6.5rem); border-top: 1px solid var(--line); padding-block: 1.8rem 2.6rem; font-size: 1rem; }
-footer p { max-width: 75ch; }
-footer p + p { margin-top: 0.5rem; }
+footer { margin-top: 4.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); font-style: italic; color: var(--muted); font-size: 1.02rem; }
+footer p { margin-bottom: 0.4rem; }
 
-@media (max-width: 52rem) {
-  .spread, .pair { grid-template-columns: 1fr; }
-  .leaf.old, .leaf.new { padding-inline: var(--edge); }
-  .leaf { padding-block: 1.4rem 1.7rem; }
-  .checks summary { grid-template-columns: minmax(0, 1fr) 1.2rem; }
-  .checks summary .verdict { grid-column: 1; grid-row: 1; }
-  .checks summary .ask, .checks summary .what { grid-column: 1; }
-  .checks summary::after { grid-column: 2; grid-row: 1; }
-  .rules > li, .slips li { grid-template-columns: 1fr; }
-  .find { flex: 1 1 100%; }
-  .codes thead { display: none; }
-  .codes tr { display: grid; grid-template-columns: 1fr 1fr; padding-block: 0.9rem; border-bottom: 1px solid var(--line); }
-  .codes td { border: 0; padding: 0.55rem 0.8rem; }
-  .codes td:first-child { grid-column: 1 / -1; padding: 0 0 0.4rem; }
-}
-@media (max-width: 30rem) {
-  .bar nav { gap: 1rem; }
-  .pick label { flex: 1 1 100%; }
+/* Scrolling: each piece rises into place as it arrives. Without support for scroll timelines it is simply there. */
+@keyframes hero-in { from { opacity: 0; translate: 0 1.2rem; } to { opacity: 1; translate: 0 0; } }
+@keyframes rv { from { opacity: 0; translate: 0 0.85rem; } to { opacity: 1; translate: 0 0; } }
+@keyframes ink { from { background-size: 0 100%; } }
+@media screen and (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .hero-inner { animation: hero-in 1.3s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .spread mark { animation: ink 0.8s var(--ease) 0.7s backwards; }
+  .leaf.new mark { animation-delay: 1.1s; }
+  @supports (animation-timeline: view()) { .rv { animation: rv var(--ease) both; animation-timeline: view(); animation-range: entry 0% entry 8rem; } }
 }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { transition-duration: 0.01ms !important; }
+  .bar.is-hidden { translate: -50% 0; }
+  .btn:active { scale: 1; }
+  .btn:hover .arrow { translate: 0 0; }
+  .chev { transition: none; }
+  .rows details::details-content { transition: opacity 0.3s linear, content-visibility 0.3s allow-discrete; }
 }
+@media print { canvas.water, .bar, .skip, .tools, .more { display: none; } }
+
+@media (max-width: 760px) {
+  main { padding: 0 1.1rem 5rem; }
+  .bar { top: 0.65rem; }
+  .bar nav { padding-left: 0.95rem; }
+  .nav-link:not([data-keep]) { display: none; }
+  .hero { padding: 5.5rem 0 0.5rem; }
+  .actions .btn { flex: 1 1 auto; justify-content: center; }
+  .case { margin-top: 2.6rem; }
+  section { padding-top: 3.5rem; }
+  .spread, .pair, .ledger, .slips li { grid-template-columns: 1fr; }
+  .leaf { padding: 1.3rem 1.25rem 1.5rem; }
+  .ledger .side { padding: 1.2rem 1.2rem 0.8rem; }
+  .ledger .side + .side { border-left: 0; border-top: 1px solid var(--line); }
+  .panel { padding: 1.5rem 1.15rem 0.6rem; border-radius: 14px; }
+  .facts div { grid-template-columns: 1fr; gap: 0.1rem; }
+  .rows, .more { margin-inline: -0.6rem; }
+  .rows summary { padding: 0.85rem 0.6rem; gap: 0.35rem 0.7rem; grid-template-columns: 2rem minmax(0, 1fr) 0.8rem; grid-template-areas: "n chip chev" "ask ask ask" "why why why"; }
+  .rules summary { grid-template-columns: auto minmax(0, 1fr) auto 0.8rem; grid-template-areas: "chip n pg chev" "why why why why"; }
+  .n { grid-area: n; } .chip { grid-area: chip; } .ask { grid-area: ask; } .why { grid-area: why; } .chev { grid-area: chev; } .pg { grid-area: pg; }
+  .rules .why { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .body { padding: 0.2rem 0.6rem 1.3rem; }
+  .codes, .codes tbody { display: block; }
+  .codes thead { display: none; }
+  .codes tr { display: grid; grid-template-columns: 1fr 1fr; }
+  .codes tr + tr { border-top: 1px solid var(--line); }
+  .codes td { border: 0; padding: 0.7rem 1rem; }
+  .codes td:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 440px) {
+  .bar nav { gap: 0; padding: 0.3rem 0.3rem 0.3rem 0.85rem; }
+  .wordmark { font-size: 1.06rem; margin-right: 0.3rem; }
+  .nav-link { padding: 0.58rem 0.5rem; }
+  .bar .btn-small { margin-left: 0.2rem; padding: 0.58em 0.85em; font-size: 0.92rem; }
+  .pick div { width: 100%; }
+  .pick label { flex: 1 1 auto; text-align: center; }
+  .pick span { padding-inline: 0.6rem; }
+}
+@media (max-width: 345px) { .bar .nav-link[href="#changes"] { display: none; } }
 </style>
 </head>
 <body>
+<canvas class="water" aria-hidden="true"></canvas>
 <a class="skip" href="#checklist">Skip to the checklist</a>
-
-<header>
-  <div class="in bar">
-    <strong>Amended</strong>
-    <nav aria-label="Page"><a href="#right">Accuracy</a><a href="#run">Run it</a><a class="code" href="https://github.com/aashwatSingh/aashwatSingh.github.io/tree/main/amended">Code</a></nav>
-  </div>
-  <div class="in top">
-    <h1>See which checks a payor’s new policy breaks</h1>
-    <p class="lead">Amended compares two editions of a payor policy PDF, then re-checks every item on a checklist built from the older one. Each answer gives the page in both editions. It is plain Python with no language model, so the same two files always give the same answer.</p>
-    <fieldset class="pick">
-      <legend>Two North Carolina Medicaid policies, both real</legend>
-      <div>
-        <label><input type="radio" name="policy" value="8f" checked><span>ABA therapy <small>Policy 8F, 2020 to 2026</small></span></label>
-        <label><input type="radio" name="policy" value="10a"><span>Physical, occupational and speech therapy <small>Policy 10A, 2020 to 2026</small></span></label>
-      </div>
-    </fieldset>
-  </div>
+<header class="bar" data-bar>
+  <nav aria-label="Sections">
+    <a class="wordmark" href="#top">Amended</a>
+    <a class="nav-link" href="#why">Why</a>
+    <a class="nav-link" href="#checklist" data-keep>Checklist</a>
+    <a class="nav-link" href="#changes" data-keep>Changes</a>
+    <a class="nav-link" href="#mistakes">Mistakes</a>
+    <a class="nav-link" href="#accuracy">Accuracy</a>
+    <a class="nav-link" href="#limits">Limits</a>
+    <a class="btn btn-small code" href="https://github.com/aashwatSingh/aashwatSingh.github.io/tree/main/amended">Source <span class="arrow" aria-hidden="true">&#8599;</span></a>
+  </nav>
 </header>
 
-<main>
+<main id="main">
+<div class="hero" id="top">
+  <div class="hero-inner">
+    <p class="byline">A prototype by Aashwat Singh, December 2026</p>
+    <h1>Amended</h1>
+    <p class="lede">When a payor publishes a new policy, Amended compares it with the old one and re-checks every item on the checklist you built from it. Each answer gives the page in both editions, so a person can look before anything changes.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="#checklist">See the checklist <span class="arrow" aria-hidden="true">&#8594;</span></a>
+      <a class="btn code" href="https://github.com/aashwatSingh/aashwatSingh.github.io/tree/main/amended">Read the code <span class="arrow" aria-hidden="true">&#8599;</span></a>
+    </div>
+  </div>
+</div>
+
+<div class="case">
+  <fieldset class="pick">
+    <legend>Shown on two real North Carolina Medicaid policies</legend>
+    <div>
+      <label><input type="radio" name="policy" value="8f" checked><span>ABA therapy</span></label>
+      <label><input type="radio" name="policy" value="10a"><span>PT, OT and speech</span></label>
+    </div>
+  </fieldset>
   <div class="spread" data-only="8f">
     <div class="leaf old">
       <h2>December 1, 2020 edition</h2><p>Section 5.1, page 14</p>
@@ -244,8 +352,7 @@ footer p + p { margin-top: 0.5rem; }
       <blockquote>For Treatment Plans involving <mark>more than 16 hours</mark> of services per week, Medicaid covers up to <mark>90 calendar days</mark> for the initial authorization period based on medical necessity…</blockquote>
     </div>
   </div>
-  <div class="in upshot" data-only="8f"><p>A checklist that still allows 180 days on every plan is now wrong for plans over 16 hours a week.</p></div>
-
+  <p class="upshot" data-only="8f">A checklist that still allows 180 days on every plan is now wrong for plans over 16 hours a week.</p>
   <div class="spread" data-only="10a">
     <div class="leaf old">
       <h2>January 12, 2020 edition</h2><p>Section 5.4, page 21</p>
@@ -256,114 +363,120 @@ footer p + p { margin-top: 0.5rem; }
       <blockquote>A total maximum of <mark>30 treatment visits</mark> per calendar year combined across occupational and physical therapy <mark>habilitative services</mark>.</blockquote>
     </div>
   </div>
-  <div class="in upshot" data-only="10a"><p>One shared limit of 27 visits became four limits of 30: habilitative and rehabilitative, each counted once for occupational and physical therapy together and once for speech. A checklist that still counts to 27 will stop adults who have visits left.</p></div>
+  <p class="upshot" data-only="10a">One shared limit of 27 visits became four limits of 30: habilitative and rehabilitative, each counted once for occupational and physical therapy together and once for speech. A checklist that still counts to 27 will stop adults who have visits left.</p>
+</div>
 
-  <section id="checklist">
-    <div class="in">
-      <h2>The checklist, checked again</h2>
-      <p class="say" id="tally">Loading the comparison…</p>
-      <p class="say quiet">This is a sample written for the demo from the 2020 edition. It isn’t any company’s real checklist. Open an item to read both editions.</p>
-      <ul class="checks" id="checks"></ul>
-      <noscript><p class="say">The lists on this page need JavaScript. The same report prints in a terminal: see “Run it” below.</p></noscript>
-    </div>
-  </section>
+<section id="why">
+<h2 class="rv">Why</h2>
+<p class="rv">Silna Health’s engineers <a href="https://engineering.silnahealth.com/posts/document-validation/">wrote about checking clinical documents</a> against payor rules: “Every payor has a different checklist, and - even within one payor - it varies by specialty, state, and plan. To make matters more complicated, those checklists keep changing as payors grow stricter.”</p>
+<p class="rv">Amended does the first pass on that upkeep. It is plain Python with no language model, so the same two files always give the same answer.</p>
+</section>
 
-  <section id="changes">
-    <div class="in">
-      <h2>Every rule that changed</h2>
-      <p class="say" id="counts"></p>
-      <div class="tools">
-        <div class="tabs" id="tabs" role="group" aria-label="Show"></div>
-        <div class="find"><label for="find">Search the rules</label><input id="find" type="search" autocomplete="off" placeholder="telehealth, 97155, 5.3.3"></div>
-      </div>
-      <p class="say quiet" id="about" aria-live="polite"></p>
-      <ul class="rules" id="rules"></ul>
-      <button class="more" id="more" type="button" hidden></button>
-    </div>
-  </section>
+<section id="checklist">
+<h2 class="rv">The checklist, checked again</h2>
+<p class="rv note">This is a sample written for the demo from the 2020 edition. It isn’t any company’s real checklist. Open an item to read both editions.</p>
+<article class="panel rv">
+  <p class="pid" data-pid></p>
+  <h3 id="listname">Loading the comparison…</h3>
+  <dl class="facts" id="facts"></dl>
+  <div class="tools"><button class="btn btn-small" type="button" id="swap" hidden></button><button class="btn btn-small" type="button" data-all="checks" hidden></button></div>
+  <ol class="rows checks" id="checks"></ol>
+  <noscript><p>The lists on this page need JavaScript. The same report prints in a terminal: see “Run it” below.</p></noscript>
+</article>
+</section>
 
-  <section id="codes">
-    <div class="in">
-      <h2>Billing codes</h2>
-      <p class="say" id="codesay"></p>
-      <div class="scroll" id="codetable"></div>
-    </div>
-  </section>
+<section id="changes">
+<h2 class="rv">Every rule that changed</h2>
+<p class="rv" id="counts"></p>
+<div class="panel rv">
+  <p class="pid" data-pid></p>
+  <div class="tabs" id="tabs" role="group" aria-label="Show"></div>
+  <div class="find"><label for="find">Search the rules</label><input id="find" type="search" autocomplete="off" placeholder="telehealth, 97155, 5.3.3"></div>
+  <div class="head"><p id="about" aria-live="polite"></p><button class="btn btn-small" type="button" data-all="rules" hidden></button></div>
+  <ol class="rows rules" id="rules"></ol>
+  <div class="more" id="morebox" hidden><button class="btn btn-small" id="more" type="button"></button></div>
+</div>
+</section>
 
-  <section id="slips">
-    <div class="in">
-      <h2>Mistakes in the payor’s own document</h2>
-      <p class="say">Amended also reads the newer edition on its own, looking for section numbers that lead nowhere or to the wrong place, and for billing codes with two digits swapped.<span data-only="8f"> Each of these was checked against the page.</span></p>
-      <div id="sliplist"></div>
-      <p class="say quiet">One more thing to watch for: in December 2026 a web search still turned up the 2020 editions at their old addresses (<a href="https://medicaid.ncdhhs.gov/documents/files/8f-1/open">8F</a>, <a href="https://medicaid.ncdhhs.gov/documents/files/10a-10/open">10A</a>). Amended prints the date of both files first, so an out-of-date copy is easy to spot.</p>
-    </div>
-  </section>
+<section id="codes">
+<h2 class="rv">Billing codes</h2>
+<p class="rv" id="codesay"></p>
+<div id="codetable"></div>
+</section>
 
-  <section id="right">
-    <div class="in">
-      <h2>How often it is right</h2>
-      <p class="say">Each of these policies ends with the payor’s own table of what it changed. Those tables became 128 claims a program can check, and the score is how many Amended found.</p>
-      <p class="say">The matching was tuned on 10A only. The matching code and the 8F answers were <a href="https://github.com/aashwatSingh/aashwatSingh.github.io/commit/5cf6214">committed</a> before the two 8F editions were compared for the first time, so the 8F score is the fair one. Until then, 8F had only been used to fix bugs in how pages are read.</p>
-      <div class="scroll">
-        <table class="score">
-          <thead><tr><th scope="col"></th><th scope="col">8F, not seen before</th><th scope="col">10A, used for tuning</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Changes in the payor’s table that Amended found</th><td>66 of 70</td><td>57 of 58</td></tr>
-            <tr><th scope="row">Old and new rules paired correctly, among pairs marked changed or reworded (Claude Code read and judged each one)</th><td>139 of 146</td><td>Not hand-checked</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="claims" id="claims"></div>
-    </div>
-  </section>
+<section id="mistakes">
+<h2 class="rv">Mistakes in the payor’s own document</h2>
+<p class="rv">Amended also reads the newer edition on its own, looking for section numbers that lead nowhere or to the wrong place, and for billing codes with two digits swapped.<span data-only="8f"> Each of these was checked against the page.</span></p>
+<div id="sliplist"></div>
+<p class="rv note">One more thing to watch for: in December 2026 a web search still turned up the 2020 editions at their old addresses (<a href="https://medicaid.ncdhhs.gov/documents/files/8f-1/open">8F</a>, <a href="https://medicaid.ncdhhs.gov/documents/files/10a-10/open">10A</a>). Amended prints the date of both files first, so an out-of-date copy is easy to spot.</p>
+</section>
 
-  <section id="limits">
-    <div class="in">
-      <h2>What it can’t do</h2>
-      <ul class="limits">
-        <li>It reads North Carolina Medicaid’s layout. Another payor’s PDF would need changes to the parser, and only these two policies have been tested.</li>
-        <li>“Reworded” still needs a person. It means the numbers, codes and words like “must” are the same. It doesn’t mean the rule is.</li>
-        <li>“No match” means nothing in the newer edition was close enough. The rule may have been rewritten, so Amended names the nearest one to start from.</li>
-        <li>About one pair in twenty is wrong on 8F, mostly short fragments matched to a longer sentence. That is why every row shows both texts.</li>
-        <li>It never edits a checklist. It says which items to look at and where.</li>
-      </ul>
-    </div>
-  </section>
+<section id="compares">
+<h2 class="rv">What it compares</h2>
+<ol class="compares">
+  <li class="rv"><span><b>Numbers, with their units.</b> “Six months” and “180 calendar days” count as different, and so do “six months” and “six calendar months.”</span></li>
+  <li class="rv"><span><b>Billing codes.</b> In the text of each rule, and in each cell of the code table.</span></li>
+  <li class="rv"><span><b>How binding a rule is.</b> “Must” against “should” or “may.”</span></li>
+  <li class="rv"><span><b>“Not.”</b> Added or dropped.</span></li>
+  <li class="rv"><span><b>Everything else.</b> If only the wording differs, the rule is marked reworded and left for a person.</span></li>
+</ol>
+</section>
 
-  <section id="why">
-    <div class="in">
-      <h2>Why I built it</h2>
-      <p class="say">Silna Health’s engineers <a href="https://engineering.silnahealth.com/posts/document-validation/">wrote about checking clinical documents</a> against payor rules: “Every payor has a different checklist, and - even within one payor - it varies by specialty, state, and plan. To make matters more complicated, those checklists keep changing as payors grow stricter.” I wanted to see how much of that upkeep a small, predictable program could do.</p>
-    </div>
-  </section>
+<section id="accuracy">
+<h2 class="rv">How often it is right</h2>
+<p class="rv">Each of these policies ends with the payor’s own table of what it changed. Those tables became 128 claims a program can check, and the score is how many Amended found.</p>
+<div class="ledger rv">
+  <div class="side"><h3>ABA therapy, not seen before</h3><dl>
+    <div><dt>Payor’s logged changes found</dt><dd data-found="8f">66 of 70</dd></div>
+    <div><dt>Rule pairs judged right</dt><dd data-pairs="8f">139 of 146</dd></div>
+    <div><dt>Mistakes found in the policy</dt><dd data-mistakes="8f">4</dd></div>
+  </dl></div>
+  <div class="side"><h3>PT, OT and speech, used for tuning</h3><dl>
+    <div><dt>Payor’s logged changes found</dt><dd data-found="10a">57 of 58</dd></div>
+    <div><dt>Rule pairs judged right</dt><dd>not checked</dd></div>
+    <div><dt>Mistakes found in the policy</dt><dd data-mistakes="10a">0</dd></div>
+  </dl></div>
+</div>
+<p class="rv">The matching was tuned on the therapy policy (10A) only. The matching code and the ABA policy’s answers were <a href="https://github.com/aashwatSingh/aashwatSingh.github.io/commit/5cf6214">committed</a> before the two ABA editions (8F) were compared for the first time, so the ABA score is the fair one. Until then, 8F had only been used to fix bugs in how pages are read.</p>
+<p class="rv">“Rule pairs” are an old rule and the new one Amended matched it to, among those marked changed or reworded. Claude Code read and judged each one.</p>
+<div class="claims rv" id="claims"></div>
+</section>
 
-  <section id="run">
-    <div class="in">
-      <h2>Run it</h2>
-      <p class="say">The policy PDFs aren’t in the repository. <span class="cite">fetch.py</span> downloads them from the state’s site and confirms they are the same files used here.</p>
-<pre tabindex="0"><code>pip install -r requirements.txt
+<section id="limits">
+<h2 class="rv">What it doesn’t do yet</h2>
+<ul class="limits">
+  <li class="rv">It reads North Carolina Medicaid’s layout. Another payor’s PDF would need changes to the parser, and only these two policies have been tested.</li>
+  <li class="rv">“Reworded” still needs a person. It means the numbers, codes and words like “must” are the same. It doesn’t mean the rule is.</li>
+  <li class="rv">“No match” means nothing in the newer edition was close enough. The rule may have been rewritten, so Amended names the nearest one to start from.</li>
+  <li class="rv">About one pair in twenty is wrong on 8F, mostly short fragments matched to a longer sentence. That is why every row opens to show both texts.</li>
+  <li class="rv">It never edits a checklist. It says which items to look at and where.</li>
+</ul>
+</section>
+
+<section id="run">
+<h2 class="rv">Run it</h2>
+<p class="rv">The policy PDFs aren’t in the repository. <span class="num">fetch.py</span> downloads them from the state’s site and confirms they are the same files used here.</p>
+<pre class="rv" tabindex="0"><code>pip install -r requirements.txt
 python fetch.py
 python -m amended data/nc-8f-2020-12-01.pdf data/nc-8f-2026-08-01.pdf \
   --checklist checklists/aba-2020.json --key keys/8f.json</code></pre>
-      <p class="say">Current editions on the state’s site: <a href="https://medicaid.ncdhhs.gov/8f-research-based-behavioral-health-treatment-rb-bht-autism-spectrum-disorder-asd/download?attachment">Policy 8F</a> and <a href="https://medicaid.ncdhhs.gov/10a-outpatient-specialized-therapies/download?attachment">Policy 10A</a>.</p>
-    </div>
-  </section>
-</main>
+<p class="rv">Current editions on the state’s site: <a href="https://medicaid.ncdhhs.gov/8f-research-based-behavioral-health-treatment-rb-bht-autism-spectrum-disorder-asd/download?attachment">Policy 8F</a> and <a href="https://medicaid.ncdhhs.gov/10a-outpatient-specialized-therapies/download?attachment">Policy 10A</a>.</p>
+</section>
 
 <footer>
-  <div class="in">
-    <p>Built by <a href="https://www.linkedin.com/in/aashwat-singh">Aashwat Singh</a> with Claude Code. <a class="code" href="https://github.com/aashwatSingh/aashwatSingh.github.io/tree/main/amended">Source and tests</a>.</p>
-    <p class="quiet">Not affiliated with NC Medicaid or Silna Health. Not billing or legal advice: the payor’s current policy is the only authority.</p>
-  </div>
+  <p>Built by <a href="https://www.linkedin.com/in/aashwat-singh">Aashwat Singh</a>, Computer Science, UT Dallas, with Claude Code. <a class="code" href="https://github.com/aashwatSingh/aashwatSingh.github.io/tree/main/amended">Source and tests</a>.</p>
+  <p>Not affiliated with NC Medicaid or Silna Health. Not billing or legal advice: the payor’s current policy is the only authority.</p>
 </footer>
+</main>
 
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
-const PAGE = 12;
+const PAGE = 10, STEP = 30;
 const reports = {};
 let report, filter, shown = PAGE;
 
+const NAME = { "8f": "ABA therapy", "10a": "PT, OT and speech" };
 const VERDICT = { edit: "Edit", gone: "No match", read: "Read again", moved: "Moved", holds: "Holds", unsourced: "No source" };
 const STATUS = { changed: "Changed", reworded: "Reworded", moved: "Moved", added: "Added", removed: "Removed", same: "Same" };
 const FILTERS = {
@@ -429,6 +542,21 @@ function pair(change) {
   return box;
 }
 
+/* A row that unfolds. The body is only built the first time it opens. */
+function fold(cells, build, open) {
+  const details = el("details", {}, el("summary", {}, ...cells, el("span", { class: "chev", "aria-hidden": "true" })));
+  const fill = () => { if (details.children.length === 1) details.append(el("div", { class: "body" }, build())); };
+  if (open) { fill(); details.open = true; }
+  details.firstChild.addEventListener("click", fill);
+  details.addEventListener("toggle", fill);
+  details.fill = fill;
+  return el("li", {}, details);
+}
+const chip = (key, label) => el("span", { class: `chip ${key}` }, label);
+
+/* The label already says "No match" or "Read again", so the note can go straight to the detail. */
+const brief = (item) => item.note.replace("No close match in the newer edition. ", "").replace("The wording changed, but no number, code or “must” did.", "Only the wording changed.").split("; ").map(plain).join("; ");
+
 /* Checklist */
 function itemBody(item) {
   const first = item.changes[0];
@@ -449,14 +577,16 @@ function itemBody(item) {
 function drawChecks() {
   const order = Object.keys(VERDICT), items = [...report.checklist.items].sort((a, b) => order.indexOf(a.verdict) - order.indexOf(b.verdict));
   const n = (v) => items.filter((i) => i.verdict === v).length;
-  $("tally").textContent = `Of ${items.length} items, ${n("edit")} need an edit, ${n("gone")} ${n("gone") === 1 ? "has" : "have"} no close match and ${n("read")} should be read again. ${plural(n("moved"), "item")} moved to another section word for word, and ${n("holds")} still ${n("holds") === 1 ? "holds" : "hold"} as written.`;
-  $("checks").replaceChildren(...items.map((item, i) => {
-    const d = el("details", { open: i === 0 },
-      el("summary", {}, el("span", { class: `verdict ${item.verdict}` }, VERDICT[item.verdict]),
-        el("span", { class: "ask" }, item.check), el("span", { class: "what" }, item.note.split("; ").map(plain).join("; "))));
-    d.append(el("div", { class: "open" }, itemBody(item)));
-    return el("li", {}, d);
-  }));
+  const edition = (side) => [el("span", { class: `dot ${side}` }), `${day(report[side].date)}. ${report[side].rules} rules on ${report[side].pages} pages.`];
+  $("listname").textContent = report.checklist.name;
+  $("facts").replaceChildren(...[
+    ["Older edition", edition("old")], ["Newer edition", edition("new")],
+    ["Amended", [`Of ${items.length} items, ${n("edit")} need an edit, ${n("gone")} ${n("gone") === 1 ? "has" : "have"} no close match and ${n("read")} should be read again. ${plural(n("moved"), "item")} moved to another section word for word, and ${n("holds")} still ${n("holds") === 1 ? "holds" : "hold"} as written.`]],
+  ].map(([term, text]) => el("div", {}, el("dt", {}, term), el("dd", {}, ...text))));
+  $("checks").replaceChildren(...items.map((item, i) => fold([
+    el("span", { class: "n" }, item.id), chip(item.verdict, VERDICT[item.verdict]), el("span", { class: "ask" }, item.check),
+    el("span", { class: "why" }, brief(item)),
+  ], () => itemBody(item), i === 0)));
 }
 
 /* Every change */
@@ -467,40 +597,57 @@ function chosen() {
   const hit = (r) => r && (r.text.toLowerCase().includes(q) || r.cite.toLowerCase().startsWith(q));
   return list.filter((c) => hit(c.old) || hit(c.new));
 }
-function where(c) {
-  const box = el("div", { class: "where" }, el("p", { class: "why" }, STATUS[c.status]));
-  if (c.differences) box.append(el("p", {}, c.differences.map(plain).join("; ")));
-  return box;
+function row(c) {
+  const rule = c.new || c.old, why = el("span", { class: "why" });
+  if (c.differences) why.append(el("b", {}, c.differences.map(plain).join("; ")), ". ");
+  why.append(rule.text);
+  return fold([el("span", { class: "n" }, rule.cite), chip(c.status, STATUS[c.status]), why, el("span", { class: "pg" }, `p. ${rule.page}`)], () => pair(c));
 }
 function drawRules() {
-  const list = chosen(), part = list.slice(0, shown);
+  const list = chosen(), q = $("find").value.trim(), left = Math.max(0, list.length - shown);
   for (const b of $("tabs").children) b.setAttribute("aria-pressed", String(b.value === filter));
-  $("about").textContent = FILTERS[filter][1] + ($("find").value.trim() ? ` ${plural(list.length, "match", "matches")} for “${$("find").value.trim()}”.` : "");
-  $("rules").replaceChildren(...part.map((c) => el("li", {}, where(c), pair(c))));
+  $("about").textContent = FILTERS[filter][1] + (q ? ` ${plural(list.length, "match", "matches")} for “${q}”.` : "");
+  $("rules").replaceChildren(...list.slice(0, shown).map(row));
   if (!list.length) $("rules").append(el("li", { class: "none" }, "No rules match. Try another word, or another group above."));
-  const left = list.length - part.length;
-  $("more").hidden = !left;
-  $("more").textContent = `Show ${Math.min(left, 40)} more of ${left}`;
+  $("morebox").hidden = !left;
+  $("more").textContent = `Show ${Math.min(left, STEP)} more of ${left}`;
+  syncAll();
 }
 function drawChanges() {
   const c = report.counts;
-  $("counts").textContent = `The ${year("old")} edition has ${report.old.rules} rules on ${report.old.pages} pages. The ${year("new")} edition has ${report.new.rules} on ${report.new.pages}. ${c.same} rules have the same words in the same place, ignoring capitals and punctuation.`;
+  $("counts").textContent = `Amended lines up the ${report.old.rules} rules of the ${year("old")} edition with the ${report.new.rules} rules of the ${year("new")} edition. ${c.same} have the same words in the same place, ignoring capitals and punctuation. These are the rest.`;
   $("tabs").replaceChildren(...Object.entries(FILTERS).map(([key, [label]]) => el("button", { type: "button", value: key, onclick: () => { filter = key; shown = PAGE; drawRules(); } },
     label + " ", el("b", {}, String(key === "uncovered" ? report.checklist.uncovered.length : c[key] || 0)))));
   drawRules();
 }
 
+/* Open or close every row in a panel at once. */
+function syncAll() {
+  for (const b of document.querySelectorAll("[data-all]")) {
+    const all = [...$(b.dataset.all).querySelectorAll("details")], open = all.length > 0 && all.every((d) => d.open);
+    b.hidden = !all.length;
+    b.textContent = open ? "Close all" : "Open all";
+    b.setAttribute("aria-expanded", String(open));
+  }
+}
+for (const b of document.querySelectorAll("[data-all]")) b.addEventListener("click", () => {
+  const all = [...$(b.dataset.all).querySelectorAll("details")], open = !all.every((d) => d.open);
+  for (const d of all) { if (open) d.fill(); d.open = open; }
+  syncAll();
+});
+document.addEventListener("toggle", (ev) => { if (ev.target.matches(".rows details")) syncAll(); }, true);
+
 /* Billing codes */
 function drawCodes() {
-  const rows = report.codes, old = report.policy === "8F";
+  const rows = report.codes;
   if (!rows.length) {
-    $("codesay").textContent = old ? "No code changed." : `The ${year("old")} edition of ${report.policy} has no table of billing codes, so there is nothing to compare. Switch to the ABA policy to see this part work.`;
+    $("codesay").textContent = `The ${year("old")} edition of ${report.policy} has no table of billing codes, so there is nothing to compare. Switch to the ABA policy to see this part work.`;
     return $("codetable").replaceChildren();
   }
   $("codesay").textContent = "The table of codes near the end of the policy, compared cell by cell.";
   const cell = (side, text, page) => el("td", { class: side }, text, page ? el("span", { class: "page" }, `Page ${page}`) : "");
   const body = rows.map((r) => {
-    const name = r.kind === "column" ? el("td", {}, `New column: ${r.column}`) : el("td", {}, el("strong", { class: "cite" }, r.code), r.column ? ` ${r.column}` : "");
+    const name = r.kind === "column" ? el("td", {}, `New column: ${r.column}`) : el("td", {}, el("strong", {}, r.code), r.column ? ` ${r.column}` : "");
     const typo = report.mistakes.find((m) => m.kind === "code" && m.found === r.code);
     if (typo) name.append(el("span", { class: "page" }, `Printed this way in the policy. Probably ${typo.expected}.`));
     const [a, b] = r.kind === "added" ? ["Not listed", "Listed"] : r.kind === "removed" ? ["Listed", "Not listed"] : r.kind === "column" ? ["No such column", "Yes or no for each code"] : [r.old, r.new];
@@ -516,38 +663,205 @@ const SLIP = {
   pointer: (m) => `Refers to ${m.found}, which is now a different section`,
 };
 function drawSlips() {
-  if (!report.mistakes.length) return $("sliplist").replaceChildren(el("p", { class: "say" }, `It found none in the ${day(report.new.date)} edition of ${report.policy}.`));
-  $("sliplist").replaceChildren(el("ul", { class: "slips" }, ...report.mistakes.map((m) => {
+  if (!report.mistakes.length) return $("sliplist").replaceChildren(el("p", {}, `It found none in the ${day(report.new.date)} edition of ${report.policy}.`));
+  $("sliplist").replaceChildren(el("div", { class: "panel" }, el("ul", { class: "slips" }, ...report.mistakes.map((m) => {
     const [before, ...after] = m.quote.split(m.found);
     const quote = el("p", {}, "…" + before.slice(-150).replace(/^\S*\s/, ""), el("ins", {}, m.found), after.join(m.found).slice(0, 150).replace(/\s\S*$/, "") + "…");
     return el("li", {}, el("div", {}, el("h3", {}, SLIP[m.kind](m)), el("p", {}, m.detail)), sheet("new", at(m), quote));
-  })));
+  }))));
 }
 
 function drawClaims() {
   const missed = report.score.claims.filter((c) => !c.hit);
-  const line = (c) => el("li", {}, el("span", { class: "cite" }, c.where), ` ${quoted(c.says)}`);
+  const line = (c) => el("li", {}, el("span", { class: "num" }, c.where), ` ${quoted(c.says)}`);
   $("claims").replaceChildren(
     el("p", {}, `What it missed in ${report.policy}:`), el("ul", {}, ...missed.map(line)),
-    el("details", { style: "margin-top:1rem" }, el("summary", {}, `The ${report.score.found} it found`), el("ul", {}, ...report.score.claims.filter((c) => c.hit).map(line))));
+    el("details", {}, el("summary", {}, `The ${report.score.found} it found`), el("ul", {}, ...report.score.claims.filter((c) => c.hit).map(line))));
 }
 
+const picked = () => document.querySelector("[name=policy]:checked").value;
+const other = () => (picked() === "8f" ? "10a" : "8f");
 async function show(name) {
   try { reports[name] ||= await fetch(`report/${name}.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }); }
-  catch { $("tally").textContent = "The comparison didn’t load. Reload the page to try again."; return; }
-  if (document.querySelector("[name=policy]:checked").value !== name) return;
+  catch { $("listname").textContent = "The comparison didn’t load. Reload the page to try again."; return; }
+  if (picked() !== name) return;
   report = reports[name]; filter = "uncovered"; shown = PAGE; $("find").value = "";
   document.documentElement.dataset.policy = name;
+  for (const p of document.querySelectorAll("[data-pid]")) p.textContent = `policy ${report.policy}, ${NAME[name]}`;
+  $("swap").hidden = false; $("swap").textContent = `Show ${NAME[other()]} instead`;
   drawChecks(); drawChanges(); drawCodes(); drawSlips(); drawClaims();
 }
-for (const input of document.querySelectorAll("[name=policy]")) input.addEventListener("change", () => {
-  history.replaceState(null, "", input.value === "8f" ? location.pathname : "?policy=" + input.value); show(input.value);
-});
+function choose(name) {
+  document.querySelector(`[value="${name}"]`).checked = true;
+  history.replaceState(null, "", (name === "8f" ? location.pathname : "?policy=" + name) + location.hash);
+  return show(name);
+}
+for (const input of document.querySelectorAll("[name=policy]")) input.addEventListener("change", () => choose(input.value));
+$("swap").addEventListener("click", () => choose(other()));
 $("find").addEventListener("input", () => { shown = PAGE; drawRules(); });
-$("more").addEventListener("click", () => { const from = shown; shown += 40; drawRules(); const next = $("rules").children[from]; if (next) { next.tabIndex = -1; next.focus({ preventScroll: true }); } });
+$("more").addEventListener("click", () => { const from = shown; shown += STEP; drawRules(); $("rules").children[from]?.querySelector("summary").focus({ preventScroll: true }); });
 const asked = new URLSearchParams(location.search).get("policy") === "10a" ? "10a" : "8f";
 document.querySelector(`[value="${asked}"]`).checked = true;
 show(asked);
+</script>
+<script>
+(() => {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // The bar fades out while scrolling down and back in while scrolling up.
+  const bar = document.querySelector('[data-bar]');
+  if (bar) {
+    let lastY = window.scrollY, queued = false;
+    const onScroll = () => {
+      queued = false;
+      const y = window.scrollY, dy = y - lastY;
+      if (y < 160 || dy < -8) bar.classList.remove('is-hidden');
+      else if (dy > 8 && !bar.contains(document.activeElement)) bar.classList.add('is-hidden');
+      if (Math.abs(dy) > 8 || y < 160) lastY = y;
+    };
+    window.addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } }, { passive: true });
+    bar.addEventListener('focusin', () => bar.classList.remove('is-hidden'));
+
+    // The bar marks the section in view.
+    const links = new Map([...bar.querySelectorAll('a.nav-link')].map((a) => [a.hash.slice(1), a]));
+    const spy = new IntersectionObserver((entries) => {
+      for (const en of entries) {
+        if (!en.isIntersecting) continue;
+        links.forEach((a, id) => (id === en.target.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+      }
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    links.forEach((_, id) => { const s = document.getElementById(id); if (s) spy.observe(s); });
+  }
+
+  // The water: pale caustic light on white, pink on the older side and blue on the newer. Half resolution.
+  const canvas = document.querySelector('canvas.water');
+  const gl = canvas && canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
+  if (!gl) { if (canvas) canvas.remove(); return; }
+  const VERT = 'attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }';
+  const FRAG = `
+    precision highp float;
+    uniform vec2 u_res;
+    uniform float u_time;
+    uniform float u_scroll;
+    uniform vec4 u_rip[4];
+    vec2 hash2(vec2 p) {
+      p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
+      return fract(sin(p) * 43758.5453);
+    }
+    // Distance to the nearest cell edge of moving Worley cells: zero along the bright caustic lines.
+    float edge(vec2 p, float t) {
+      vec2 i = floor(p), f = fract(p);
+      float d1 = 8.0, d2 = 8.0;
+      for (int y = -1; y <= 1; y++) {
+        for (int x = -1; x <= 1; x++) {
+          vec2 g = vec2(float(x), float(y));
+          vec2 o = 0.5 + 0.42 * sin(t + 6.2831853 * hash2(i + g));
+          vec2 r = g + o - f;
+          float d = dot(r, r);
+          if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) { d2 = d; }
+        }
+      }
+      return sqrt(d2) - sqrt(d1);
+    }
+    // Slow currents bend the cells so the lines curve like light through moving water.
+    vec2 warp(vec2 p, float t, float a) {
+      p += a * vec2(sin(p.y * 1.9 + t * 0.31), cos(p.x * 1.7 - t * 0.27));
+      p += a * 0.5 * vec2(sin(p.y * 3.3 - t * 0.23 + 1.7), cos(p.x * 3.1 + t * 0.29 + 0.4));
+      return p;
+    }
+    void main() {
+      vec2 frag = gl_FragCoord.xy;
+      float t = u_time;
+      vec2 disp = vec2(0.0);
+      float ring = 0.0;
+      for (int k = 0; k < 4; k++) {
+        vec4 r = u_rip[k];
+        float age = t - r.z;
+        if (r.w > 0.0 && age > 0.0 && age < 4.0) {
+          vec2 v = (frag - r.xy) / u_res.y;
+          float dist = length(v);
+          float front = age * 0.32;
+          float env = exp(-abs(dist - front) * 12.0) * exp(-age * 0.9) * r.w;
+          float w = sin((dist - front) * 60.0);
+          disp += v / max(dist, 0.001) * w * env * 0.05;
+          ring += env * (0.55 + 0.45 * w);
+        }
+      }
+      vec2 p = warp(frag / u_res.y * 4.2 - vec2(0.0, u_scroll) + disp * 4.2, t, 0.3);
+      float a = edge(p, t * 0.5);
+      float b = edge(warp(p * 1.35 + vec2(2.3, 7.1), t * 1.2, 0.18), t * 0.65);
+      float la = pow(smoothstep(0.17, 0.0, a), 1.6), lb = pow(smoothstep(0.13, 0.0, b), 1.6);
+      // Two layers of lines, brightest where they cross: the glints of a pool floor.
+      float c = pow(la * 0.55 + lb * 0.35 + la * lb * 1.3, 1.35) * 1.15;
+      vec2 s = frag / u_res;
+      float light = smoothstep(1.25, 0.05, length((s - vec2(0.5, 1.08)) * vec2(0.9, 1.25)));
+      float breathe = 0.85 + 0.15 * sin(t * 0.25);
+      vec3 tint = mix(vec3(0.992, 0.647, 0.765), vec3(0.537, 0.769, 0.957), smoothstep(0.38, 0.62, s.x));
+      float glow = c / (1.0 + 0.9 * c);  // soft shoulder, so crossings glow and never fill in flat
+      float depth = glow * 0.5 * mix(0.45, 1.0, light) * breathe + 0.07 * light + clamp(ring, 0.0, 1.0) * 0.2;
+      vec3 col = mix(vec3(1.0), tint, clamp(depth, 0.0, 0.6));
+      col += (fract(sin(dot(frag, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.01;
+      gl_FragColor = vec4(col, 1.0);
+    }`;
+  const shader = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, shader(gl.VERTEX_SHADER, VERT));
+  gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FRAG));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { canvas.remove(); return; }
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'p');
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const uRes = gl.getUniformLocation(prog, 'u_res');
+  const uTime = gl.getUniformLocation(prog, 'u_time');
+  const uScroll = gl.getUniformLocation(prog, 'u_scroll');
+  const uRip = gl.getUniformLocation(prog, 'u_rip');
+
+  const SCALE = 0.5, STILL = 14, RIPPLES = 4;
+  const rip = new Float32Array(RIPPLES * 4);
+  const t0 = performance.now();
+  let raf = 0, last = 0, next = 0;
+  const size = () => {
+    const k = Math.min(window.devicePixelRatio || 1, 1.5) * SCALE;  // soft light needs few pixels; spare the battery
+    const w = Math.max(1, Math.round(window.innerWidth * k)), h = Math.max(1, Math.round(window.innerHeight * k));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
+  };
+  const draw = (t) => {
+    size();
+    gl.uniform2f(uRes, canvas.width, canvas.height);
+    gl.uniform1f(uTime, t);
+    gl.uniform1f(uScroll, window.scrollY / Math.max(window.innerHeight, 1) * 1.2);  // drifts at about a third of the page speed
+    gl.uniform4fv(uRip, rip);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+  const frame = (now) => {
+    raf = requestAnimationFrame(frame);
+    if (now - last < 31) return;  // about 30 frames a second is plenty for water this slow
+    last = now;
+    draw((now - t0) / 1000);
+  };
+  const start = () => {
+    cancelAnimationFrame(raf);
+    if (reduce.matches) draw(STILL);
+    else raf = requestAnimationFrame(frame);
+  };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) cancelAnimationFrame(raf); else start(); });
+  if (reduce.addEventListener) reduce.addEventListener('change', start);
+  window.addEventListener('resize', () => { if (reduce.matches) draw(STILL); }, { passive: true });
+  // A click sends a ripple through the water; a button or row sends a stronger one.
+  window.addEventListener('pointerdown', (ev) => {
+    if (reduce.matches) return;
+    const k = canvas.width / window.innerWidth;
+    const strong = ev.target instanceof Element && ev.target.closest('button, .btn, summary, .nav-link');
+    rip.set([ev.clientX * k, (window.innerHeight - ev.clientY) * k, (performance.now() - t0) / 1000, strong ? 1 : 0.6], (next++ % RIPPLES) * 4);
+  }, { passive: true });
+  canvas.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); cancelAnimationFrame(raf); canvas.remove(); });
+  start();
+  requestAnimationFrame(() => canvas.classList.add('is-live'));
+})();
 </script>
 </body>
 </html>
