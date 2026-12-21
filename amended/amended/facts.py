@@ -33,6 +33,11 @@ DUTY = re.compile(r"\b(must|shall|required?|requires|needs? to|has to|mandatory)
 CHOICE = re.compile(r"\b(may|can|could|permissible|acceptable|optional)\b", re.I)
 ADVICE = re.compile(r"\bshould\b", re.I)
 NEGATIVE = re.compile(r"\b(not|never|no|none|cannot|without|nor)\b", re.I)
+CLAUSE = re.compile(r"[,;:.()]|\b(?:and|or|but)\b|(?=\bnor\b)", re.I)
+# "not without", or "not (be) refused ... without"
+CANCELS = re.compile(r"\b(?:not|never|cannot)\s+"
+                     r"(?:(?:\w+\s+)?(?:refus|den[iy]|reject|withh|declin|exclud)\w*\b.*?)?"
+                     r"\b(?:not|never|no|none|without)\b", re.I)
 
 
 @lru_cache(maxsize=None)
@@ -98,7 +103,20 @@ def billing_codes(text: str) -> set[str]:
 
 
 def negated(text: str) -> bool:
-    return len(NEGATIVE.findall(text)) % 2 == 1
+    """True when any clause of the text says "no".
+
+    The text is split into clauses at punctuation and at "and", "or", "but" and
+    "nor". A clause is negated if it has a negative word, however many it has:
+    "cannot be billed without a signed order" is one prohibition with a condition.
+    Two negatives cancel only when they are side by side ("not without"), or when
+    the first one governs a verb of refusal, with at most one word between them
+    ("shall not refuse without cause").
+
+    Known boundary: this is one answer for the whole text. If a rule has two
+    prohibitions and loses one, it is still negated and the loss is not seen here.
+    "No more than three" also counts as negative.
+    """
+    return any(NEGATIVE.search(CANCELS.sub(" ", clause)) for clause in CLAUSE.split(text))
 
 
 def _numbers_only(found: Counter[str]) -> Counter[str]:

@@ -81,6 +81,22 @@ def test_code_table(made):
                                                                      ("97153", "No")]
 
 
+def test_code_rows_know_their_section(made):
+    assert {r.cite for r in made.codes} == {"Attachment A, C"}
+
+
+@pytest.mark.parametrize("size", [(612, 1008), (595, 842), (792, 612)], ids=["legal", "a4", "landscape"])
+def test_the_footer_is_found_on_any_page_size(tmp_path, size):
+    paper = Paper(size=size)
+    paper.heading("5.0 Requirements")
+    paper.y = size[1] - 60
+    paper.text("This rule sits just above the footer.")
+    paper.y = size[1] - 30
+    paper.text("Revised yearly by the agency.")
+    made = parse(paper.save(tmp_path / "p.pdf"))
+    assert [(r.cite, r.text) for r in made.rules] == [("5.0", "This rule sits just above the footer.")]
+
+
 def test_attachment_cite(made):
     assert at(made, "Attachment A, C") == ["Report the most specific code."]
 

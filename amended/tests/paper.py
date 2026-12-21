@@ -9,15 +9,16 @@ LEFT = {"h": 72, "p": 108, "a": 126, "1": 144, "A": 162}
 
 
 class Paper:
-    def __init__(self, date: str = "January 1, 2020"):
+    def __init__(self, date: str = "January 1, 2020", size: tuple[int, int] = (612, 792)):
         self.doc = pymupdf.open()
         self.date = date
+        self.size = size
         self.new_page()
         self.write("1.0 Description of the Procedure" + "." * 40 + " 1")
         self.new_page()
 
     def new_page(self):
-        self.page = self.doc.new_page(width=612, height=792)
+        self.page = self.doc.new_page(width=self.size[0], height=self.size[1])
         for y, text in ((48, "NC Medicaid"),
                         (62, "Test Policy        Clinical Coverage Policy No: 99Z"),
                         (76, f"Amended Date: {self.date}")):

@@ -66,7 +66,7 @@ def wrong_codes(policy: Policy) -> list[Problem]:
             else:
                 detail += f" {right} does not appear anywhere in this edition."
             quote = both.text if both else " | ".join([code, *row.cells.values()])
-            problems.append(Problem("code", row.page, "Attachment A, C", code, right,
+            problems.append(Problem("code", row.page, row.cite or "Code table", code, right,
                                     detail, quote))
     return problems
 
@@ -116,6 +116,22 @@ def _share(title: str, words: set[str]) -> float:
     return len(subject & words) / len(subject) if subject else 0.0
 
 
+def _moved_to(was: str, titles: dict[str, str], skip: set[str]) -> str:
+    """The one section whose title is about the same thing as an old title.
+
+    At least half of the subject words in the two titles have to be shared. Returns
+    "" when nothing reaches that, or when two sections do equally well.
+    """
+    subject, alike = _subject(was), {}
+    for number, title in titles.items():
+        other = _subject(title)
+        if number not in skip and subject & other:
+            alike[number] = len(subject & other) / len(subject | other)
+    best = max(alike.values(), default=0)
+    found = [number for number, share in alike.items() if share == best]
+    return found[0] if best >= 0.5 and len(found) == 1 else ""
+
+
 def wrong_pointers(old: Policy, new: Policy) -> list[Problem]:
     """A reference to a section that exists but is now about something else.
 
@@ -138,7 +154,7 @@ def wrong_pointers(old: Policy, new: Policy) -> list[Problem]:
                               if len(_subject(t)) >= 2 and _share(t, after) == 1
                               and n not in targets and n != rule.section), "")
                 if not _share(title, words) and _share(was, words) >= 0.5:
-                    expected = next((n for n in targets if n != target), "")
+                    expected = _moved_to(was, new.titles, {target, rule.section})
                     detail = (f"{target} was \u201c{was}\u201d in the older edition. "
                               f"It is now \u201c{title}\u201d.")
                 elif other and not _share(title, after):

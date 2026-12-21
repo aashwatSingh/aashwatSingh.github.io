@@ -29,6 +29,13 @@ def _change(change: Change) -> dict:
     return out
 
 
+def _cell(item: lists.Item, old: Policy, new: Policy) -> dict:
+    """The code-table cell an item checks, as each edition has it. None: no such cell."""
+    before, after = lists._cell(item, old), lists._cell(item, new)
+    return {"code": item.code, "column": item.column,
+            "old": before and before[0], "new": after and after[0]}
+
+
 def build(old: Policy, new: Policy, checklist: str | Path | None = None,
           key: str | Path | None = None, changes: list[Change] | None = None) -> dict:
     changes = compare(old, new) if changes is None else changes
@@ -52,6 +59,7 @@ def build(old: Policy, new: Policy, checklist: str | Path | None = None,
                 "id": r.item.id, "check": r.item.check, "verdict": r.verdict, "note": r.note,
                 "section": r.item.section, "old_page": r.old_page, "new_page": r.new_page,
                 "source": r.item.quote or f"{r.item.code}, {r.item.column}: {r.item.value}",
+                **({"cell": _cell(r.item, old, new)} if r.item.code else {}),
                 "changes": [_change(c) for c in r.changes],
             } for r in results],
             "uncovered": [order[id(c)] for c in lists.uncovered(results, changes)],

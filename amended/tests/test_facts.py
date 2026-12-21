@@ -42,6 +42,22 @@ def test_force(text, level):
 def test_two_negatives_cancel():
     assert negated("must not be billed")
     assert not negated("shall not refuse without cause")
+    assert not negated("Coverage is not without limits.")
+
+
+@pytest.mark.parametrize("text", [
+    "no backdating and no stamped signatures", "not covered and never billable",
+    "cannot be billed without a signed order",
+    "Services provided without prior approval are not covered.",
+    "shall not refuse", "shall not refuse a visit, and shall not bill without an order",
+])
+def test_repeated_negatives_stay_negated(text):
+    assert negated(text)
+
+
+def test_a_second_negative_is_not_reported_as_a_reversal():
+    assert differences("Visits are not covered.", "Visits are not covered and never billable.") == []
+    assert differences("It may be billed.", "It may not be billed without an order.") == ["adds “not”"]
 
 
 def test_plain_ignores_typography_and_list_endings():

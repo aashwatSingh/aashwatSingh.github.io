@@ -33,6 +33,18 @@ ABBREVIATION = re.compile(
 ROMAN = ("i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii")
 
 
+def format_cite(section: str, path: str = "") -> str:
+    """How a place in the policy is written for a reader: "5.3.1.a", "Attachment A, C"."""
+    where = {"Front": "Opening page", "Related": "Related policies"}.get(section, "")
+    if where:
+        return where
+    where = section
+    if section[:1].isalpha():
+        letter, _, rest = section.partition(".")
+        where = f"Attachment {letter}" + (f", {rest}" if rest else "")
+    return f"{where}.{path}" if path else where
+
+
 @dataclass
 class Rule:
     """One sentence, list item or table row."""
@@ -48,16 +60,7 @@ class Rule:
 
     @property
     def cite(self) -> str:
-        where = {"Front": "Opening page", "Related": "Related policies"}.get(self.section, "")
-        if where:
-            return where
-        where = self.section
-        if self.section[:1].isalpha():
-            letter, _, rest = self.section.partition(".")
-            where = f"Attachment {letter}" + (f", {rest}" if rest else "")
-        if self.path:
-            where = f"{where}.{self.path}"
-        return where
+        return format_cite(self.section, self.path)
 
     def as_dict(self) -> dict:
         return {**asdict(self), "cite": self.cite}
@@ -70,6 +73,11 @@ class CodeRow:
     page: int
     table: int
     order: int
+    section: str = ""
+
+    @property
+    def cite(self) -> str:
+        return format_cite(self.section)
 
 
 @dataclass
@@ -392,16 +400,18 @@ def parse(path: str | Path) -> Policy:
     log_start = log_end = 0
 
     for index, rows in enumerate(pages, 1):
+        rect = document[index - 1].rect
+        bottom = rect.height - 47  # the footer starts here
         header_end = max([r.y1 for r in rows if r.y < 90
                           and (r.text in furniture or "Amended Date:" in r.text)] or [0])
         rows = [r for r in rows
-                if r.y > header_end and r.y < 745 and not BOILERPLATE.match(r.text)]
+                if r.y > header_end and r.y < bottom and not BOILERPLATE.match(r.text)]
         if state == "contents":
             if any(re.search(r"\.{6,}", r.text) for r in rows):
                 continue
             state = "body"
             build.heading("Front", "Before section 1.0")
-        clip = pymupdf.Rect(0, header_end + 1, 612, 745)
+        clip = pymupdf.Rect(0, header_end + 1, rect.width, bottom)
         tables = []
         if _has_grid(document[index - 1], clip):
             tables = [t for t in document[index - 1].find_tables(clip=clip).tables
@@ -517,7 +527,7 @@ def _read_table(table, page: int, policy: Policy, build: _Builder,
                 cells = {columns[i] if i < len(columns) and columns[i] else f"column {i + 1}": c
                          for i, c in enumerate(row) if i}
                 order = sum(1 for r in policy.codes if r.table == table_id)
-                policy.codes.append(CodeRow(code, cells, page, table_id, order))
+                policy.codes.append(CodeRow(code, cells, page, table_id, order, build.section))
         return table_id
     lead = build.rules[-1].text if build.rules else ""
     for row in grid:

@@ -43,15 +43,13 @@
   --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --mono: "Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --z-water: 0; --z-content: 1; --z-bar: 10; --z-skip: 20;
+  --z-bar: 10; --z-skip: 20;
   interpolate-size: allow-keywords;
 }
 * { box-sizing: border-box; }
 html { background: var(--bg); scroll-padding-top: 5.5rem; -webkit-text-size-adjust: 100%; }
 body { margin: 0; color: var(--ink); font: 400 1.0938rem/1.6 var(--serif); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
-canvas.water { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: var(--z-water); pointer-events: none; opacity: 0; transition: opacity 1.8s var(--ease); }
-canvas.water.is-live { opacity: 1; }
-main { position: relative; z-index: var(--z-content); max-width: 57rem; margin: 0 auto; padding: 0 1.5rem 6rem; }
+main { max-width: 57rem; margin: 0 auto; padding: 0 1.5rem 6rem; }
 a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; text-decoration-color: oklch(0.2 0.018 300 / 0.4); overflow-wrap: anywhere; transition: text-decoration-color 0.45s var(--ease); }
 a:hover { text-decoration-color: currentColor; }
 button, input { font: inherit; color: inherit; }
@@ -263,7 +261,7 @@ footer p { margin-bottom: 0.4rem; }
   .chev { transition: none; }
   .rows details::details-content { transition: opacity 0.3s linear, content-visibility 0.3s allow-discrete; }
 }
-@media print { canvas.water, .bar, .skip, .tools, .more { display: none; } }
+@media print { .bar, .skip, .tools, .more { display: none; } }
 
 @media (max-width: 760px) {
   main { padding: 0 1.1rem 5rem; }
@@ -306,7 +304,6 @@ footer p { margin-bottom: 0.4rem; }
 </style>
 </head>
 <body>
-<canvas class="water" aria-hidden="true"></canvas>
 <a class="skip" href="#checklist">Skip to the checklist</a>
 <header class="bar" data-bar>
   <nav aria-label="Sections">
@@ -558,21 +555,24 @@ const chip = (key, label) => el("span", { class: `chip ${key}` }, label);
 const brief = (item) => item.note.replace("No close match in the newer edition. ", "").replace("The wording changed, but no number, code or “must” did.", "Only the wording changed.").split("; ").map(plain).join("; ");
 
 /* Checklist */
+function cellBody(item) {
+  const { code, column } = item.cell;
+  const cell = (side) => sheet(side, `${year(side)}: ${item.section}, page ${item[side + "_page"]}`, el("p", {}, `${code}, ${column}: ${item.cell[side] || "blank"}`));
+  const now = item.verdict === "gone" ? sheet("new", `${year("new")} edition`, el("p", {}, item.note)) : cell("new");
+  for (const c of item.changes) now.append(el("h4", {}, `Also mentions ${code}: ${at(c.new)}`), el("p", {}, c.new.text));
+  return el("div", { class: "pair" }, cell("old"), now);
+}
 function itemBody(item) {
+  if (item.verdict === "unsourced") return el("p", {}, `The checklist cites “${item.source}”. ${item.note} Nothing was compared.`);
+  if (item.cell) return cellBody(item);
   const first = item.changes[0];
   if (item.verdict === "gone") {
-    const near = first && first.nearest, box = el("div", { class: "pair" });
+    const near = first.nearest, box = el("div", { class: "pair" });
     box.append(sheet("old", `${year("old")}: ${at(first.old)}`, el("p", {}, first.old.text)));
     if (near) box.append(sheet("new", `Nearest rule in ${year("new")}: ${at(near)}`, el("p", {}, near.text)));
     return box;
   }
-  if (first && first.old) return pair(first);
-  const value = item.verdict === "edit" ? item.note.split(" → ").pop() : "Yes";
-  const box = el("div", { class: "pair" }), code = item.source.split(",")[0];
-  const now = sheet("new", `${year("new")}: ${item.section}, page ${item.new_page}`, el("p", {}, item.source.replace(/: .*$/, `: ${value}`)));
-  for (const c of item.changes) now.append(el("h4", {}, `Also mentions ${code}: ${at(c.new)}`), el("p", {}, c.new.text));
-  box.append(sheet("old", `${year("old")}: ${item.section}, page ${item.old_page}`, el("p", {}, item.source)), now);
-  return box;
+  return pair(first);
 }
 function drawChecks() {
   const order = Object.keys(VERDICT), items = [...report.checklist.items].sort((a, b) => order.indexOf(a.verdict) - order.indexOf(b.verdict));
@@ -706,8 +706,6 @@ show(asked);
 </script>
 <script>
 (() => {
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-
   // The bar fades out while scrolling down and back in while scrolling up.
   const bar = document.querySelector('[data-bar]');
   if (bar) {
@@ -732,135 +730,6 @@ show(asked);
     }, { rootMargin: '-45% 0px -50% 0px' });
     links.forEach((_, id) => { const s = document.getElementById(id); if (s) spy.observe(s); });
   }
-
-  // The water: pale caustic light on white, pink on the older side and blue on the newer. Half resolution.
-  const canvas = document.querySelector('canvas.water');
-  const gl = canvas && canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
-  if (!gl) { if (canvas) canvas.remove(); return; }
-  const VERT = 'attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }';
-  const FRAG = `
-    precision highp float;
-    uniform vec2 u_res;
-    uniform float u_time;
-    uniform float u_scroll;
-    uniform vec4 u_rip[4];
-    vec2 hash2(vec2 p) {
-      p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
-      return fract(sin(p) * 43758.5453);
-    }
-    // Distance to the nearest cell edge of moving Worley cells: zero along the bright caustic lines.
-    float edge(vec2 p, float t) {
-      vec2 i = floor(p), f = fract(p);
-      float d1 = 8.0, d2 = 8.0;
-      for (int y = -1; y <= 1; y++) {
-        for (int x = -1; x <= 1; x++) {
-          vec2 g = vec2(float(x), float(y));
-          vec2 o = 0.5 + 0.42 * sin(t + 6.2831853 * hash2(i + g));
-          vec2 r = g + o - f;
-          float d = dot(r, r);
-          if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) { d2 = d; }
-        }
-      }
-      return sqrt(d2) - sqrt(d1);
-    }
-    // Slow currents bend the cells so the lines curve like light through moving water.
-    vec2 warp(vec2 p, float t, float a) {
-      p += a * vec2(sin(p.y * 1.9 + t * 0.31), cos(p.x * 1.7 - t * 0.27));
-      p += a * 0.5 * vec2(sin(p.y * 3.3 - t * 0.23 + 1.7), cos(p.x * 3.1 + t * 0.29 + 0.4));
-      return p;
-    }
-    void main() {
-      vec2 frag = gl_FragCoord.xy;
-      float t = u_time;
-      vec2 disp = vec2(0.0);
-      float ring = 0.0;
-      for (int k = 0; k < 4; k++) {
-        vec4 r = u_rip[k];
-        float age = t - r.z;
-        if (r.w > 0.0 && age > 0.0 && age < 4.0) {
-          vec2 v = (frag - r.xy) / u_res.y;
-          float dist = length(v);
-          float front = age * 0.32;
-          float env = exp(-abs(dist - front) * 12.0) * exp(-age * 0.9) * r.w;
-          float w = sin((dist - front) * 60.0);
-          disp += v / max(dist, 0.001) * w * env * 0.05;
-          ring += env * (0.55 + 0.45 * w);
-        }
-      }
-      vec2 p = warp(frag / u_res.y * 4.2 - vec2(0.0, u_scroll) + disp * 4.2, t, 0.3);
-      float a = edge(p, t * 0.5);
-      float b = edge(warp(p * 1.35 + vec2(2.3, 7.1), t * 1.2, 0.18), t * 0.65);
-      float la = pow(smoothstep(0.17, 0.0, a), 1.6), lb = pow(smoothstep(0.13, 0.0, b), 1.6);
-      // Two layers of lines, brightest where they cross: the glints of a pool floor.
-      float c = pow(la * 0.55 + lb * 0.35 + la * lb * 1.3, 1.35) * 1.15;
-      vec2 s = frag / u_res;
-      float light = smoothstep(1.25, 0.05, length((s - vec2(0.5, 1.08)) * vec2(0.9, 1.25)));
-      float breathe = 0.85 + 0.15 * sin(t * 0.25);
-      vec3 tint = mix(vec3(0.992, 0.647, 0.765), vec3(0.537, 0.769, 0.957), smoothstep(0.38, 0.62, s.x));
-      float glow = c / (1.0 + 0.9 * c);  // soft shoulder, so crossings glow and never fill in flat
-      float depth = glow * 0.5 * mix(0.45, 1.0, light) * breathe + 0.07 * light + clamp(ring, 0.0, 1.0) * 0.2;
-      vec3 col = mix(vec3(1.0), tint, clamp(depth, 0.0, 0.6));
-      col += (fract(sin(dot(frag, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.01;
-      gl_FragColor = vec4(col, 1.0);
-    }`;
-  const shader = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
-  const prog = gl.createProgram();
-  gl.attachShader(prog, shader(gl.VERTEX_SHADER, VERT));
-  gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FRAG));
-  gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { canvas.remove(); return; }
-  gl.useProgram(prog);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const loc = gl.getAttribLocation(prog, 'p');
-  gl.enableVertexAttribArray(loc);
-  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  const uRes = gl.getUniformLocation(prog, 'u_res');
-  const uTime = gl.getUniformLocation(prog, 'u_time');
-  const uScroll = gl.getUniformLocation(prog, 'u_scroll');
-  const uRip = gl.getUniformLocation(prog, 'u_rip');
-
-  const SCALE = 0.5, STILL = 14, RIPPLES = 4;
-  const rip = new Float32Array(RIPPLES * 4);
-  const t0 = performance.now();
-  let raf = 0, last = 0, next = 0;
-  const size = () => {
-    const k = Math.min(window.devicePixelRatio || 1, 1.5) * SCALE;  // soft light needs few pixels; spare the battery
-    const w = Math.max(1, Math.round(window.innerWidth * k)), h = Math.max(1, Math.round(window.innerHeight * k));
-    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
-  };
-  const draw = (t) => {
-    size();
-    gl.uniform2f(uRes, canvas.width, canvas.height);
-    gl.uniform1f(uTime, t);
-    gl.uniform1f(uScroll, window.scrollY / Math.max(window.innerHeight, 1) * 1.2);  // drifts at about a third of the page speed
-    gl.uniform4fv(uRip, rip);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-  };
-  const frame = (now) => {
-    raf = requestAnimationFrame(frame);
-    if (now - last < 31) return;  // about 30 frames a second is plenty for water this slow
-    last = now;
-    draw((now - t0) / 1000);
-  };
-  const start = () => {
-    cancelAnimationFrame(raf);
-    if (reduce.matches) draw(STILL);
-    else raf = requestAnimationFrame(frame);
-  };
-  document.addEventListener('visibilitychange', () => { if (document.hidden) cancelAnimationFrame(raf); else start(); });
-  if (reduce.addEventListener) reduce.addEventListener('change', start);
-  window.addEventListener('resize', () => { if (reduce.matches) draw(STILL); }, { passive: true });
-  // A click sends a ripple through the water; a button or row sends a stronger one.
-  window.addEventListener('pointerdown', (ev) => {
-    if (reduce.matches) return;
-    const k = canvas.width / window.innerWidth;
-    const strong = ev.target instanceof Element && ev.target.closest('button, .btn, summary, .nav-link');
-    rip.set([ev.clientX * k, (window.innerHeight - ev.clientY) * k, (performance.now() - t0) / 1000, strong ? 1 : 0.6], (next++ % RIPPLES) * 4);
-  }, { passive: true });
-  canvas.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); cancelAnimationFrame(raf); canvas.remove(); });
-  start();
-  requestAnimationFrame(() => canvas.classList.add('is-live'));
 })();
 </script>
 </body>

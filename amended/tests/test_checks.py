@@ -1,9 +1,12 @@
 import json
 
+import pytest
+
 from amended.checklist import Item, load, recheck, uncovered
 from amended.codes import compare_codes
 from amended.compare import compare
 from amended.parse import CodeRow
+from amended.report import build
 from amended.score import judge, score
 from amended.selfcheck import check, wrong_codes, wrong_pointers
 
@@ -56,6 +59,22 @@ def test_code_cell_verdicts(policy):
     assert say("97155").verdict == "read"
 
 
+def test_report_carries_the_cell_from_both_editions(policy, tmp_path):
+    old = codes(policy, [("97151", "No"), ("97153", "Yes")], ("A.C", PLAN))
+    new = codes(policy, [("97151", "No")], ("A.C", PLAN), ("A.C", "97151 is billed once per year."))
+    items = [("97151", "Telehealth", "No"), ("97151", "Unit", "15 minutes"),
+             ("97153", "Telehealth", "Yes"), ("97151", "Telehealth", "Yes")]
+    path = tmp_path / "list.json"
+    path.write_text(json.dumps({"items": [
+        {"id": str(i), "check": "", "section": "A.C", "code": code, "column": column, "value": value}
+        for i, (code, column, value) in enumerate(items)]}))
+    found = build(old, new, path)["checklist"]["items"]
+    assert [(i["verdict"], i["cell"]["old"], i["cell"]["new"]) for i in found] == [
+        ("read", "No", "No"), ("read", "15 minutes", "15 minutes"),
+        ("gone", "Yes", None), ("unsourced", "No", "No")]
+    assert found[2]["changes"] == []
+
+
 def test_uncovered_lists_new_duties_only(policy):
     old = policy(("5.1", PLAN))
     new = policy(("5.1", PLAN), ("5.3", "The plan must include a crisis plan for each patient."),
@@ -95,6 +114,14 @@ def test_transposed_code(policy):
     assert (found.found, found.expected) == ("91754", "97154")
 
 
+def test_wrong_code_is_cited_where_its_table_is(policy):
+    made = codes(policy, [("97153", "Yes"), ("91754", "Yes"), ("97155", "Yes")])
+    assert wrong_codes(made)[0].cite == "Code table"  # section not known
+    for row in made.codes:
+        row.section = "B.E"
+    assert wrong_codes(made)[0].cite == "Attachment B, E"
+
+
 def test_codes_out_of_order_without_a_swap_are_left_alone(policy):
     assert wrong_codes(codes(policy, [("97153", ""), ("29075", ""), ("97155", "")])) == []
     assert wrong_codes(codes(policy, [("97151", ""), ("97153", ""), ("97155", "")])) == []
@@ -113,6 +140,21 @@ def test_reference_that_now_lands_elsewhere(policy):
                    titles={"3.5": "Medical Necessity Criteria", "6.1": "Billing"})
     found, = wrong_pointers(before, after)
     assert "was “Telephonic Criteria”" in found.detail
+
+
+@pytest.mark.parametrize("titles, expected", [
+    ({"3.1": "Telephonic Services"}, "3.1"),  # and not 4.2, which is only in the same sentence
+    ({}, ""),  # deleted
+    ({"6.1": "Telephonic Billing"}, ""),  # only the section doing the pointing
+    ({"3.1": "Telephonic Services", "3.9": "Telephonic Visits"}, ""),  # could be either
+])
+def test_moved_section_is_found_by_its_title(policy, titles, expected):
+    before = policy(("3.5", "x y z"), titles={"3.5": "Telephonic Criteria"})
+    after = policy(("6.1", "If the rules in subsections 3.5 and 4.2 are met, use telephonic care."),
+                   titles={"3.5": "Medical Necessity Criteria", "4.2": "Record Retention",
+                           "6.1": "Billing", **titles})
+    found, = wrong_pointers(before, after)
+    assert (found.found, found.expected) == ("3.5", expected)
 
 
 def test_reference_whose_own_words_name_another_section(policy):
