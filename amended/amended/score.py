@@ -14,7 +14,6 @@ from pathlib import Path
 from .codes import CodeChange
 from .compare import ADDED, CHANGED, MOVED, REMOVED, REWORDED, Change
 from .facts import plain
-from .parse import Policy
 
 FITS = {
     "added": {ADDED},
@@ -64,16 +63,3 @@ def score(key: dict, changes: list[Change], codes: list[CodeChange]) -> list[dic
         hit, seen = judge_code(claim, codes) if claim["kind"] == "code" else judge(claim, changes)
         rows.append({**claim, "hit": hit, "seen": seen})
     return rows
-
-
-def unlogged(changes: list[Change], new: Policy, since: str) -> list[Change]:
-    """Changed numbers, codes and duties in sections the payor's log never names."""
-    named = {s for row in new.log if row.date > since for s in row.sections}
-    out = []
-    for change in changes:
-        if change.status != CHANGED:
-            continue
-        places = {r.section for r in (change.old, change.new) if r is not None}
-        if not places & named:
-            out.append(change)
-    return out

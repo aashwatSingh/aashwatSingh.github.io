@@ -6,6 +6,7 @@ import math
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
+from functools import lru_cache
 
 from .facts import differences, plain, tokens
 from .parse import Policy, Rule
@@ -36,6 +37,7 @@ class Change:
     differences: list[str] = field(default_factory=list)
     kept: float = 1.0  # share of the old rule's wording still present
     template: bool = False  # only house-style edits that repeat across the policy
+    nearest: Rule | None = None  # for a removed rule: the closest thing left, to look at
 
 
 def _bag(text: str) -> Counter[str]:
@@ -84,12 +86,17 @@ class _Weights:
         return self.overlap(a, b) / total if total else 0.0
 
 
+@lru_cache(maxsize=None)
+def _alike(a: str | tuple[str, ...], b: str | tuple[str, ...]) -> float:
+    return SequenceMatcher(None, a, b).ratio()
+
+
 def _context(a: Rule, b: Rule) -> float:
     """How alike the surroundings are: same section title, same list lead."""
-    title = SequenceMatcher(None, _home(a), _home(b)).ratio()
+    title = _alike(_home(a), _home(b))
     lead = 0.0
     if a.lead and b.lead:
-        lead = SequenceMatcher(None, tokens(a.lead), tokens(b.lead)).ratio()
+        lead = _alike(tokens(a.lead), tokens(b.lead))
     elif not a.lead and not b.lead:
         lead = title
     return max(title, lead) * 0.5 + (title + lead) * 0.25
@@ -218,7 +225,14 @@ def compare(old: Policy, new: Policy) -> list[Change]:
                                   round(weights.inside(before, after), 2)))
             del side[rule.key]
 
-    changes += [Change(REMOVED, rule, None, 0.0) for rule in left.values()]
+    # A removed rule may only have been rewritten past recognition, so point at the
+    # closest rule in the new edition. It is a lead for a person, not a match.
+    def nearest(rule: Rule) -> Rule | None:
+        ranked = max(new.rules, key=lambda r: weights.dice(rule, r) + 0.1 * _context(rule, r))
+        return ranked if weights.dice(rule, ranked) >= 0.25 else None
+
+    changes += [Change(REMOVED, rule, None, 0.0, nearest=nearest(rule))
+                for rule in left.values()]
     changes += [Change(ADDED, None, rule, 0.0) for rule in right.values()]
     _mark_template(changes)
     changes.sort(key=lambda c: (c.new.key if c.new else math.inf,

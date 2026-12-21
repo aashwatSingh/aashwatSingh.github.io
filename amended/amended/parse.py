@@ -344,7 +344,9 @@ class _Builder:
 
 def _has_grid(page: pymupdf.Page, clip: pymupdf.Rect) -> bool:
     """Table detection is slow, so only run it on pages that have ruled lines."""
-    return sum(1 for d in page.get_drawings() if d["rect"].intersects(clip)) > 3
+    # Compare heights directly: a hairline has no area, so it never "intersects".
+    return sum(1 for d in page.get_drawings()
+               if d["rect"].y1 >= clip.y0 and d["rect"].y0 <= clip.y1) > 3
 
 
 def _in_any(row: _Row, boxes: list[pymupdf.Rect]) -> bool:
@@ -466,8 +468,12 @@ def parse(path: str | Path) -> Policy:
 
 
 def _read_log(table, page: int, policy: Policy) -> None:
-    for cells in table.extract():
-        cells = [_clean(c or "") for c in cells]
+    grid = [[_clean(c or "") for c in row] for row in table.extract()]
+    # The finder sometimes reports an empty column between two real ones.
+    width = len(grid[0]) if grid else 0
+    spare = [i for i in range(1, width) if not any(row[i] for row in grid)][:max(width - 3, 0)]
+    for row in grid:
+        cells = [c for i, c in enumerate(row) if i not in spare]
         cells += [""] * (3 - len(cells))
         date = iso_date(cells[0])
         if date:

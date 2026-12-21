@@ -1,7 +1,8 @@
-"""Look for mistakes inside one edition of a payor's document.
+"""Look for mistakes inside a payor's own document.
 
-A configuration copied from a policy copies its typos too. These two checks need
-nothing but the document itself.
+A configuration copied from a policy copies its typos too. Transposed codes and
+references to missing sections need nothing but the document itself. Finding a
+reference that now lands on the wrong section also uses the older edition.
 """
 
 from __future__ import annotations
@@ -9,6 +10,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from .facts import tokens
 from .parse import Policy
 
 REFERENCE = re.compile(r"\b(?:sub)?\s?sections?\s+((?:\d{1,2}(?:\.\d{1,2})+(?:\.[a-z])?"
@@ -17,7 +19,7 @@ REFERENCE = re.compile(r"\b(?:sub)?\s?sections?\s+((?:\d{1,2}(?:\.\d{1,2})+(?:\.
 
 @dataclass
 class Problem:
-    kind: str  # "code" or "reference"
+    kind: str  # "code", "reference" or "pointer"
     page: int
     cite: str
     found: str
@@ -97,5 +99,60 @@ def dead_references(policy: Policy) -> list[Problem]:
     return problems
 
 
-def check(policy: Policy) -> list[Problem]:
-    return wrong_codes(policy) + dead_references(policy)
+COMMON = set("a an and by for from in medicaid nchc of on or related requirements specific "
+             "the to with additional covered criteria general limitations services".split())
+
+
+def _words(text: str) -> set[str]:
+    return {w[:-1] if w.endswith("s") else w for w in tokens(text)}
+
+
+def _subject(title: str) -> set[str]:
+    return _words(title) - COMMON
+
+
+def _share(title: str, words: set[str]) -> float:
+    subject = _subject(title)
+    return len(subject & words) / len(subject) if subject else 0.0
+
+
+def wrong_pointers(old: Policy, new: Policy) -> list[Problem]:
+    """A reference to a section that exists but is now about something else.
+
+    Two ways to be sure enough to report it: the sentence matches what that number
+    was called in the older edition and not what it is called now, or the words
+    right after the reference ("... for more information on discharge") name
+    another section.
+    """
+    problems, seen = [], set()
+    for rule in new.rules:
+        words = _words(rule.text)
+        for match in REFERENCE.finditer(rule.text):
+            targets = re.findall(r"\d{1,2}(?:\.\d{1,2})+", match[1])
+            after = _words(re.split(r"[.;)]", rule.text[match.end():])[0])
+            for target in targets:
+                title, was = new.titles.get(target, ""), old.titles.get(target, "")
+                if not _subject(title) or (target, rule.section) in seen:
+                    continue
+                other = next((n for n, t in new.titles.items()
+                              if len(_subject(t)) >= 2 and _share(t, after) == 1
+                              and n not in targets and n != rule.section), "")
+                if not _share(title, words) and _share(was, words) >= 0.5:
+                    expected = next((n for n in targets if n != target), "")
+                    detail = (f"{target} was \u201c{was}\u201d in the older edition. "
+                              f"It is now \u201c{title}\u201d.")
+                elif other and not _share(title, after):
+                    expected = other
+                    detail = (f"{target} is \u201c{title}\u201d. "
+                              f"\u201c{new.titles[other]}\u201d is {other}.")
+                else:
+                    continue
+                seen.add((target, rule.section))
+                problems.append(Problem("pointer", rule.page, rule.cite, target, expected,
+                                        detail, rule.text))
+    return problems
+
+
+def check(policy: Policy, older: Policy | None = None) -> list[Problem]:
+    found = wrong_codes(policy) + dead_references(policy)
+    return found + (wrong_pointers(older, policy) if older else [])

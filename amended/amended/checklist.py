@@ -1,13 +1,14 @@
 """Re-check a checklist that was built from an older edition.
 
-Each item quotes the rule it came from. The quote is first looked up in the old
-edition, so a checklist that was wrong to begin with is caught before it is
-compared with anything.
+Each item quotes the rule it came from, or names a cell in the billing-code
+table. That source is first looked up in the old edition, so a checklist that was
+wrong to begin with is caught before it is compared with anything.
 """
 
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -24,8 +25,11 @@ WORST = [UNSOURCED, GONE, EDIT, READ, MOVED, HOLDS]
 class Item:
     id: str
     check: str
-    quote: str
     section: str
+    quote: str = ""
+    code: str = ""  # or a cell: billing code, column heading, value
+    column: str = ""
+    value: str = ""
 
 
 @dataclass
@@ -34,12 +38,13 @@ class Result:
     verdict: str
     note: str
     changes: list[Change] = field(default_factory=list)
+    old_page: int = 0
+    new_page: int = 0
 
 
 def load(path: str | Path) -> tuple[dict, list[Item]]:
     data = json.loads(Path(path).read_text(encoding="utf-8"))
-    items = [Item(i["id"], i["check"], i["quote"], i["section"]) for i in data["items"]]
-    return data, items
+    return data, [Item(**item) for item in data["items"]]
 
 
 def find(quote: str, policy: Policy, section: str = "") -> list[Rule]:
@@ -52,22 +57,55 @@ def find(quote: str, policy: Policy, section: str = "") -> list[Rule]:
     return here or hits
 
 
-def recheck(items: list[Item], old: Policy, changes: list[Change]) -> list[Result]:
+def _cell(item: Item, policy: Policy) -> tuple[str, int] | None:
+    for row in policy.codes:
+        for name, value in row.cells.items():
+            if row.code == item.code and item.column.lower() in name.lower():
+                return value, row.page
+    return None
+
+
+def _recheck_cell(item: Item, old: Policy, new: Policy, changes: list[Change]) -> Result:
+    before, after = _cell(item, old), _cell(item, new)
+    if before is None or plain(before[0]) != plain(item.value):
+        return Result(item, UNSOURCED, "The older edition's code table does not say this.")
+    if after is None:
+        return Result(item, GONE, f"The newer edition has no {item.column} cell for {item.code}.",
+                      old_page=before[1])
+    # The cell can stay "Yes" while a new note under the table puts a cap on it.
+    notes = [c for c in changes if c.new is not None and c.status in (ADDED, CHANGED)
+             and re.search(rf"\b{item.code}\b", c.new.text)]
+    if plain(before[0]) != plain(after[0]):
+        verdict, note = EDIT, f"{before[0]} \u2192 {after[0]}"
+    elif notes:
+        many = f"{len(notes)} new rules mention" if len(notes) > 1 else "a new rule mentions"
+        verdict, note = READ, f"The table still says {after[0]}, but {many} {item.code}."
+    else:
+        verdict, note = HOLDS, "Same value in the code table."
+    return Result(item, verdict, note, notes, before[1], after[1])
+
+
+def recheck(items: list[Item], old: Policy, new: Policy, changes: list[Change]) -> list[Result]:
     by_old: dict[int, list[Change]] = {}
     for change in changes:
         if change.old is not None:
             by_old.setdefault(change.old.key, []).append(change)
     results = []
     for item in items:
+        if item.code:
+            results.append(_recheck_cell(item, old, new, changes))
+            continue
         rules = find(item.quote, old, item.section)
         if not rules:
-            results.append(Result(item, UNSOURCED, "This quote is not in the old edition."))
+            results.append(Result(item, UNSOURCED, "This quote is not in the older edition."))
             continue
         linked = [c for r in rules for c in sorted(by_old.get(r.key, []), key=lambda c: c.part)]
         whole = [c for c in linked if not c.part] or linked
         verdicts = [VERDICT[c.status] for c in whole]
         verdict = min(verdicts, key=WORST.index)
-        results.append(Result(item, verdict, _note(verdict, whole), linked))
+        first = whole[verdicts.index(verdict)]
+        results.append(Result(item, verdict, _note(verdict, whole), linked, rules[0].page,
+                              first.new.page if first.new else 0))
     return results
 
 
@@ -77,11 +115,16 @@ def _note(verdict: str, changes: list[Change]) -> str:
     if verdict == MOVED:
         return f"Same words, now at {changes[0].new.cite}."
     if verdict == GONE:
-        return "No rule in the new edition matches this one."
+        near = changes[0].nearest
+        return "No close match in the newer edition." + (
+            f" Start at {near.cite}, page {near.page}." if near else "")
     found = [d for c in changes for d in c.differences]
     if verdict == EDIT:
         return "; ".join(dict.fromkeys(found))
-    return "The wording changed. No number, code or duty did, so a person should read it."
+    moved = next((f" It is now at {c.new.cite}." for c in changes if c.moved), "")
+    kept = min(c.kept for c in changes)
+    lost = f" About {round(kept * 10) * 10}% of the old wording is left." if kept < 0.75 else ""
+    return "The wording changed, but no number, code or \u201cmust\u201d did." + lost + moved
 
 
 def uncovered(results: list[Result], changes: list[Change]) -> list[Change]:

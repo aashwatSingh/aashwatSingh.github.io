@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
+from functools import lru_cache
 
 WORDS = {w: n for n, w in enumerate(
     "zero one two three four five six seven eight nine ten eleven twelve".split())}
@@ -33,6 +34,7 @@ ADVICE = re.compile(r"\bshould\b", re.I)
 NEGATIVE = re.compile(r"\b(not|never|no|none|cannot|without|nor)\b", re.I)
 
 
+@lru_cache(maxsize=None)
 def plain(text: str) -> str:
     """Even out typography so that only wording is compared."""
     text = (text.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"')
@@ -43,8 +45,9 @@ def plain(text: str) -> str:
     return text
 
 
-def tokens(text: str) -> list[str]:
-    return re.findall(r"[a-z0-9]+(?:'[a-z]+)?", plain(text))
+@lru_cache(maxsize=None)
+def tokens(text: str) -> tuple[str, ...]:
+    return tuple(re.findall(r"[a-z0-9]+(?:'[a-z]+)?", plain(text)))
 
 
 def number(text: str) -> str:
@@ -55,6 +58,7 @@ def number(text: str) -> str:
 def quantities(text: str) -> Counter[str]:
     """Numbers with their units, such as "6 calendar month" or "30 visit"."""
     body = REFERENCE.sub(" ", plain(text))
+    body = re.sub(r"\b(to|than|of|least)(?=\d)", r"\1 ", body)  # "up to180 days"
     body = CODES.sub(" ", body)
     found: Counter[str] = Counter()
     spent = []
@@ -107,6 +111,23 @@ def _cancel(gone: list[str], come: list[str]) -> tuple[list[str], list[str]]:
     return kept, come
 
 
+def _say(items: list[str]) -> str:
+    """"6 calendar month" -> "6 calendar months"."""
+    out = []
+    for item in items:
+        count, _, unit = item.partition(" ")
+        if unit and count != "1" and not unit.endswith("percent") and " to " not in f" {item} ":
+            item = f"{count} children" if unit == "child" else item + "s"
+        out.append(item)
+    return ", ".join(out)
+
+
+def _change(gone: list[str], come: list[str], what: str = "") -> str:
+    if gone and come:
+        return f"{what}{_say(gone)} \u2192 {_say(come)}"
+    return f"adds {what}{_say(come)}" if come else f"drops {what}{_say(gone)}"
+
+
 def differences(old: str, new: str, *, table: bool = False, part: str = "",
                 close: bool = True) -> list[str]:
     """Plain-language list of what changed in substance. Empty means wording only.
@@ -126,7 +147,7 @@ def differences(old: str, new: str, *, table: bool = False, part: str = "",
     if part == "new":
         gone = gone if come else []
     if gone or come:
-        out.append(f"number: {', '.join(gone) or 'none'} → {', '.join(come) or 'none'}")
+        out.append(_change(gone, come))
     lost = sorted(set(CODES.findall(old)) - set(CODES.findall(new)))
     gained = sorted(set(CODES.findall(new)) - set(CODES.findall(old)))
     if part == "old":
@@ -134,11 +155,11 @@ def differences(old: str, new: str, *, table: bool = False, part: str = "",
     if part == "new":
         lost = lost if gained else []
     if lost or gained:
-        out.append(f"code: {', '.join(lost) or 'none'} → {', '.join(gained) or 'none'}")
+        out.append(_change(lost, gained, "code "))
     if not table and not part:
         a, b = force(old), force(new)
         if a and b and a != b:
-            out.append(f"force: {a} → {b}")
+            out.append(f"\u201c{a}\u201d \u2192 \u201c{b}\u201d")
         if close and negated(old) != negated(new):
-            out.append("negation: " + ("was negative" if negated(old) else "is now negative"))
+            out.append("drops \u201cnot\u201d" if negated(old) else "adds \u201cnot\u201d")
     return out
