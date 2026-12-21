@@ -51,19 +51,19 @@ If the quote isn't in the older edition, the item comes back as *not sourced*. A
 
 ## How often it is right
 
-Each policy ends with the payor's own table of what it changed. I turned those tables into 128 claims a program can check. They are in `keys/`, with a list of the rows I left out and why.
+Each policy ends with the payor's own table of what it changed. Those tables became 128 claims a program can check. They are in `keys/`, with a list of the rows left out and why.
 
 | | 8F, not seen before | 10A, used for tuning |
 |---|---|---|
 | Changes in the payor's table that Amended found | 66 of 70 | 57 of 58 |
 | Old and new rules paired correctly, among pairs marked changed or reworded | 139 of 146 | not hand-checked |
 
-- I tuned the matching on 10A only. The matching code and the 8F answers were committed in `5cf6214`, before the two 8F editions were compared for the first time.
-- Before that commit I had fixed bugs in how 8F's pages are read.
-- After it I added the checklist, code table and self-check features, and fixed three misreadings: "Policy 1-H" was read as the number 1, "§ 90731" was read as a billing code, and "shall" was reported as "must". Every rule pairing and both scores stayed the same.
-- I read all 146 pairs myself. Nobody else has checked them.
+- The matching was tuned on 10A only. The matching code and the 8F answers were committed in `5cf6214`, before the two 8F editions were compared for the first time.
+- Before that commit, 8F had only been used to fix bugs in how pages are read.
+- After it came the checklist, code table and self-check features, and fixes for three misreadings: "Policy 1-H" was read as the number 1, "§ 90731" was read as a billing code, and "shall" was reported as "must". Every rule pairing and both scores stayed the same.
+- Claude Code read and judged all 146 pairs. They have not had a second, independent check.
 
-In the August 2026 edition of 8F it found four mistakes, and I checked each one against the page. For example, page 36 prints code 91754 where 97154 belongs. It found none in the October 2026 edition of 10A.
+In the August 2026 edition of 8F it found four mistakes, and each one was checked against the page. For example, page 36 prints code 91754 where 97154 belongs. It found none in the October 2026 edition of 10A.
 
 ## Limits
 
@@ -71,7 +71,7 @@ In the August 2026 edition of 8F it found four mistakes, and I checked each one 
 - *Reworded* still needs a person. The numbers, codes and words like "must" are the same, but the meaning may not be.
 - *No match* means nothing in the newer edition was close enough. The rule may have been rewritten, so the report names the nearest one.
 - About one pair in twenty is wrong on 8F, mostly short fragments matched to a longer sentence.
-- The two checklists are samples I wrote for the demo. They aren't any company's.
+- The two checklists are samples written for the demo. They aren't any company's.
 
 ## Tests
 
@@ -83,4 +83,4 @@ python build_site.py --check
 
 The tests on the real PDFs are skipped until `fetch.py` has run. `build_site.py` writes the data behind `index.html`, and `--check` fails if it is out of date.
 
-Not affiliated with NC Medicaid or any payor or vendor. Not billing or legal advice. Fonts are Atkinson Hyperlegible Next and Mono, under the SIL Open Font License (`assets/fonts/`).
+Built by Aashwat Singh with Claude Code. Not affiliated with NC Medicaid or any payor or vendor. Not billing or legal advice. Fonts are Atkinson Hyperlegible Next and Mono, under the SIL Open Font License (`assets/fonts/`).

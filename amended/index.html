@@ -262,7 +262,7 @@ footer p + p { margin-top: 0.5rem; }
     <div class="in">
       <h2>The checklist, checked again</h2>
       <p class="say" id="tally">Loading the comparison…</p>
-      <p class="say quiet">This is a sample I wrote from the 2020 edition. It isn’t any company’s real checklist. Open an item to read both editions.</p>
+      <p class="say quiet">This is a sample written for the demo from the 2020 edition. It isn’t any company’s real checklist. Open an item to read both editions.</p>
       <ul class="checks" id="checks"></ul>
       <noscript><p class="say">The lists on this page need JavaScript. The same report prints in a terminal: see “Run it” below.</p></noscript>
     </div>
@@ -293,23 +293,23 @@ footer p + p { margin-top: 0.5rem; }
   <section id="slips">
     <div class="in">
       <h2>Mistakes in the payor’s own document</h2>
-      <p class="say">Amended also reads the newer edition on its own, looking for section numbers that lead nowhere or to the wrong place, and for billing codes with two digits swapped.<span data-only="8f"> I checked each of these against the page.</span></p>
+      <p class="say">Amended also reads the newer edition on its own, looking for section numbers that lead nowhere or to the wrong place, and for billing codes with two digits swapped.<span data-only="8f"> Each of these was checked against the page.</span></p>
       <div id="sliplist"></div>
-      <p class="say quiet">One more thing to watch for: when I searched for these policies in December 2026, the 2020 editions were still online at their old addresses (<a href="https://medicaid.ncdhhs.gov/documents/files/8f-1/open">8F</a>, <a href="https://medicaid.ncdhhs.gov/documents/files/10a-10/open">10A</a>). Amended prints the date of both files first, so an out-of-date copy is easy to spot.</p>
+      <p class="say quiet">One more thing to watch for: in December 2026 a web search still turned up the 2020 editions at their old addresses (<a href="https://medicaid.ncdhhs.gov/documents/files/8f-1/open">8F</a>, <a href="https://medicaid.ncdhhs.gov/documents/files/10a-10/open">10A</a>). Amended prints the date of both files first, so an out-of-date copy is easy to spot.</p>
     </div>
   </section>
 
   <section id="right">
     <div class="in">
       <h2>How often it is right</h2>
-      <p class="say">Each of these policies ends with the payor’s own table of what it changed. I turned those tables into 128 claims a program can check, then counted how many Amended found.</p>
-      <p class="say">I tuned the matching on 10A only. The matching code and the 8F answers were <a href="https://github.com/aashwatSingh/aashwatSingh.github.io/commit/5cf6214">committed</a> before I compared the two 8F editions for the first time, so the 8F score is the fair one. Before that I had only fixed bugs in how it reads 8F’s pages.</p>
+      <p class="say">Each of these policies ends with the payor’s own table of what it changed. Those tables became 128 claims a program can check, and the score is how many Amended found.</p>
+      <p class="say">The matching was tuned on 10A only. The matching code and the 8F answers were <a href="https://github.com/aashwatSingh/aashwatSingh.github.io/commit/5cf6214">committed</a> before the two 8F editions were compared for the first time, so the 8F score is the fair one. Until then, 8F had only been used to fix bugs in how pages are read.</p>
       <div class="scroll">
         <table class="score">
           <thead><tr><th scope="col"></th><th scope="col">8F, not seen before</th><th scope="col">10A, used for tuning</th></tr></thead>
           <tbody>
             <tr><th scope="row">Changes in the payor’s table that Amended found</th><td>66 of 70</td><td>57 of 58</td></tr>
-            <tr><th scope="row">Old and new rules paired correctly, among pairs marked changed or reworded (I read all of them)</th><td>139 of 146</td><td>Not hand-checked</td></tr>
+            <tr><th scope="row">Old and new rules paired correctly, among pairs marked changed or reworded (Claude Code read and judged each one)</th><td>139 of 146</td><td>Not hand-checked</td></tr>
           </tbody>
         </table>
       </div>
@@ -321,7 +321,7 @@ footer p + p { margin-top: 0.5rem; }
     <div class="in">
       <h2>What it can’t do</h2>
       <ul class="limits">
-        <li>It reads North Carolina Medicaid’s layout. Another payor’s PDF would need changes to the parser, and I have only tested these two policies.</li>
+        <li>It reads North Carolina Medicaid’s layout. Another payor’s PDF would need changes to the parser, and only these two policies have been tested.</li>
         <li>“Reworded” still needs a person. It means the numbers, codes and words like “must” are the same. It doesn’t mean the rule is.</li>
         <li>“No match” means nothing in the newer edition was close enough. The rule may have been rewritten, so Amended names the nearest one to start from.</li>
         <li>About one pair in twenty is wrong on 8F, mostly short fragments matched to a longer sentence. That is why every row shows both texts.</li>
@@ -352,7 +352,7 @@ python -m amended data/nc-8f-2020-12-01.pdf data/nc-8f-2026-08-01.pdf \
 
 <footer>
   <div class="in">
-    <p>Built by <a href="https://www.linkedin.com/in/aashwat-singh">Aashwat Singh</a>. <a class="code" href="https://github.com/aashwatSingh/aashwatSingh.github.io/tree/main/amended">Source and tests</a>.</p>
+    <p>Built by <a href="https://www.linkedin.com/in/aashwat-singh">Aashwat Singh</a> with Claude Code. <a class="code" href="https://github.com/aashwatSingh/aashwatSingh.github.io/tree/main/amended">Source and tests</a>.</p>
     <p class="quiet">Not affiliated with NC Medicaid or Silna Health. Not billing or legal advice: the payor’s current policy is the only authority.</p>
   </div>
 </footer>
