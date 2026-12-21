@@ -1,9 +1,9 @@
 :HL["/tax-shoebox/_next/static/chunks/3hgmbvwhgs2mr.css","style"]
-:HL["/tax-shoebox/_next/static/chunks/1_uhsg5__n2ic.css","style"]
+:HL["/tax-shoebox/_next/static/chunks/395l22fnii33i.css","style"]
 :HL["/tax-shoebox/_next/static/media/GeistMono_Variable.p.23cu1et_81sfl.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/tax-shoebox/_next/static/media/Geist_Variable-s.p.268jyhz2b6sa1.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/tax-shoebox/_next/static/chunks/37xnr22h6nvez.css","style"]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":"capture","h":96,"c":"$Q3"}]]
 1:[["children",{"s":"app","h":96,"c":"$Q2"}]]
-0:{"b":"CskGehg4hPYV6hwrO4Ykk","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"HQXZZ-z-JpMENN_Mzevnj","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
