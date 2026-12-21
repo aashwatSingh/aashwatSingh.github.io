@@ -13,7 +13,10 @@
     body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 16px; box-sizing: border-box;
       background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     main { max-width: 440px; width: 100%; }
-    h1 { font-size: 22px; margin: 0 0 16px; }
+    h1 { font-size: 22px; margin: 0; }
+    h2 { font-size: 15px; font-weight: 600; color: var(--muted); margin: 28px 0 10px; }
+    p { margin: 4px 0 0; color: var(--muted); }
+    p a { color: inherit; }
     a.card { display: block; text-decoration: none; color: inherit; background: var(--card); border: 1px solid var(--border);
       border-radius: 12px; padding: 16px 18px; }
     a.card + a.card { margin-top: 10px; }
@@ -25,6 +28,35 @@
 <body>
   <main>
     <h1>Aashwat Singh</h1>
+    <p>Computer science at UT Dallas. <a href="https://github.com/aashwatSingh">GitHub</a> · <a href="https://linkedin.com/in/aashwat-singh">LinkedIn</a></p>
+
+    <h2>Projects</h2>
+    <a class="card" href="amended/">
+      <strong>Amended →</strong>
+      <span>Compares two editions of a payor policy and shows which prior authorization checklist items broke.</span>
+    </a>
+    <a class="card" href="walkthru-hackutd/">
+      <strong>WalkThru →</strong>
+      <span>HackUTD 2026: dorm move-in and move-out inspections, pre-reviewed by an NVIDIA Nemotron agent.</span>
+    </a>
+    <a class="card" href="tax-shoebox/">
+      <strong>Tax Shoebox →</strong>
+      <span>Receipts for freelancers, read and sorted onto the right Schedule C line.</span>
+    </a>
+    <a class="card" href="linecheck/">
+      <strong>LineCheck →</strong>
+      <span>Checks every number an AI pulls from a tax return against the page it cites.</span>
+    </a>
+
+    <h2>More</h2>
+    <a class="card" href="resurvey/">
+      <strong>Resurvey →</strong>
+      <span>Prototype: checks every change between two road surveys against the paving record.</span>
+    </a>
+    <a class="card" href="walkthru/">
+      <strong>Walkthru, first prototype →</strong>
+      <span>Move-in and move-out inspections residents film from a QR code.</span>
+    </a>
     <a class="card" href="hq/">
       <strong>Comet HQ →</strong>
       <span>School, internship hunt and DSA prep in one ranked list, synced from Canvas.</span>
@@ -36,22 +68,6 @@
     <a class="card" href="hamza/">
       <strong>Hamza Lessons →</strong>
       <span>Track every lesson from the @Hamza97 YouTube channel.</span>
-    </a>
-    <a class="card" href="walkthru/">
-      <strong>Walkthru →</strong>
-      <span>Prototype: move-in and move-out inspections residents film from a QR code.</span>
-    </a>
-    <a class="card" href="linecheck/">
-      <strong>LineCheck →</strong>
-      <span>Prototype: checks every number an AI pulls from a tax return against the page it cites.</span>
-    </a>
-    <a class="card" href="resurvey/">
-      <strong>Resurvey →</strong>
-      <span>Prototype: checks every change between two road surveys against the paving record.</span>
-    </a>
-    <a class="card" href="amended/">
-      <strong>Amended →</strong>
-      <span>Prototype: shows which checklist items a payor’s new policy breaks.</span>
     </a>
   </main>
 </body>

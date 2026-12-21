@@ -1,5 +1,15 @@
 # aashwatsingh.github.io
 
+## Tax Shoebox (`/tax-shoebox/`) and WalkThru (`/walkthru-hackutd/`)
+
+Built copies of two sample-data demos. Don't edit these folders by hand: change the source, run
+`npm run build:pages` there, and copy the result here.
+
+| Folder | Source | Built into |
+| --- | --- | --- |
+| `tax-shoebox/` | `tax-shoebox-app`, `marketing/` | `marketing/out/` |
+| `walkthru-hackutd/` | [`Walkthru-HackUTD`](https://github.com/aashwatSingh/Walkthru-HackUTD) | `dist/` |
+
 ## Comet HQ (`/hq/`)
 
 A dashboard for school and the internship hunt. It syncs your UTD Canvas work (assignments, quizzes, exams,
