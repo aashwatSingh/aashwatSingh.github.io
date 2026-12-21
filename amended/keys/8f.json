@@ -1,0 +1,635 @@
+{
+ "policy": "8F",
+ "old": "2020-12-01",
+ "new": "2026-08-01",
+ "role": "held out",
+ "source": "Policy Implementation and History table, Clinical Coverage Policy 8F, August 1, 2026",
+ "claims": [
+  {
+   "id": "A01",
+   "date": "2026-08-01",
+   "where": "1.0",
+   "kind": "amended",
+   "says": "Redefined Research-Based Behavioral Health Treatment (RB-BHT) description",
+   "old": "services are researched-based behavioral intervention services that prevent or minimize",
+   "new": "is a research-based behavioral intervention service that demonstrates clinical efficacy"
+  },
+  {
+   "id": "A02",
+   "date": "2026-08-01",
+   "where": "1.0",
+   "kind": "amended",
+   "says": "Replaced \"Observation and Directing\" with \"Observation and Direction: is allowed only when\"",
+   "old": "Observation and Directing: Provider's observation and direction of the Paraprofessional",
+   "new": "Observation for modification of Intervention and Technician Direction must be provided when"
+  },
+  {
+   "id": "A03",
+   "date": "2026-08-01",
+   "where": "1.0",
+   "kind": "added",
+   "says": "Added \"Refer to subsection 6.13 Provider Roles and Attachment B\"",
+   "new": "Refer to subsection 6.3 Provider Roles and Attachment B"
+  },
+  {
+   "id": "A04",
+   "date": "2026-08-01",
+   "where": "1.1",
+   "kind": "amended",
+   "says": "Removed initial language that references \"Preventative\" in sentences and added \"To\"",
+   "old": "Preventative means to anticipate the development of a disease",
+   "new": "To anticipate the development of a disease"
+  },
+  {
+   "id": "A05",
+   "date": "2026-08-01",
+   "where": "1.1",
+   "kind": "amended",
+   "says": "Same edit for \"Diagnostic\"",
+   "old": "Diagnostic means to examine specific symptoms",
+   "new": "To examine specific symptoms and facts"
+  },
+  {
+   "id": "A06",
+   "date": "2026-08-01",
+   "where": "1.1",
+   "kind": "amended",
+   "says": "Same edit for \"Therapeutic\"",
+   "old": "Therapeutic means to treat and cure",
+   "new": "To treat and cure disease"
+  },
+  {
+   "id": "A07",
+   "date": "2026-08-01",
+   "where": "1.1",
+   "kind": "added",
+   "says": "Added definition for Caregivers",
+   "new": "Caregiver in this policy refers to"
+  },
+  {
+   "id": "A08",
+   "date": "2026-08-01",
+   "where": "1.1",
+   "kind": "added",
+   "says": "Added definition for Respite",
+   "new": "Provides periodic support and temporary relief to the primary Caregiver"
+  },
+  {
+   "id": "A09",
+   "date": "2026-08-01",
+   "where": "1.1",
+   "kind": "added",
+   "says": "Added definition for Applied Behavior Analysis (ABA)",
+   "new": "Evidence-based, validated, RB-BHT modality for the treatment of ASD"
+  },
+  {
+   "id": "A10",
+   "date": "2026-08-01",
+   "where": "1.1",
+   "kind": "amended",
+   "says": "Replaced \"professional\" with \"provisional\" in Provisional Diagnosis definition",
+   "old": "Professional Diagnosis is defined as a diagnosis",
+   "new": "Provisional Diagnosis Diagnosis for a beneficiary under three years of age"
+  },
+  {
+   "id": "A11",
+   "date": "2026-08-01",
+   "where": "2.1.2",
+   "kind": "amended",
+   "says": "Removed \"under 21 years of age\"",
+   "old": "Medicaid beneficiaries, under 21 years of age, who meet the criteria in Section 3.0",
+   "new": "A Medicaid beneficiary, who meets the criteria in Section 3.0"
+  },
+  {
+   "id": "A12",
+   "date": "2026-08-01",
+   "where": "3.1.2",
+   "kind": "added",
+   "says": "Added criteria when RB-BHT services are delivered telephonically",
+   "new": "When RB-BHT services are delivered telephonically the following criteria must be met"
+  },
+  {
+   "id": "A13",
+   "date": "2026-08-01",
+   "where": "3.1.2",
+   "kind": "removed",
+   "says": "Removed \"Refer to Subsection 3.2.5 for Telephonic-Specific Criteria\"",
+   "old": "Refer to Subsection 3.2.5 for Telephonic-Specific Criteria",
+   "inside": true
+  },
+  {
+   "id": "A14",
+   "date": "2026-08-01",
+   "where": "3.1.3",
+   "kind": "added",
+   "says": "Added examples of Covered Modalities (a-i): Early Start Denver Model",
+   "new": "Early Start Denver Model"
+  },
+  {
+   "id": "A15",
+   "date": "2026-08-01",
+   "where": "3.1.3",
+   "kind": "added",
+   "says": "Added examples of Covered Modalities (a-i): Pivotal Response Training",
+   "new": "Pivotal Response Training"
+  },
+  {
+   "id": "A16",
+   "date": "2026-08-01",
+   "where": "3.1.3",
+   "kind": "added",
+   "says": "Added examples of Covered Modalities (a-i): Enhanced Milieu Teaching",
+   "new": "Enhanced Milieu Teaching"
+  },
+  {
+   "id": "A17",
+   "date": "2026-08-01",
+   "where": "3.1.3",
+   "kind": "added",
+   "says": "Added language to add Attachment B reference",
+   "new": "Providers delivering ABA must comply with both the requirements in this policy and Attachment B"
+  },
+  {
+   "id": "A18",
+   "date": "2026-08-01",
+   "where": "3.2, 3.2.4",
+   "kind": "added",
+   "says": "Added Non-Provisional Diagnosis language",
+   "new": "Non-provisional diagnoses must be made by a Licensed Psychologist"
+  },
+  {
+   "id": "A19",
+   "date": "2026-08-01",
+   "where": "3.2, 3.2.4",
+   "kind": "added",
+   "says": "Added criteria for non-provisional diagnosis (approved tools)",
+   "new": "A non-provisional ASD diagnosis must be made using one of the following"
+  },
+  {
+   "id": "A20",
+   "date": "2026-08-01",
+   "where": "3.2, 3.2.6",
+   "kind": "relocated",
+   "says": "Service Order language moved to subsection 3.2.6",
+   "old": "shall complete and sign a service order",
+   "new": "shall complete and sign a service order"
+  },
+  {
+   "id": "A21",
+   "date": "2026-08-01",
+   "where": "3.2, 3.2.6",
+   "kind": "relocated",
+   "says": "Service Order language moved to subsection 3.2.6: valid for one year",
+   "old": "Service orders are valid for one year",
+   "new": "Service orders are valid for one year"
+  },
+  {
+   "id": "A22",
+   "date": "2026-08-01",
+   "where": "3.2.3, 3.2.7",
+   "kind": "relocated",
+   "says": "Continued stay criteria moved to 3.2.7",
+   "old": "NCHC shall cover a continued stay if",
+   "new": "Medicaid shall cover a continued stay if"
+  },
+  {
+   "id": "A23",
+   "date": "2026-08-01",
+   "where": "3.2.3, 3.2.7",
+   "kind": "relocated",
+   "says": "Continued stay criteria moved to 3.2.7: item b.1",
+   "old": "has achieved current Treatment Plan goals",
+   "new": "has achieved current Treatment Plan goals"
+  },
+  {
+   "id": "A24",
+   "date": "2026-08-01",
+   "where": "3.2.7",
+   "kind": "amended",
+   "says": "Clarified language in criteria (a)",
+   "old": "the desired outcome or level of functioning is not restored",
+   "new": "The desired outcome or level of functioning is achievable"
+  },
+  {
+   "id": "A25",
+   "date": "2026-08-01",
+   "where": "3.2.4, 3.2.8",
+   "kind": "relocated",
+   "says": "Moved Transition or Discharge Criteria to 3.2.8",
+   "old": "determine that a different RB-BHT provider agency is needed",
+   "new": "determine that a different RB-BHT provider agency is needed"
+  },
+  {
+   "id": "A26",
+   "date": "2026-08-01",
+   "where": "3.2.6, 3.2.8",
+   "kind": "amended",
+   "says": "Added requirement for RB-BHT provider to implement treatment program transition or discharge plan",
+   "old": "A beneficiary shall meet at least ONE of the following to be considered for transition or discharge",
+   "new": "shall implement a treatment program transition or discharge plan"
+  },
+  {
+   "id": "A27",
+   "date": "2026-08-01",
+   "where": "3.2.5, 3.1.2",
+   "kind": "relocated",
+   "says": "Telephonic-Specific Criteria now in 3.1.2: safe and effective",
+   "old": "services can be safely and effectively delivered using telephonic",
+   "new": "services can be safely and effectively delivered using telephonic"
+  },
+  {
+   "id": "A28",
+   "date": "2026-08-01",
+   "where": "3.2.5, 3.1.2",
+   "kind": "relocated",
+   "says": "Telephonic-Specific Criteria now in 3.1.2: two points of identification",
+   "old": "identity using two points of identification",
+   "new": "identity using two points of identification"
+  },
+  {
+   "id": "A29",
+   "date": "2026-08-01",
+   "where": "4.2.1",
+   "kind": "amended",
+   "says": "Added non-therapy or unstructured time and examples; removed \"planned social skill training\"",
+   "old": "unless tied to specific planned social skill training",
+   "new": "time spent on the beneficiary's activities that are not explicitly part of a goal"
+  },
+  {
+   "id": "A30",
+   "date": "2026-08-01",
+   "where": "4.2.1",
+   "kind": "amended",
+   "says": "Removed \"respite care\", replaced with \"custodial, respite, or habilitative services\"",
+   "old": "respite care",
+   "new": "custodial or respite care"
+  },
+  {
+   "id": "A31",
+   "date": "2026-08-01",
+   "where": "4.2.1",
+   "kind": "added",
+   "says": "Added: services available through the Individuals with Disabilities Education Act (IDEA)",
+   "new": "services available through the Individuals with Disabilities Education Act"
+  },
+  {
+   "id": "A32",
+   "date": "2026-08-01",
+   "where": "4.2.1",
+   "kind": "added",
+   "says": "Added: staff-only meetings and training",
+   "new": "staff-only meetings and trainings"
+  },
+  {
+   "id": "A33",
+   "date": "2026-08-01",
+   "where": "4.2.1",
+   "kind": "added",
+   "says": "Added: administrative tasks and documentation",
+   "new": "administrative and documentation-related tasks"
+  },
+  {
+   "id": "A34",
+   "date": "2026-08-01",
+   "where": "5.1",
+   "kind": "added",
+   "says": "Added language stating prior approval is based on review of beneficiary's Treatment Plan",
+   "new": "Prior approval is based on review of a beneficiary's Treatment Plan"
+  },
+  {
+   "id": "A35",
+   "date": "2026-08-01",
+   "where": "5.1",
+   "kind": "amended",
+   "says": "Added new prior approval requirements per House Bill 696 (180 days for every plan becomes 180 days at 16 hours a week or fewer)",
+   "old": "covers up to180 calendar days for the initial authorization period",
+   "new": "16 hours or fewer services per week per beneficiary, Medicaid covers up to 180-calendar days"
+  },
+  {
+   "id": "A36",
+   "date": "2026-08-01",
+   "where": "5.1",
+   "kind": "added",
+   "says": "Added new prior approval requirements per House Bill 696 (90 days above 16 hours a week)",
+   "new": "more than 16 hours of services per week, Medicaid covers up to 90 calendar days"
+  },
+  {
+   "id": "A37",
+   "date": "2026-08-01",
+   "where": "5.1",
+   "kind": "amended",
+   "says": "Revised Reauthorization description",
+   "old": "Reauthorization Medicaid and NCHC cover up to 180 calendar days for the reauthorization",
+   "new": "Medicaid reauthorization is based on the medical necessity"
+  },
+  {
+   "id": "A38",
+   "date": "2026-08-01",
+   "where": "5.2.2",
+   "kind": "removed",
+   "says": "Removed paragraph referencing over three years of age",
+   "old": "For Medicaid beneficiaries who are three years of age or older"
+  },
+  {
+   "id": "A39",
+   "date": "2026-08-01",
+   "where": "5.2.2",
+   "kind": "removed",
+   "says": "Removed paragraph referencing under three years of age",
+   "old": "For Medicaid beneficiaries under three years of age, Research-Based"
+  },
+  {
+   "id": "A40",
+   "date": "2026-08-01",
+   "where": "5.3.1",
+   "kind": "added",
+   "says": "Added new requirements for assessments: skills assessment",
+   "new": "A skills assessment to guide the development of objectives"
+  },
+  {
+   "id": "A41",
+   "date": "2026-08-01",
+   "where": "5.3.1",
+   "kind": "added",
+   "says": "Added new requirements for assessments: adaptive assessment within 3 years",
+   "new": "adaptive behavior assessments completed within the last 3 years"
+  },
+  {
+   "id": "A42",
+   "date": "2026-08-01",
+   "where": "5.3.1",
+   "kind": "added",
+   "says": "Added note on substituting an alternative assessment tool",
+   "new": "Providers may substitute an alternative assessment tool"
+  },
+  {
+   "id": "A43",
+   "date": "2026-08-01",
+   "where": "5.3.2",
+   "kind": "amended",
+   "says": "Added \"licensed\" to all applicable LQASPs: occupational therapist",
+   "old": "occupational therapist",
+   "new": "Licensed occupational therapist"
+  },
+  {
+   "id": "A44",
+   "date": "2026-08-01",
+   "where": "5.3.2",
+   "kind": "amended",
+   "says": "Added \"licensed\" to all applicable LQASPs: speech-language pathologist",
+   "old": "speech-language pathologist",
+   "new": "Licensed speech-language pathologist"
+  },
+  {
+   "id": "A45",
+   "date": "2026-08-01",
+   "where": "5.3.2",
+   "kind": "added",
+   "says": "Added Note to reference 25 U.S.C. 1621",
+   "new": "According to 25 U.S.C. 1621, licensed health professionals"
+  },
+  {
+   "id": "A46",
+   "date": "2026-08-01",
+   "where": "5.3.3",
+   "kind": "added",
+   "says": "Added required Treatment Plan criteria: no default recommended service hours",
+   "new": "must not include default recommended service hours"
+  },
+  {
+   "id": "A47",
+   "date": "2026-08-01",
+   "where": "5.3.3.1",
+   "kind": "added",
+   "says": "Added Beneficiary Background Information and Case Conceptualization",
+   "new": "Beneficiary's biopsychosocial history, including family structure"
+  },
+  {
+   "id": "A48",
+   "date": "2026-08-01",
+   "where": "5.3.3.2",
+   "kind": "added",
+   "says": "Added Assessment of Data and Information",
+   "new": "Treatment plans must include assessments and information specified in"
+  },
+  {
+   "id": "A49",
+   "date": "2026-08-01",
+   "where": "5.3.3.3",
+   "kind": "added",
+   "says": "Added Treatment Interventions, Scope, and Goals requirements",
+   "new": "Focused scope of treatment"
+  },
+  {
+   "id": "A50",
+   "date": "2026-08-01",
+   "where": "5.3.3.4",
+   "kind": "added",
+   "says": "Added Treatment Intensity requirements",
+   "new": "Clinical justification for service intensity that includes how service hours will be used"
+  },
+  {
+   "id": "A51",
+   "date": "2026-08-01",
+   "where": "5.3.3.5",
+   "kind": "added",
+   "says": "Added Service Schedule requirements",
+   "new": "Treatment Plans requesting more than 16 hours of service per week per beneficiary shall include a schedule"
+  },
+  {
+   "id": "A52",
+   "date": "2026-08-01",
+   "where": "5.3.3.6",
+   "kind": "added",
+   "says": "Added Staffing requirements",
+   "new": "Paraprofessionals may be identified by role and title"
+  },
+  {
+   "id": "A53",
+   "date": "2026-08-01",
+   "where": "5.3.3.7",
+   "kind": "added",
+   "says": "Added Titration Plan requirements",
+   "new": "The Treatment Plan must include a titration plan"
+  },
+  {
+   "id": "A54",
+   "date": "2026-08-01",
+   "where": "5.3.3.8",
+   "kind": "added",
+   "says": "Added Crisis Management Plan requirements",
+   "new": "Providers shall include a crisis management plan in the Treatment Plan"
+  },
+  {
+   "id": "A55",
+   "date": "2026-08-01",
+   "where": "5.3.3.9",
+   "kind": "added",
+   "says": "Added Caregiver Involvement requirements",
+   "new": "Caregiver training sessions"
+  },
+  {
+   "id": "A56",
+   "date": "2026-08-01",
+   "where": "5.5.1",
+   "kind": "added",
+   "says": "Added \"Caregiver(s) present\"",
+   "new": "Caregiver(s) present"
+  },
+  {
+   "id": "A57",
+   "date": "2026-08-01",
+   "where": "5.5.1",
+   "kind": "added",
+   "says": "Added language for documentation verification requirements for providers",
+   "new": "shall verify and maintain documentation of a qualifying ASD diagnosis"
+  },
+  {
+   "id": "A58",
+   "date": "2026-08-01",
+   "where": "6.1",
+   "kind": "added",
+   "says": "Added additional providers recognized as a LQASP: licensed behavior analyst",
+   "new": "Licensed Behavior Analyst"
+  },
+  {
+   "id": "A59",
+   "date": "2026-08-01",
+   "where": "6.2",
+   "kind": "amended",
+   "says": "Revised provider certification description to add \"LQASPs\" and \"C-QPs\"",
+   "old": "Competencies of Licensed Qualified Autism Professionals and Certified Qualified Professionals",
+   "new": "Competencies of LQASPs and C-QPs"
+  },
+  {
+   "id": "A60",
+   "date": "2026-08-01",
+   "where": "6.3",
+   "kind": "amended",
+   "says": "Updated and provided clarity to provider roles: LQASP",
+   "old": "Licensed Qualified Autism Service Provider develops the treatment plan and may also supervises",
+   "new": "A LQASP develops and modifies the Treatment Plan"
+  },
+  {
+   "id": "A61",
+   "date": "2026-08-01",
+   "where": "Attachment A, C",
+   "kind": "code",
+   "says": "Removed selected services within this coverage policy via telehealth: 97152",
+   "old": "Yes",
+   "new": "No",
+   "code": "97152",
+   "column": "Telehealth Billable"
+  },
+  {
+   "id": "A62",
+   "date": "2026-08-01",
+   "where": "Attachment A, C",
+   "kind": "code",
+   "says": "Removed selected services within this coverage policy via telehealth: 97153",
+   "old": "Yes",
+   "new": "No",
+   "code": "97153",
+   "column": "Telehealth Billable"
+  },
+  {
+   "id": "A63",
+   "date": "2026-08-01",
+   "where": "Attachment A, C",
+   "kind": "code",
+   "says": "Removed selected services within this coverage policy via telehealth: 91754",
+   "old": "Yes",
+   "new": "No",
+   "code": "91754",
+   "column": "Telehealth Billable"
+  },
+  {
+   "id": "A64",
+   "date": "2026-08-01",
+   "where": "Attachment A, C",
+   "kind": "code",
+   "says": "Added information: Concurrent Billing",
+   "new": "added",
+   "code": "",
+   "column": "Concurrent Billing"
+  },
+  {
+   "id": "A65",
+   "date": "2026-08-01",
+   "where": "Attachment A, C",
+   "kind": "added",
+   "says": "Added new requirements for telehealth billing for CPT code 97155 per House Bill 696",
+   "new": "telehealth may be used up to a maximum of 50% of total 97155 billing"
+  },
+  {
+   "id": "A66",
+   "date": "2026-08-01",
+   "where": "Attachment A, C",
+   "kind": "added",
+   "says": "Added C.1: specific codes do not require a service order or Treatment Plan",
+   "new": "do not require a service order or Treatment Plan for Prior Approval"
+  },
+  {
+   "id": "A67",
+   "date": "2026-08-01",
+   "where": "Attachment A, C",
+   "kind": "added",
+   "says": "Added Service Hour Ratios for LQASP to paraprofessional-delivered services per House Bill 696",
+   "new": "more than 200 hours of RB-BHT services from paraprofessionals"
+  },
+  {
+   "id": "A68",
+   "date": "2026-08-01",
+   "where": "Attachment A, C",
+   "kind": "added",
+   "says": "Added incidental supervision is not billable",
+   "new": "Activities that are not billable include incidental supervision"
+  },
+  {
+   "id": "A69",
+   "date": "2026-08-01",
+   "where": "Attachment B",
+   "kind": "added",
+   "says": "New attachment: who may deliver ABA",
+   "new": "ABA services must be delivered by one of the following provider types"
+  },
+  {
+   "id": "A70",
+   "date": "2026-08-01",
+   "where": "Attachment B",
+   "kind": "added",
+   "says": "New attachment: technician certification within 120 days",
+   "new": "within 120 calendar days from the individual's date of hire"
+  }
+ ],
+ "left_out": [
+  {
+   "what": "Rows dated 2020-12-01 or earlier",
+   "why": "Already in the older edition."
+  },
+  {
+   "what": "2023-04-15 and 2026-08-01 template and grammar rows",
+   "why": "No single place to check."
+  },
+  {
+   "what": "\"Updated for clarity\" rows with no named wording (3.2.1, 3.2.5, 3.2.8, 5.3.4)",
+   "why": "The log does not say what changed."
+  },
+  {
+   "what": "1.0 examples and evidence criteria; 3.1.3 (a-d) qualifiers",
+   "why": "The log says \"added\", but the older edition already has the evidence criteria in 1.0.d, so \"added\" and \"moved\" are both defensible."
+  },
+  {
+   "what": "3.2.3 Provisional Diagnosis language",
+   "why": "Same reason: logged as new, but most of it was in 3.2.1."
+  },
+  {
+   "what": "3.2.2 \"None Apply\"; 6.1 reference to N.C.G.S. 90-732(6); Table of Contents and subsection titles",
+   "why": "Headings and pointers, not rules."
+  },
+  {
+   "what": "Telephonic caregiver requirements in Attachment A",
+   "why": "Already in 3.1.2 of the older edition; logged as added."
+  }
+ ]
+}

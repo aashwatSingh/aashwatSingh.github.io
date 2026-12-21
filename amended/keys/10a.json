@@ -1,0 +1,531 @@
+{
+ "policy": "10A",
+ "old": "2020-01-12",
+ "new": "2026-10-01",
+ "role": "development",
+ "source": "Policy Implementation and History table, Clinical Coverage Policy 10A, October 1, 2026",
+ "claims": [
+  {
+   "id": "T01",
+   "date": "2022-10-15",
+   "where": "3.1.1",
+   "kind": "added",
+   "says": "Added telehealth language",
+   "new": "Select services within this clinical coverage policy may be provided via telehealth"
+  },
+  {
+   "id": "T02",
+   "date": "2024-06-15",
+   "where": "5.4",
+   "kind": "removed",
+   "says": "Removed the requirement for the first PA request to be three visits and one month",
+   "old": "The first prior approval request within a calendar year shall be for no more than three therapy treatment visits and one month"
+  },
+  {
+   "id": "T03",
+   "date": "2024-06-15",
+   "where": "5.4",
+   "kind": "amended",
+   "says": "Amended \"Any subsequent\" to \"Prior authorization (PA)\", \"may\" to \"can\", and added \"in a single PA request\"",
+   "old": "for up to 12 therapy treatment visits and six months",
+   "new": "up to 12 therapy treatment visits and six months in a single PA request"
+  },
+  {
+   "id": "T04",
+   "date": "2024-06-15",
+   "where": "5.4",
+   "kind": "amended",
+   "says": "Updated the visit limit from 27 visits across all disciplines to four limits of 30",
+   "old": "maximum of 27 therapy treatment visits per calendar year",
+   "new": "A total maximum of 30 treatment visits per calendar year combined across occupational and physical therapy habilitative services"
+  },
+  {
+   "id": "T05",
+   "date": "2024-06-15",
+   "where": "5.4",
+   "kind": "added",
+   "says": "A maximum of 30 visits for OT and PT rehabilitative services",
+   "new": "30 treatment visits per calendar year combined across occupational and physical therapy rehabilitative services"
+  },
+  {
+   "id": "T06",
+   "date": "2024-06-15",
+   "where": "5.4",
+   "kind": "added",
+   "says": "A maximum of 30 visits for speech habilitative services",
+   "new": "30 treatment visits per calendar year for speech therapy habilitative services"
+  },
+  {
+   "id": "T07",
+   "date": "2024-06-15",
+   "where": "5.4",
+   "kind": "added",
+   "says": "A maximum of 30 visits for speech rehabilitative services",
+   "new": "30 treatment visits per calendar year for speech therapy rehabilitative services"
+  },
+  {
+   "id": "T08",
+   "date": "2024-06-15",
+   "where": "5.4",
+   "kind": "added",
+   "says": "Added definitions of habilitative and rehabilitative services",
+   "new": "Habilitative and Rehabilitative Services are defined by"
+  },
+  {
+   "id": "T09",
+   "date": "2025-02-01",
+   "where": "1.1",
+   "kind": "added",
+   "says": "Added: Independent Practitioner Provider (IPP) definition",
+   "new": "Independent Practitioner Provider (IPP): An"
+  },
+  {
+   "id": "T10",
+   "date": "2025-02-01",
+   "where": "3.2.1, 3.1.2",
+   "kind": "relocated",
+   "says": "Moved list of ordering practitioners from 3.2.1 to 3.1.2",
+   "old": "Doctor of Podiatric Medicine",
+   "new": "Doctor of Podiatric Medicine"
+  },
+  {
+   "id": "T11",
+   "date": "2025-02-01",
+   "where": "3.2.1.1",
+   "kind": "added",
+   "says": "Added reference to CCP 1A-27 for electrodiagnostic evaluations",
+   "new": "Clinical Coverage Policy 1A-27, Electrodiagnostic Studies"
+  },
+  {
+   "id": "T12",
+   "date": "2025-02-01",
+   "where": "3.2.1.4",
+   "kind": "added",
+   "says": "Added reference to CCP 1A-4 for cochlear implant programming",
+   "new": "Clinical Coverage Policy 1A-4, Cochlear"
+  },
+  {
+   "id": "T13",
+   "date": "2025-02-01",
+   "where": "3.2.1.6",
+   "kind": "amended",
+   "says": "Added Authorized Representative (if applicable) to the development of the treatment plan",
+   "old": "The Treatment Plan is developed in conjunction with",
+   "new": "Authorized Representative for adults (if applicable)"
+  },
+  {
+   "id": "T14",
+   "date": "2025-02-01",
+   "where": "3.2.1.9.a",
+   "kind": "added",
+   "says": "Added discharge criterion D",
+   "new": "the treatment plan does not require the service of a licensed therapist to address the targeted improvement"
+  },
+  {
+   "id": "T15",
+   "date": "2025-02-01",
+   "where": "5.1",
+   "kind": "removed",
+   "says": "Removed: \"Exceptions may apply\"",
+   "old": "Exceptions may apply"
+  },
+  {
+   "id": "T16",
+   "date": "2025-02-01",
+   "where": "5.1",
+   "kind": "added",
+   "says": "Replaced with: \"Medicaid does not guarantee approval of retroactive requests\"",
+   "new": "Medicaid does not guarantee approval of retroactive"
+  },
+  {
+   "id": "T17",
+   "date": "2025-02-01",
+   "where": "5.1.1, 5.1.2",
+   "kind": "amended",
+   "says": "Removed \"Please note that approval, if granted\", replaced with \"When granted, the approval is for medical approval only\"",
+   "old": "Please note that approval, if granted, is for medical approval only",
+   "new": "When granted, the approval is for medical approval only"
+  },
+  {
+   "id": "T18",
+   "date": "2025-02-01",
+   "where": "5.2",
+   "kind": "added",
+   "says": "Added: \"The provider shall submit information supporting that all EPSDT criteria are met\"",
+   "new": "submit information supporting that all EPSDT criteria are met"
+  },
+  {
+   "id": "T19",
+   "date": "2025-02-01",
+   "where": "6.1",
+   "kind": "amended",
+   "says": "Removed \"clinical fellowship year\", replaced with \"supervised experience year\"",
+   "old": "clinical fellowship year",
+   "new": "supervised experience year"
+  },
+  {
+   "id": "T20",
+   "date": "2025-02-01",
+   "where": "Attachment A, A",
+   "kind": "removed",
+   "says": "Removed Independent Practitioner Provider definition from Claims section",
+   "old": "An Independent Practitioner Provider is an individual or group of individuals who are licensed"
+  },
+  {
+   "id": "T21",
+   "date": "2025-02-01",
+   "where": "Attachment A, A",
+   "kind": "removed",
+   "says": "Removed: \"Independent practitioner providers may only bill for services rendered to a Medicaid beneficiary under 21\"",
+   "old": "practitioner providers may only bill for services rendered to a Medicaid beneficiary under 21 years of age"
+  },
+  {
+   "id": "T22",
+   "date": "2025-02-01",
+   "where": "Attachment A, A",
+   "kind": "added",
+   "says": "Added: \"Prior approval must be obtained under the billing NPI\"",
+   "new": "Prior approval must be obtained under the billing National Provider Identifier"
+  },
+  {
+   "id": "T23",
+   "date": "2025-02-01",
+   "where": "Attachment A, A",
+   "kind": "added",
+   "says": "Added: \"Procedures must be billed using the most comprehensive CPT code\"",
+   "new": "Procedures must be billed using the most comprehensive CPT code"
+  },
+  {
+   "id": "T24",
+   "date": "2025-02-01",
+   "where": "Attachment A, A",
+   "kind": "added",
+   "says": "Added: \"Only the comprehensive code is paid\"",
+   "new": "Only the comprehensive code is paid"
+  },
+  {
+   "id": "T25",
+   "date": "2025-02-01",
+   "where": "Attachment A, A",
+   "kind": "added",
+   "says": "Added: \"If providers submit a claim using component codes ... the claim will deny\"",
+   "new": "If providers submit a claim using component codes in addition to comprehensive codes"
+  },
+  {
+   "id": "T26",
+   "date": "2025-02-01",
+   "where": "Attachment A, D",
+   "kind": "added",
+   "says": "Added telehealth modifier information (GT)",
+   "new": "Modifier GT must be appended to the CPT or HCPCS code"
+  },
+  {
+   "id": "T27",
+   "date": "2025-02-01",
+   "where": "Attachment A, F",
+   "kind": "added",
+   "says": "Added: \"Telehealth claims should be filed with the provider's usual place of service code(s)\"",
+   "new": "Telehealth claims should be filed with the provider's usual place of service code"
+  },
+  {
+   "id": "T28",
+   "date": "2026-07-01",
+   "where": "1.0",
+   "kind": "added",
+   "says": "Added: \"Outpatient Specialized Therapy (OST) Services are medically necessary skilled healthcare\"",
+   "new": "Services are medically necessary skilled healthcare, provided by a qualified therapist"
+  },
+  {
+   "id": "T29",
+   "date": "2026-07-01",
+   "where": "1.0",
+   "kind": "added",
+   "says": "Added: \"This policy does not apply to services billed by Local Education Agencies (LEAs)\"",
+   "new": "This policy does not apply to services billed by Local Education Agencies"
+  },
+  {
+   "id": "T30",
+   "date": "2026-07-01",
+   "where": "3.1.1",
+   "kind": "added",
+   "says": "Added: \"An OST provider shall ensure that a beneficiary receives high quality care\"",
+   "new": "An OST provider shall ensure that a beneficiary receives high quality care"
+  },
+  {
+   "id": "T31",
+   "date": "2026-07-01",
+   "where": "3.1.1.a",
+   "kind": "added",
+   "says": "Informed consent for telehealth",
+   "new": "Informed consent for telehealth service delivery must be provided"
+  },
+  {
+   "id": "T32",
+   "date": "2026-07-01",
+   "where": "3.1.1.b",
+   "kind": "added",
+   "says": "Telehealth must be safe and effective, caregiver present if necessary",
+   "new": "Telehealth must be safe and effective"
+  },
+  {
+   "id": "T33",
+   "date": "2026-07-01",
+   "where": "3.1.1.d",
+   "kind": "added",
+   "says": "In-person care must be made available if requested",
+   "new": "In-person care must be made available if requested by the beneficiary"
+  },
+  {
+   "id": "T34",
+   "date": "2026-07-01",
+   "where": "3.1.1.f",
+   "kind": "added",
+   "says": "Telehealth must never be used solely to increase therapist productivity",
+   "new": "Telehealth must never be used solely to increase therapist productivity"
+  },
+  {
+   "id": "T35",
+   "date": "2026-07-01",
+   "where": "3.1.2, 3.2.1.7",
+   "kind": "relocated",
+   "says": "Relocated from 3.2.1.7: a verbal or written order must be obtained prior to all OST services",
+   "old": "A verbal or a written order must be obtained",
+   "new": "A verbal or written order must be obtained prior to all OST services"
+  },
+  {
+   "id": "T36",
+   "date": "2026-07-01",
+   "where": "3.1.2, 3.2.1.7",
+   "kind": "relocated",
+   "says": "Relocated from 3.2.1.7: verbal order countersigned within 60 calendar days",
+   "old": "All verbal orders must report the date and signature of the person receiving the order",
+   "new": "A verbal order must include the date, signature of the person receiving the order"
+  },
+  {
+   "id": "T37",
+   "date": "2026-07-01",
+   "where": "3.1.2, 3.2.1.7",
+   "kind": "relocated",
+   "says": "Relocated from 3.2.1.7: verbal order valid up to six months",
+   "old": "All verbal orders are valid up to six months",
+   "new": "A verbal order is valid up to six months"
+  },
+  {
+   "id": "T38",
+   "date": "2026-07-01",
+   "where": "3.1.2, 3.2.1.7",
+   "kind": "relocated",
+   "says": "Relocated from 3.2.1.7: written order valid up to six months",
+   "old": "All written orders are valid up to six months",
+   "new": "A written order is valid up to six months"
+  },
+  {
+   "id": "T39",
+   "date": "2026-07-01",
+   "where": "3.1.2, 3.2.1.7",
+   "kind": "relocated",
+   "says": "Relocated from 3.2.1.7: \"Backdating is not allowed\"",
+   "old": "Backdating is not allowed",
+   "new": "Backdating is not allowed"
+  },
+  {
+   "id": "T40",
+   "date": "2026-07-01",
+   "where": "3.2.1.5",
+   "kind": "removed",
+   "says": "Removed: \"An evaluation visit also incorporates any immediate treatment warranted\"",
+   "old": "An evaluation visit also incorporates any immediate treatment warranted"
+  },
+  {
+   "id": "T41",
+   "date": "2026-07-01",
+   "where": "3.2.1.5",
+   "kind": "amended",
+   "says": "\"No prior authorization is needed for evaluation visits or for treatment rendered as part of an evaluation visit\" to \"Prior approval is not required for an evaluation visit\"",
+   "old": "No prior authorization is needed for evaluation visits",
+   "new": "Prior approval is not required for an evaluation visit"
+  },
+  {
+   "id": "T42",
+   "date": "2026-07-01",
+   "where": "3.2.1.6, 3.2.1.7.c",
+   "kind": "relocated",
+   "says": "Relocated from 3.2.1.7.c: review each treatment plan at least every six calendar months",
+   "old": "Service providers shall review and renew or revise treatment plans",
+   "new": "Service providers shall review, and renew or revise, each treatment plan"
+  },
+  {
+   "id": "T43",
+   "date": "2026-07-01",
+   "where": "3.2.1.6.i",
+   "kind": "added",
+   "says": "Added 3.2.1.6.i: name and date of birth or Medicaid identification number",
+   "new": "beneficiary's name and date of birth or Medicaid identification number"
+  },
+  {
+   "id": "T44",
+   "date": "2026-07-01",
+   "where": "3.2.1.7.c, Attachment A, E",
+   "kind": "relocated",
+   "says": "Relocated requirements of group speech therapy from Attachment A, E",
+   "old": "group speech therapy with a maximum total number",
+   "new": "maximum total of four children per group"
+  },
+  {
+   "id": "T45",
+   "date": "2026-07-01",
+   "where": "3.2.1.7.d, 7.2",
+   "kind": "relocated",
+   "says": "Relocated requirements of make-up sessions from 7.2",
+   "old": "Make up sessions must be a separate date of service",
+   "new": "The make-up session is a separate date of service"
+  },
+  {
+   "id": "T46",
+   "date": "2026-07-01",
+   "where": "3.2.1.7.e",
+   "kind": "removed",
+   "says": "Removed: Local Education Agency (LEA) information",
+   "old": "For a Local Education Agency (LEA), the prior approval process is deemed met"
+  },
+  {
+   "id": "T47",
+   "date": "2026-07-01",
+   "where": "3.2.1.7.e",
+   "kind": "removed",
+   "says": "Removed: LEA provider shall review, renew and revise the IEP annually",
+   "old": "An LEA provider shall review, renew and revise the IEP"
+  },
+  {
+   "id": "T48",
+   "date": "2026-07-01",
+   "where": "3.2.1.7.g, 7.2",
+   "kind": "relocated",
+   "says": "Relocated requirements of signatures to 7.2: stamped signatures",
+   "old": "Stamped signatures are not permitted",
+   "new": "Stamped signatures are not permitted"
+  },
+  {
+   "id": "T49",
+   "date": "2026-07-01",
+   "where": "3.2.1.7.g, 7.2",
+   "kind": "relocated",
+   "says": "Relocated requirements of signatures to 7.2: electronic signature policies",
+   "old": "Providers using electronic signatures shall maintain policies",
+   "new": "Providers using electronic signatures shall maintain policies"
+  },
+  {
+   "id": "T50",
+   "date": "2026-07-01",
+   "where": "3.2.1.8",
+   "kind": "added",
+   "says": "Added: \"Prior approval is not required for a re-evaluation visit\"",
+   "new": "Prior approval is not required for a re-evaluation visit"
+  },
+  {
+   "id": "T51",
+   "date": "2026-07-01",
+   "where": "3.2.1.9.a.1.E",
+   "kind": "added",
+   "says": "Added: \"telehealth service delivery cannot meet the same standard of care\"",
+   "new": "telehealth service delivery cannot meet the same standard of care"
+  },
+  {
+   "id": "T52",
+   "date": "2026-07-01",
+   "where": "3.2.1.9.a.1.F",
+   "kind": "added",
+   "says": "Added: \"beneficiary request\"",
+   "new": "beneficiary request"
+  },
+  {
+   "id": "T53",
+   "date": "2026-07-01",
+   "where": "3.2.1.9.a.2",
+   "kind": "amended",
+   "says": "Added: \"or referral\"",
+   "old": "identify indicators for potential follow-up care",
+   "new": "potential follow-up care or referral"
+  },
+  {
+   "id": "T54",
+   "date": "2026-07-01",
+   "where": "3.2.1.10",
+   "kind": "removed",
+   "says": "Removed: Respiratory Therapy, reference to CCP 10D",
+   "old": "Refer to clinical coverage policy 10D"
+  },
+  {
+   "id": "T55",
+   "date": "2026-07-01",
+   "where": "5.1, 5.2.2",
+   "kind": "relocated",
+   "says": "Relocated retroactive prior approval to 5.2.2",
+   "old": "Retroactive prior approval is considered when",
+   "new": "Retroactive PA is considered when"
+  },
+  {
+   "id": "T56",
+   "date": "2026-07-01",
+   "where": "5.2.2, 5.3",
+   "kind": "relocated",
+   "says": "Relocated from 5.3: \"Prior approval (PA) is required prior to the start of all treatment services\"",
+   "old": "Prior approval is required prior to the start of all treatment services",
+   "new": "Prior approval (PA) is required prior to the start of all treatment services"
+  },
+  {
+   "id": "T57",
+   "date": "2026-07-01",
+   "where": "6.0, 6.1.1",
+   "kind": "removed",
+   "says": "Removed: local education agencies from billing providers",
+   "old": "local education agencies"
+  },
+  {
+   "id": "T58",
+   "date": "2026-07-01",
+   "where": "7.3",
+   "kind": "removed",
+   "says": "Removed 7.3: same type of services may not be provided on the same day",
+   "old": "services may not be provided on the same day"
+  }
+ ],
+ "left_out": [
+  {
+   "what": "Rows dated 2020-01-12 or earlier",
+   "why": "Already in the older edition."
+  },
+  {
+   "what": "Table of Contents, headings, and renumbering (2025-02-01 5.1.1 to 5.4.3, 7.1.1 to 7.5; 2026-07-01 Table of Contents, 5.2, 5.3 and 5.4 names)",
+   "why": "Rules are compared, not headings."
+  },
+  {
+   "what": "\"All Sections\" and grammar rows (2023-04-15, 2025-02-01 1.0 sentence structure, 2026-07-01)",
+   "why": "No single place to check."
+  },
+  {
+   "what": "2022-10-15 3.2.1.3 telehealth guidance; 2022-10-15 Attachment A note on 10B; 2025-02-01 3.2.1.3.e",
+   "why": "Added after the older edition and removed or replaced before the newer one, so neither edition holds it."
+  },
+  {
+   "what": "2024-06-15 Home Health ordering practitioners",
+   "why": "Rewritten again on 2025-02-01 and 2026-07-01."
+  },
+  {
+   "what": "2025-02-01 Attachment A, F place-of-service list",
+   "why": "Removed on 2026-07-01."
+  },
+  {
+   "what": "2025-02-01 3.2.1.3.c three charts condensed to one; 2026-07-01 stuttering chart turned into bullets",
+   "why": "Layout change. Whether one row \"became\" another is a judgement call."
+  },
+  {
+   "what": "2025-02-01 5.4.3 and 2026-07-01 5.4.3 Respiratory Therapy",
+   "why": "Same one-line reference as 3.2.1.10, counted once."
+  },
+  {
+   "what": "CPT code rows in Attachment A, C (2025-02-01, 2026-07-01, 2026-10-01)",
+   "why": "The older edition has no code table, so there is nothing to compare them with."
+  }
+ ]
+}
