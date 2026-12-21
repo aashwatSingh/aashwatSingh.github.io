@@ -25,6 +25,7 @@ PLAIN = re.compile(r"(?<![\w.§-])(\d+(?:\.\d+)?)(?![\w§]|\.\d)")
 REFERENCE = re.compile(
     r"https?://\S+|§+\s*[\w.()-]+|\b(?:sub)?sections?\s+[\d.]+[\w.]*(?:(?:, (?:and )?| and | or )[\d.]+[\w.]*)*"
     r"|\b\d+ ?(?:U\.S\.C\.?|CFR|NCAC|C\.F\.R\.)\s*§*\s*[\w.()]+|\bArticle \w+|\bChapter \w+|\bTitle \d+"
+    r"|\b\d{1,2}-[A-Z]\b"  # "Policy 1-H"
     r"|\bpolicy(?: no:?)? \d+[A-Z]?(?:-\d+)?\b|\b\d{1,2}[A-Z](?:-\d+)?\b", re.I)
 CODES = re.compile(r"\b\d{5}\b")
 
@@ -77,16 +78,23 @@ def quantities(text: str) -> Counter[str]:
     return found
 
 
+def _binding(text: str) -> tuple[str, str]:
+    """How binding a rule is, and the word that says so."""
+    text = re.sub(r"\([^)]*\)", " ", text)
+    for name, pattern in (("must", DUTY), ("should", ADVICE), ("may", CHOICE)):
+        if match := pattern.search(text):
+            return name, match[0].lower()
+    return "", ""
+
+
 def force(text: str) -> str:
     """How binding a rule is: "must", "should", "may" or "" when it only describes."""
-    text = re.sub(r"\([^)]*\)", " ", text)
-    if DUTY.search(text):
-        return "must"
-    if ADVICE.search(text):
-        return "should"
-    if CHOICE.search(text):
-        return "may"
-    return ""
+    return _binding(text)[0]
+
+
+def billing_codes(text: str) -> set[str]:
+    """Five-digit codes, leaving out statute numbers such as "\u00a7 90731"."""
+    return set(CODES.findall(REFERENCE.sub(" ", text)))
 
 
 def negated(text: str) -> bool:
@@ -148,8 +156,8 @@ def differences(old: str, new: str, *, table: bool = False, part: str = "",
         gone = gone if come else []
     if gone or come:
         out.append(_change(gone, come))
-    lost = sorted(set(CODES.findall(old)) - set(CODES.findall(new)))
-    gained = sorted(set(CODES.findall(new)) - set(CODES.findall(old)))
+    lost = sorted(billing_codes(old) - billing_codes(new))
+    gained = sorted(billing_codes(new) - billing_codes(old))
     if part == "old":
         gained = gained if lost else []
     if part == "new":
@@ -157,9 +165,9 @@ def differences(old: str, new: str, *, table: bool = False, part: str = "",
     if lost or gained:
         out.append(_change(lost, gained, "code "))
     if not table and not part:
-        a, b = force(old), force(new)
+        (a, was), (b, now) = _binding(old), _binding(new)
         if a and b and a != b:
-            out.append(f"\u201c{a}\u201d \u2192 \u201c{b}\u201d")
+            out.append(f"\u201c{was}\u201d \u2192 \u201c{now}\u201d")
         if close and negated(old) != negated(new):
             out.append("drops \u201cnot\u201d" if negated(old) else "adds \u201cnot\u201d")
     return out

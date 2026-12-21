@@ -53,7 +53,8 @@ def test_plain_ignores_typography_and_list_endings():
 @pytest.mark.parametrize("old, new, said", [
     ("within six months", "within six calendar months", "6 months → 6 calendar months"),
     ("27 visits per year", "30 visits per year", "27 visits → 30 visits"),
-    ("This should be documented", "This shall be documented", "“should” → “must”"),
+    ("This should be documented", "This shall be documented", "“should” → “shall”"),
+    ("Records may be kept", "Records must be kept", "“may” → “must”"),
     ("there is an expectation", "there is not an expectation", "adds “not”"),
     ("for those under 21 years of age", "for those of any age", "drops 21 years"),
     ("bill 97153 each day", "bill 97154 each day", "code 97153 → 97154"),
@@ -76,3 +77,9 @@ def test_a_rule_inside_a_longer_one_is_not_blamed_for_the_rest():
     short, long = "valid for one year", "valid for one year and reviewed every 90 days"
     assert differences(short, long, part="old") == []
     assert differences("valid for one year", "valid for 90 days", part="old")
+
+
+def test_policy_and_statute_numbers_are_not_quantities_or_codes():
+    assert not quantities("Follow Clinical Coverage Policy 1-H: Telehealth") + quantities("1-H: Telehealth")
+    assert differences("Follow the Licensing Board rules", "Follow the Licensing Board rules (N.C.G.S § 90731)") == []
+    assert quantities("a 1-hour visit") == {"1 hour": 1}
