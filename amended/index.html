@@ -170,6 +170,7 @@ details[open] > summary .chev { rotate: 225deg; translate: 0 0.15rem; }
 
 /* Old text on pink, new text on blue */
 .pair { display: grid; grid-template-columns: 1fr 1fr; border-radius: 10px; overflow: hidden; }
+.pair + .pair { margin-top: 0.75rem; }
 .sheet { padding: 0.95rem 1.15rem 1.1rem; min-width: 0; overflow-wrap: break-word; }
 .sheet.old { background: var(--old-soft); }
 .sheet.new { background: var(--new-soft); }
@@ -562,17 +563,20 @@ function cellBody(item) {
   for (const c of item.changes) now.append(el("h4", {}, `Also mentions ${code}: ${at(c.new)}`), el("p", {}, c.new.text));
   return el("div", { class: "pair" }, cell("old"), now);
 }
+/* One rule behind a quoted item. A removed rule is shown with the nearest one left, if any. */
+function evidence(c) {
+  if (c.status !== "removed") return pair(c);
+  const box = el("div", { class: "pair" }, sheet("old", `${year("old")}: ${at(c.old)}`, el("p", {}, c.old.text)));
+  if (c.nearest) box.append(sheet("new", `Nearest rule in ${year("new")}: ${at(c.nearest)}`, el("p", {}, c.nearest.text)));
+  return box;
+}
 function itemBody(item) {
   if (item.verdict === "unsourced") return el("p", {}, `The checklist cites “${item.source}”. ${item.note} Nothing was compared.`);
   if (item.cell) return cellBody(item);
-  const first = item.changes[0];
-  if (item.verdict === "gone") {
-    const near = first.nearest, box = el("div", { class: "pair" });
-    box.append(sheet("old", `${year("old")}: ${at(first.old)}`, el("p", {}, first.old.text)));
-    if (near) box.append(sheet("new", `Nearest rule in ${year("new")}: ${at(near)}`, el("p", {}, near.text)));
-    return box;
-  }
-  return pair(first);
+  const whole = item.changes.filter((c) => !c.part);
+  const pool = whole.length ? whole : item.changes;
+  const differ = pool.filter((c) => c.status !== "same");
+  return el("div", {}, ...(differ.length ? differ : [pool[0]]).map(evidence));
 }
 function drawChecks() {
   const order = Object.keys(VERDICT), items = [...report.checklist.items].sort((a, b) => order.indexOf(a.verdict) - order.indexOf(b.verdict));
@@ -647,10 +651,11 @@ function drawCodes() {
   $("codesay").textContent = "The table of codes near the end of the policy, compared cell by cell.";
   const cell = (side, text, page) => el("td", { class: side }, text, page ? el("span", { class: "page" }, `Page ${page}`) : "");
   const body = rows.map((r) => {
-    const name = r.kind === "column" ? el("td", {}, `New column: ${r.column}`) : el("td", {}, el("strong", {}, r.code), r.column ? ` ${r.column}` : "");
+    const dropped = r.old === "removed";
+    const name = r.kind === "column" ? el("td", {}, `${dropped ? "Removed" : "New"} column: ${r.column}`) : el("td", {}, el("strong", {}, r.code), r.column ? ` ${r.column}` : "");
     const typo = report.mistakes.find((m) => m.kind === "code" && m.found === r.code);
     if (typo) name.append(el("span", { class: "page" }, `Printed this way in the policy. Probably ${typo.expected}.`));
-    const [a, b] = r.kind === "added" ? ["Not listed", "Listed"] : r.kind === "removed" ? ["Listed", "Not listed"] : r.kind === "column" ? ["No such column", "Yes or no for each code"] : [r.old, r.new];
+    const [a, b] = r.kind === "added" ? ["Not listed", "Listed"] : r.kind === "removed" ? ["Listed", "Not listed"] : r.kind === "column" ? (dropped ? ["Listed for each code", "Not in this edition"] : ["Not in this edition", "Listed for each code"]) : [r.old, r.new];
     return el("tr", {}, name, cell("old", a, r.old_page), cell("new", b, r.new_page));
   });
   $("codetable").replaceChildren(el("table", { class: "codes" }, el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Code and column"), el("th", { scope: "col" }, day(report.old.date)), el("th", { scope: "col" }, day(report.new.date)))), el("tbody", {}, ...body)));
@@ -662,13 +667,19 @@ const SLIP = {
   reference: (m) => `Refers to ${m.found}, which doesn’t exist`,
   pointer: (m) => `Refers to ${m.found}, which is now a different section`,
 };
+/* The words around the mistake, cut at a space and marked with "…" only where something is left out. */
+function excerpt(m) {
+  if (!m.quote.includes(m.found)) return el("p", {}, m.quote);
+  const i = m.quote.indexOf(m.found);
+  let before = m.quote.slice(0, i), after = m.quote.slice(i + m.found.length);
+  if (before.length > 150) before = "…" + before.slice(-150).replace(/^\S*\s+/, "");
+  if (after.length > 150) after = after.slice(0, 150).replace(/\s+\S*$/, "") + "…";
+  return el("p", {}, before, el("ins", {}, m.found), after);
+}
 function drawSlips() {
   if (!report.mistakes.length) return $("sliplist").replaceChildren(el("p", {}, `It found none in the ${day(report.new.date)} edition of ${report.policy}.`));
-  $("sliplist").replaceChildren(el("div", { class: "panel" }, el("ul", { class: "slips" }, ...report.mistakes.map((m) => {
-    const [before, ...after] = m.quote.split(m.found);
-    const quote = el("p", {}, "…" + before.slice(-150).replace(/^\S*\s/, ""), el("ins", {}, m.found), after.join(m.found).slice(0, 150).replace(/\s\S*$/, "") + "…");
-    return el("li", {}, el("div", {}, el("h3", {}, SLIP[m.kind](m)), el("p", {}, m.detail)), sheet("new", at(m), quote));
-  }))));
+  $("sliplist").replaceChildren(el("div", { class: "panel" }, el("ul", { class: "slips" }, ...report.mistakes.map((m) =>
+    el("li", {}, el("div", {}, el("h3", {}, SLIP[m.kind](m)), el("p", {}, m.detail)), sheet("new", at(m), excerpt(m)))))));
 }
 
 function drawClaims() {

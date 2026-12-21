@@ -34,10 +34,10 @@ CHOICE = re.compile(r"\b(may|can|could|permissible|acceptable|optional)\b", re.I
 ADVICE = re.compile(r"\bshould\b", re.I)
 NEGATIVE = re.compile(r"\b(not|never|no|none|cannot|without|nor)\b", re.I)
 CLAUSE = re.compile(r"[,;:.()]|\b(?:and|or|but)\b|(?=\bnor\b)", re.I)
-# "not without", or "not (be) refused ... without"
-CANCELS = re.compile(r"\b(?:not|never|cannot)\s+"
-                     r"(?:(?:\w+\s+)?(?:refus|den[iy]|reject|withh|declin|exclud)\w*\b.*?)?"
-                     r"\b(?:not|never|no|none|without)\b", re.I)
+# "not without", or "not be refused ... without"
+CANCELS = re.compile(r"\b(?:not|never)\s+(?:not|never|without)\b"
+                     r"|\b(?:not|never|cannot)\s+(?:\w+\s+){0,2}"
+                     r"(?:refus|den[iy]|reject|withh|declin|exclud)\w*\b(?:\s+\w+){0,4}\s+without\b", re.I)
 
 
 @lru_cache(maxsize=None)
@@ -108,9 +108,11 @@ def negated(text: str) -> bool:
     The text is split into clauses at punctuation and at "and", "or", "but" and
     "nor". A clause is negated if it has a negative word, however many it has:
     "cannot be billed without a signed order" is one prohibition with a condition.
-    Two negatives cancel only when they are side by side ("not without"), or when
-    the first one governs a verb of refusal, with at most one word between them
-    ("shall not refuse without cause").
+    Two negatives cancel in two cases only: "not" or "never" directly before "not",
+    "never" or "without" ("not without"), and "not", "never" or "cannot" with a verb
+    of refusal and then "without" ("shall not refuse without cause"). In the second,
+    up to two words may come before the verb and up to four after it. "No" and "none"
+    never cancel: "must not exclude any child with no diagnosis" stays negated.
 
     Known boundary: this is one answer for the whole text. If a rule has two
     prohibitions and loses one, it is still negated and the loss is not seen here.

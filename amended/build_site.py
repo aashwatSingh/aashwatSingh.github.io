@@ -32,6 +32,8 @@ def _change(change: dict) -> dict:
         out["differences"] = change["differences"]
     if change.get("nearest"):
         out["nearest"] = _side(change["nearest"])
+    if change.get("part"):
+        out["part"] = True
     return out
 
 

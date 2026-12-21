@@ -5,8 +5,6 @@ from __future__ import annotations
 
 import pymupdf
 
-LEFT = {"h": 72, "p": 108, "a": 126, "1": 144, "A": 162}
-
 
 class Paper:
     def __init__(self, date: str = "January 1, 2020", size: tuple[int, int] = (612, 792)):

@@ -43,12 +43,15 @@ def test_two_negatives_cancel():
     assert negated("must not be billed")
     assert not negated("shall not refuse without cause")
     assert not negated("Coverage is not without limits.")
+    assert not negated("cannot deny coverage without written notice")
+    assert not negated("must not be denied without cause")
 
 
 @pytest.mark.parametrize("text", [
     "no backdating and no stamped signatures", "not covered and never billable",
     "cannot be billed without a signed order",
     "Services provided without prior approval are not covered.",
+    "must not exclude any child with no diagnosis",
     "shall not refuse", "shall not refuse a visit, and shall not bill without an order",
 ])
 def test_repeated_negatives_stay_negated(text):

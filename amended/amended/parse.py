@@ -15,7 +15,6 @@ from pathlib import Path
 import pymupdf
 
 HEADING = re.compile(r"^(\d{1,2}(?:\.\d{1,2})+)\.?\s+(\S.*)$")
-BARE_NUMBER = re.compile(r"^\d{1,2}(?:\.\d{1,2})+\.?$")
 ATTACHMENT = re.compile(r"^Attachment ([A-Z]):\s*(\S.*)$")
 LETTER_HEADING = re.compile(r"^([A-Z])\.\s+(\S.*)$")
 MARKER = re.compile(r"^([a-z]|[A-Z]|\d{1,2}|[ivx]{2,5})\.\s+(?=\S)")
@@ -386,7 +385,11 @@ def _log_sections(where: str) -> list[str]:
 
 
 def parse(path: str | Path) -> Policy:
-    document = pymupdf.open(path)
+    with pymupdf.open(path) as document:
+        return _parse(document)
+
+
+def _parse(document: pymupdf.Document) -> Policy:
     pages = [_rows(page, index) for index, page in enumerate(document, 1)]
     furniture = _furniture(pages)
     first = "\n".join(row.text for row in pages[0])

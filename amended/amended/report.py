@@ -31,7 +31,7 @@ def _change(change: Change) -> dict:
 
 def _cell(item: lists.Item, old: Policy, new: Policy) -> dict:
     """The code-table cell an item checks, as each edition has it. None: no such cell."""
-    before, after = lists._cell(item, old), lists._cell(item, new)
+    before, after = lists.cell(item, old), lists.cell(item, new)
     return {"code": item.code, "column": item.column,
             "old": before and before[0], "new": after and after[0]}
 

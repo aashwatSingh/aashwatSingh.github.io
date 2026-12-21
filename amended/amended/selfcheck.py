@@ -86,9 +86,7 @@ def dead_references(policy: Policy) -> list[Problem]:
             continue
         for match in REFERENCE.finditer(rule.text):
             for target in re.findall(r"\d{1,2}(?:\.\d{1,2})+(?:\.[a-z])?", match[1]):
-                section = re.sub(r"\.[a-z]$", "", target)
-                if target in known or target in paths or (section in known and section != target
-                                                          and target in paths):
+                if target in known or target in paths:
                     continue
                 if (target, rule.cite) in seen:
                     continue

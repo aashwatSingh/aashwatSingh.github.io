@@ -57,7 +57,8 @@ def find(quote: str, policy: Policy, section: str = "") -> list[Rule]:
     return here or hits
 
 
-def _cell(item: Item, policy: Policy) -> tuple[str, int] | None:
+def cell(item: Item, policy: Policy) -> tuple[str, int] | None:
+    """The value and page of the code-table cell an item names, if the policy has it."""
     for row in policy.codes:
         for name, value in row.cells.items():
             if row.code == item.code and item.column.lower() in name.lower():
@@ -66,7 +67,7 @@ def _cell(item: Item, policy: Policy) -> tuple[str, int] | None:
 
 
 def _recheck_cell(item: Item, old: Policy, new: Policy, changes: list[Change]) -> Result:
-    before, after = _cell(item, old), _cell(item, new)
+    before, after = cell(item, old), cell(item, new)
     if before is None or plain(before[0]) != plain(item.value):
         return Result(item, UNSOURCED, "The older edition's code table does not say this.")
     if after is None:
@@ -99,12 +100,14 @@ def recheck(items: list[Item], old: Policy, new: Policy, changes: list[Change]) 
         if not rules:
             results.append(Result(item, UNSOURCED, "This quote is not in the older edition."))
             continue
-        linked = [c for r in rules for c in sorted(by_old.get(r.key, []), key=lambda c: c.part)]
+        # Whole rules before fragments of them, and the worst news first.
+        linked = sorted((c for r in rules for c in by_old.get(r.key, [])),
+                        key=lambda c: (c.part, WORST.index(VERDICT[c.status])))
         whole = [c for c in linked if not c.part] or linked
-        verdicts = [VERDICT[c.status] for c in whole]
-        verdict = min(verdicts, key=WORST.index)
-        first = whole[verdicts.index(verdict)]
-        results.append(Result(item, verdict, _note(verdict, whole), linked, rules[0].page,
+        first = whole[0]
+        verdict = VERDICT[first.status]
+        results.append(Result(item, verdict, _note(verdict, whole), linked,
+                              first.old.page if first.old else rules[0].page,
                               first.new.page if first.new else 0))
     return results
 

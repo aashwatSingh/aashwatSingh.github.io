@@ -2,6 +2,7 @@ import json
 
 import pytest
 
+import build_site
 from amended.checklist import Item, load, recheck, uncovered
 from amended.codes import compare_codes
 from amended.compare import compare
@@ -37,6 +38,34 @@ def test_worst_verdict_wins_when_a_quote_spans_two_rules(policy):
     new = policy(("5.1", ORDER.replace("six months", "90 days")), ("5.1", PLAN))
     result = verdict(Item("1", "", "5.1", f"{ORDER} {PLAN}"), old, new)
     assert result.verdict == "edit" and len(result.changes) == 2
+
+
+@pytest.mark.parametrize("new_rule, verdict, note", [
+    (("5.1", STAMP.replace("any record", "any record after 30 days")), "edit", "adds 30 days"),
+    (("7.2", STAMP), "moved", "Same words, now at 7.2."),
+    (("7.2", "Signatures on any record are kept by the agency for ten years."), "gone",
+     "No close match in the newer edition. Start at 7.2, page 9."),
+])
+def test_the_worst_rule_leads_when_the_first_one_is_unchanged(policy, new_rule, verdict, note):
+    old = policy(("5.1", ORDER), ("5.1", STAMP))
+    new = policy(("5.1", ORDER), new_rule)
+    old.rules[1].page, new.rules[1].page = 8, 9
+    result = recheck([Item("1", "", "5.1", f"{ORDER} {STAMP}")], old, new, compare(old, new))[0]
+    assert (result.verdict, result.old_page) == (verdict, 8)
+    assert note in result.note
+    assert [c.old.text for c in result.changes] == [STAMP, ORDER]
+    assert result.changes[1].status == "same"
+
+
+def test_a_repeated_fragment_does_not_unsettle_a_rule_that_holds(policy, tmp_path):
+    old = policy(("5.1", PLAN))
+    new = policy(("5.1", PLAN), ("7.2", "The treatment plan must be signed by the therapist."))
+    path = tmp_path / "list.json"
+    path.write_text(json.dumps({"items": [{"id": "1", "check": "", "section": "5.1", "quote": PLAN}]}))
+    item, = build(old, new, path)["checklist"]["items"]
+    assert (item["verdict"], item["note"]) == ("holds", "Same words, same section.")
+    assert [(c["status"], c.get("part")) for c in item["changes"]] == [("same", None), ("reworded", True)]
+    assert [c.get("part") for c in map(build_site._change, item["changes"])] == [None, True]
 
 
 def codes(policy, telehealth, *rules):
