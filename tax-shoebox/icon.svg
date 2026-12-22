@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Tax Shoebox">
-  <rect width="64" height="64" rx="12" fill="#bbec88"/>
-  <text x="11" y="46" font-family="Geist, 'Helvetica Neue', Arial, sans-serif" font-size="42" font-weight="600" letter-spacing="-3" fill="#203d29">s</text>
-  <circle cx="45" cy="42" r="4.5" fill="#487621"/>
+  <rect width="64" height="64" fill="#050505"/>
+  <path d="M8 24h48v28H8zM12 12h40l4 12H8z" fill="#ededed"/>
+  <path d="M8 24h48" stroke="#050505" stroke-width="4"/>
+  <path d="M26 32h12v8H26z" fill="#ff0080"/>
 </svg>

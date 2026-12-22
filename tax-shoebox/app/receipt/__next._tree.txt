@@ -1,9 +1,10 @@
-:HL["/tax-shoebox/_next/static/chunks/3hgmbvwhgs2mr.css","style"]
-:HL["/tax-shoebox/_next/static/chunks/395l22fnii33i.css","style"]
-:HL["/tax-shoebox/_next/static/media/GeistMono_Variable.p.23cu1et_81sfl.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
-:HL["/tax-shoebox/_next/static/media/Geist_Variable-s.p.268jyhz2b6sa1.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
-:HL["/tax-shoebox/_next/static/chunks/37xnr22h6nvez.css","style"]
+:HL["/tax-shoebox/_next/static/chunks/3j1i7sv2_mgl9.css","style"]
+:HL["/tax-shoebox/_next/static/chunks/3ng8rbl_-3azx.css","style"]
+:HL["/tax-shoebox/_next/static/media/53897e768d329f66-s.p.3t6q91iet4nsy.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/tax-shoebox/_next/static/media/db545dba463279ae-s.p.1cp9-4nby68jc.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/tax-shoebox/_next/static/media/e63b65bb308a9351-s.p.3j3877k49yy0l.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/tax-shoebox/_next/static/chunks/42ggbdnu64au8.css","style"]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":"receipt","h":96,"c":"$Q3"}]]
 1:[["children",{"s":"app","h":96,"c":"$Q2"}]]
-0:{"b":"HQXZZ-z-JpMENN_Mzevnj","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"jjrKSIMrndxx-U0uGxkqy","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
