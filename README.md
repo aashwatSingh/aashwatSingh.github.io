@@ -6,7 +6,7 @@ My website, with a demo of each project: **[aashwatsingh.github.io](https://aash
 
 | Demo | What it does | Source |
 | --- | --- | --- |
-| [Amended](https://aashwatsingh.github.io/amended/) | Compares two editions of an insurance policy and shows which checklist items broke | [`amended/`](amended), in this repository |
+| [Amended](https://aashwatsingh.github.io/amended/) | Compares two editions of an insurance policy and shows which checklist items broke | [amended](https://github.com/aashwatSingh/amended) |
 | [WalkThru](https://aashwatsingh.github.io/walkthru-hackutd/) | Dorm move-in and move-out inspections, pre-reviewed by an AI agent (HackUTD team project) | [Walkthru-HackUTD](https://github.com/aashwatSingh/Walkthru-HackUTD) |
 | [Tax Shoebox](https://aashwatsingh.github.io/tax-shoebox/) | Reads freelancers' receipts and files them on the right tax line | [tax-shoebox-app](https://github.com/aashwatSingh/tax-shoebox-app) |
 | [LineCheck](https://aashwatsingh.github.io/linecheck/) | Checks every number an AI pulls from a tax return against the page it cites | [linecheck](https://github.com/aashwatSingh/linecheck) |
@@ -14,7 +14,6 @@ My website, with a demo of each project: **[aashwatsingh.github.io](https://aash
 
 ## Folders
 
-- **[`amended/`](amended)** is the full project: the Python code, its tests and the page.
 - **`tax-shoebox/`** and **`walkthru-hackutd/`** are built copies. Don't edit them here: change the source,
   run `npm run build:pages` there, and copy the result (`marketing/out/` or `dist/`) into the folder.
 - **[`walkthru/`](walkthru)** is my first prototype of the inspection idea, before the hackathon version.
