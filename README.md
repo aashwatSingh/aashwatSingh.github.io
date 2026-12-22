@@ -18,6 +18,5 @@ My website, with a demo of each project: **[aashwatsingh.github.io](https://aash
   run `npm run build:pages` there, and copy the result (`marketing/out/` or `dist/`) into the folder.
 - **[`walkthru/`](walkthru)** is my first prototype of the inspection idea, before the hackathon version.
 - **[`hq/`](hq)**, **[`lockin/`](lockin)** and **[`hamza/`](hamza)** are small tools I made for myself.
-- **[`shwat/`](shwat)** is a music artist's website. It's a Next.js app, so GitHub Pages doesn't serve it.
 
 Built with [Claude Code](https://claude.com/claude-code).
